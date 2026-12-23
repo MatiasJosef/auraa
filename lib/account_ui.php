@@ -116,6 +116,7 @@ function acc_page_start(array $opts = []): void
 <link rel="stylesheet" href="/assets/css/style.min.css?v=<?= @filemtime(dirname(__DIR__) . '/assets/css/style.min.css') ?: 1 ?>">
 <link rel="stylesheet" href="/assets/css/account.min.css?v=<?= @filemtime(dirname(__DIR__) . '/assets/css/account.min.css') ?: '1.3' ?>">
 <link rel="stylesheet" href="/assets/css/chat.min.css?v=<?= @filemtime(dirname(__DIR__) . '/assets/css/chat.min.css') ?: 1 ?>">
+<link rel="stylesheet" href="/assets/css/aura-check.css?v=<?= @filemtime(dirname(__DIR__) . '/assets/css/aura-check.css') ?: 1 ?>">
 <?php if ($ny): ?><link rel="stylesheet" href="/assets/css/ny.min.css?v=<?= @filemtime(dirname(__DIR__) . '/assets/css/ny.min.css') ?: 1 ?>"><?php endif; ?>
 </head>
 <body class="<?= acc_h($bodyCls) ?>">

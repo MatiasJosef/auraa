@@ -1,0 +1,50 @@
+/* AURA ✦ — animated checkboxes (site-wide) */
+input[type="checkbox"]{
+  -webkit-appearance:none;appearance:none;
+  --cb:19px;
+  width:var(--cb);height:var(--cb);flex:none;
+  margin:0;position:relative;display:inline-grid;place-items:center;
+  border-radius:calc(var(--cb)*.36);
+  border:1.5px solid rgba(154,154,176,.55);
+  background:rgba(139,92,246,.06);
+  cursor:pointer;vertical-align:middle;
+  transition:border-color .25s,background .25s,box-shadow .25s,transform .12s;
+}
+input[type="checkbox"]:hover{
+  border-color:#8b5cf6;
+  box-shadow:0 0 0 4px rgba(139,92,246,.13),0 0 16px rgba(139,92,246,.35);
+}
+input[type="checkbox"]:active{transform:scale(.85)}
+input[type="checkbox"]:focus-visible{outline:2px solid #22d3ee;outline-offset:2px}
+input[type="checkbox"]::before{ /* the tick */
+  content:"";width:52%;height:28%;margin-top:-9%;
+  border-left:calc(var(--cb)*.12) solid #fff;
+  border-bottom:calc(var(--cb)*.12) solid #fff;
+  transform:rotate(-45deg) scale(0);
+  transition:transform .22s cubic-bezier(.5,1.9,.4,1) .04s;
+}
+input[type="checkbox"]::after{ /* ripple ring */
+  content:"";position:absolute;inset:-2px;border-radius:inherit;
+  border:2px solid rgba(139,92,246,.75);opacity:0;pointer-events:none;
+}
+input[type="checkbox"]:checked{
+  border-color:transparent;
+  background:linear-gradient(135deg,#8b5cf6,#22d3ee);
+  box-shadow:0 2px 14px rgba(139,92,246,.55),0 0 0 1px rgba(139,92,246,.35);
+  animation:cbPop .38s cubic-bezier(.5,1.9,.4,1);
+}
+input[type="checkbox"]:checked::before{transform:rotate(-45deg) scale(1)}
+input[type="checkbox"]:checked::after{animation:cbRing .5s ease-out}
+@keyframes cbPop{0%{transform:scale(.75)}55%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes cbRing{0%{opacity:.9;transform:scale(.7)}100%{opacity:0;transform:scale(1.75)}}
+/* context sizes */
+.acc-check input[type="checkbox"]{--cb:19px;margin-top:1px}
+.fld.checkbox input[type="checkbox"]{--cb:18px}
+.tq-eye input[type="checkbox"]{--cb:15px}
+/* light theme */
+html[data-theme="light"] input[type="checkbox"]{border-color:rgba(92,98,122,.5);background:#fff}
+html[data-theme="light"] input[type="checkbox"]:checked{background:linear-gradient(135deg,#7c3aed,#0e7490)}
+@media (prefers-reduced-motion:reduce){
+  input[type="checkbox"],input[type="checkbox"]::before{transition:none;animation:none!important}
+  input[type="checkbox"]:checked::after{animation:none!important}
+}

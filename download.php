@@ -122,8 +122,10 @@ a{color:inherit;text-decoration:none}
 .wrap{width:min(760px,92%);margin:0 auto;flex:1;display:flex;flex-direction:column;justify-content:center;padding:34px 0 26px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:26px}
 .logo{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:-.02em}
-.logo svg{width:30px;height:30px;display:block}
-.logo span{background:linear-gradient(92deg,#c4b5fd,#67e8f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo svg{width:26px;height:26px;display:block;filter:drop-shadow(0 0 12px rgba(139,92,246,.6));animation:logoSparkle 5s ease-in-out infinite}
+@keyframes logoSparkle{0%,100%{transform:scale(1) rotate(0deg)}50%{transform:scale(1.12) rotate(18deg)}}
+.logo span{font-weight:600;font-size:17px;letter-spacing:.01em;font-family:Unbounded,Manrope,sans-serif}
+.logo span b{background:linear-gradient(92deg,#c4b5fd,#67e8f9);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
 .top-link{font-size:12.5px;color:var(--mut);font-weight:600;white-space:nowrap}
 .top-link:hover{color:var(--tx)}
 .card{position:relative;background:linear-gradient(180deg,rgba(23,23,38,.96),rgba(12,12,22,.98));border:1px solid var(--line);border-radius:26px;padding:34px 34px 28px;box-shadow:0 36px 90px -30px rgba(0,0,0,.85);overflow:hidden}
@@ -151,8 +153,10 @@ h1 em{font-style:normal;background:linear-gradient(92deg,#c4b5fd,#67e8f9);-webki
 .accepted{display:flex;gap:15px;align-items:flex-start;padding:17px 18px;border-radius:16px;border:1px solid rgba(52,211,153,.3);background:linear-gradient(100deg,rgba(52,211,153,.1),rgba(34,211,238,.05));margin-bottom:20px}
 .accepted-ico{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(52,211,153,.15);color:var(--ok)}
 .accepted-ico svg{width:22px;height:22px}
+.accepted-ico svg path{stroke-dasharray:24;stroke-dashoffset:24;animation:okDraw .55s ease .25s forwards}
+@keyframes okDraw{to{stroke-dashoffset:0}}
 .accepted b{display:block;font-size:14.5px;margin-bottom:2px}
-.accepted span{display:block;font-size:12.5px;color:var(--mut)}
+.accepted>div span{display:block;font-size:12.5px;color:var(--mut)}
 .site-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:15px 0 19px;margin-bottom:2px;border-top:1px dashed rgba(255,255,255,.1)}
 .site-line b{font-size:16px}
 .site-line small{display:block;color:var(--mut);font-size:12px;margin-top:3px}
@@ -177,13 +181,11 @@ h1 em{font-style:normal;background:linear-gradient(92deg,#c4b5fd,#67e8f9);-webki
 <div class="wrap">
     <div class="top">
         <a class="logo" href="<?= e($siteUrl) ?>/" aria-label="<?= e($brand) ?>">
-            <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
-                <defs><linearGradient id="lg" x1="5" y1="27" x2="27" y2="5" gradientUnits="userSpaceOnUse"><stop stop-color="#8b5cf6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
-                <path d="M6.5 25 15.9 6.6a.4.4 0 0 1 .72 0L26 25" stroke="url(#lg)" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M11.2 18.6h9.5" stroke="url(#lg)" stroke-width="2.7" stroke-linecap="round"/>
-                <circle cx="25.6" cy="7.3" r="2.1" fill="#22d3ee"/>
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+                <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
+                <path fill="url(#lg)" d="M16 2c1.2 6.8 3.4 9.6 10.6 11.4v5.2C19.4 20.4 17.2 23.2 16 30c-1.2-6.8-3.4-9.6-10.6-11.4v-5.2C12.6 11.6 14.8 8.8 16 2z"/>
             </svg>
-            <span><?= e($brand) ?></span>
+            <span class="logo-text">aura<b>•sites</b></span>
         </a>
         <a class="top-link" href="<?= e($siteUrl) ?>/demos">Каталог готовых сайтов ↗</a>
     </div>

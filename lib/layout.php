@@ -69,6 +69,7 @@ function aura_top(array $v, array $o): void
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
 <link rel="stylesheet" href="/assets/css/style.min.css?v=<?= @filemtime(dirname(__DIR__) . '/assets/css/style.min.css') ?: 1 ?>">
 <link rel="stylesheet" href="/assets/css/catalog.min.css?v=<?= @filemtime(dirname(__DIR__) . '/assets/css/catalog.min.css') ?: 1 ?>">
+<link rel="stylesheet" href="/assets/css/aura-check.css?v=<?= @filemtime(dirname(__DIR__) . '/assets/css/aura-check.css') ?: 1 ?>">
 <?php metrika_snippet(); ?>
 </head>
 <body class="<?= e($bodyClass) ?>">

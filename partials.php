@@ -61,6 +61,7 @@ function admin_header(string $title, string $active): void
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
 <link rel="stylesheet" href="/admin/assets/admin.css?v=<?= @filemtime(__DIR__ . '/assets/admin.css') ?: 1 ?>">
 <link rel="stylesheet" href="/assets/css/chat.min.css?v=<?= @filemtime(dirname(__DIR__) . '/assets/css/chat.min.css') ?: 1 ?>">
+<link rel="stylesheet" href="/assets/css/aura-check.css?v=<?= @filemtime(__DIR__ . '/assets/css/aura-check.css') ?: 1 ?>">
 <?php if ($ny): ?><link rel="stylesheet" href="/assets/css/ny.min.css?v=<?= @filemtime(dirname(__DIR__) . '/assets/css/ny.min.css') ?: 1 ?>"><?php endif; ?>
 </head>
 <body class="adm<?= $ny ? ' ny' : '' ?>">
