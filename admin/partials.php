@@ -17,6 +17,7 @@ function admin_header(string $title, string $active): void
     // CSRF и авторизация админки — до первого вывода HTML.
     admin_session();
     $open = sales_open();
+    $maintOn = maintenance_enabled();
     $count = (int)db()->query('SELECT COUNT(*) FROM products')->fetchColumn();
     biz_schema();
     ctr_schema();
@@ -102,13 +103,23 @@ function admin_header(string $title, string $active): void
             <button class="adm-burger" id="admBurger" type="button" aria-label="Меню" aria-expanded="false"><span></span><span></span><span></span></button>
             <h1><?= e($title) ?></h1>
             <?php if (admin_can('dash')): ?>
+            <?php if ($maintOn): ?>
+            <a class="sales-pill off maint-pill" href="/admin/" title="Сайт закрыт на технические работы — переключается на странице «Обзор»">
+                <span class="dot"></span>Сайт закрыт
+            </a>
+            <?php else: ?>
             <a class="sales-pill <?= $open ? 'on' : 'off' ?>" href="/admin/" title="Переключается на странице «Обзор»">
                 <span class="dot"></span><?= $open ? 'Заказы принимаются' : 'Продажи на паузе' ?>
             </a>
+            <?php endif; ?>
+            <?php else: ?>
+            <?php if ($maintOn): ?>
+            <span class="sales-pill off maint-pill"><span class="dot"></span>Сайт закрыт</span>
             <?php else: ?>
             <span class="sales-pill <?= $open ? 'on' : 'off' ?>">
                 <span class="dot"></span><?= $open ? 'Заказы принимаются' : 'Продажи на паузе' ?>
             </span>
+            <?php endif; ?>
             <?php endif; ?>
         </div>
         <?php if ($flash): ?>

@@ -1,0 +1,214 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * ============================================================
+ *  AURA ✦ — режим технических работ
+ * ============================================================
+ *  Одна кнопка в админке закрывает сайт для посетителей.
+ *  Разработчик (активная сессия админки) по-прежнему видит сайт.
+ *
+ *  Модуль подключается в самом конце lib/helpers.php, поэтому
+ *  проверка выполняется на любой публичной странице сайта.
+ * ============================================================
+ */
+
+/** Сайт закрыт на технические работы? */
+function maintenance_enabled(): bool
+{
+    static $on = null;
+    if ($on !== null) {
+        return $on;
+    }
+    try {
+        $on = setting('maintenance_on', '0') === '1';
+    } catch (Throwable $e) {
+        $on = false; // не ломаем сайт, если настройки недоступны
+    }
+    return $on;
+}
+
+/** Показывать закрытый сайт? Только разработчику / сотруднику с доступом. */
+function maintenance_allowed(): bool
+{
+    if (PHP_SAPI === 'cli') {
+        return true;
+    }
+    if (empty($_COOKIE['aura_admin'])) {
+        return false;
+    }
+    try {
+        admin_session();
+    } catch (Throwable $e) {
+        return true;
+    }
+    return !empty($_SESSION['admin']);
+}
+
+/** Проверка на входе в любую публичную страницу. */
+function maintenance_gate(): void
+{
+    static $checked = false;
+    if ($checked) {
+        return;
+    }
+    $checked = true;
+
+    if (PHP_SAPI === 'cli' || !is_installed() || !maintenance_enabled()) {
+        return;
+    }
+
+    // Служебные и авторизационные страницы остаются доступны.
+    $script = strtolower((string)($_SERVER['SCRIPT_NAME'] ?? ''));
+    if ($script !== '') {
+        $public = ['/admin', '/maintenance.php', '/install.php', '/logout.php', '/reset.php', '/verify.php'];
+        foreach ($public as $prefix) {
+            if ($script === $prefix || str_starts_with($script, $prefix)) {
+                return;
+            }
+        }
+    }
+
+    if (maintenance_allowed()) {
+        return;
+    }
+
+    maintenance_render();
+    exit;
+}
+
+/**
+ * Заглушка «Технические работы»: 3D-частицы, анимации и служебный
+ * вход для разработчика. Завершает выполнение скрипта.
+ */
+function maintenance_render(?string $error = null): void
+{
+    // Сессию открываем ДО первого вывода — иначе CSRF-токен не сохранится.
+    try {
+        admin_session();
+    } catch (Throwable $e) {
+        /* без сессии форма всё равно отобразится */
+    }
+
+    if (!headers_sent()) {
+        http_response_code(503);
+        header('Retry-After: 600');
+        header('X-Robots-Tag: noindex, nofollow');
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        header('Pragma: no-cache');
+    }
+
+    $brand   = 'aura•sites';
+    $siteUrl = '';
+    $vk      = '';
+    $tg      = '';
+    try {
+        $brand   = (string)(cfg()['brand'] ?? 'aura•sites');
+        $siteUrl = rtrim((string)(cfg()['site_url'] ?? ''), '/');
+        $vk      = vk_url();
+        $tg      = tg_url();
+    } catch (Throwable $e) {
+        /* значения по умолчанию выше */
+    }
+
+    $css = '/assets/css/maintenance.css?v=' . (@filemtime(__DIR__ . '/../assets/css/maintenance.css') ?: 1);
+    $js  = '/assets/js/maintenance.js?v=' . (@filemtime(__DIR__ . '/../assets/js/maintenance.js') ?: 1);
+    ?>
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Технические работы — <?= e($brand) ?></title>
+<meta name="description" content="Сайт временно закрыт на технические работы. Совсем скоро он вернётся — ещё лучше.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#08080f">
+<?= icons_head() ?>
+<link rel="preload" href="/assets/fonts/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="<?= e($css) ?>">
+</head>
+<body class="mt">
+<div class="mt-bg" aria-hidden="true">
+    <div class="mt-aurora mt-aurora--1"></div>
+    <div class="mt-aurora mt-aurora--2"></div>
+    <div class="mt-aurora mt-aurora--3"></div>
+    <div class="mt-grid"></div>
+    <canvas id="mtCanvas"></canvas>
+    <div class="mt-noise"></div>
+    <div class="mt-vignette"></div>
+    <div class="mt-cursor" id="mtCursor"></div>
+</div>
+
+<header class="mt-top">
+    <a class="mt-brand" href="/maintenance.php" aria-label="<?= e($brand) ?>">aura<b>•sites</b></a>
+    <div class="mt-pill"><i></i> maintenance mode</div>
+    <div class="mt-clock" id="mtClock">--:--:--</div>
+</header>
+
+<main class="mt-main">
+    <div class="mt-emblem" id="mtEmblem" aria-hidden="true">
+        <span class="mt-ring mt-ring--1"></span>
+        <span class="mt-ring mt-ring--2"></span>
+        <span class="mt-ring mt-ring--3"></span>
+        <span class="mt-mark">✦</span>
+    </div>
+
+    <h1 class="mt-title">
+        <span class="mt-line">Технические</span>
+        <span class="mt-line mt-line--grad">работы</span>
+    </h1>
+    <p class="mt-sub">Мы приводим сайт в порядок и добавляем немного магии.<br>Совсем скоро всё вернётся — ещё лучше.</p>
+
+    <div class="mt-console" role="status" aria-live="polite">
+        <span class="mt-prompt">✦</span>
+        <span class="mt-typing" id="mtTyping">поднимаем ауру</span><span class="mt-caret"></span>
+    </div>
+
+    <div class="mt-scan" aria-hidden="true"><i></i></div>
+
+    <section class="mt-login<?= $error !== null && $error !== '' ? ' is-error' : '' ?>" id="mtLogin" aria-label="Служебный вход">
+        <form method="post" action="/maintenance.php" class="mt-form" id="mtForm" novalidate>
+            <?= csrf_field() ?>
+            <input type="hidden" name="next" value="<?= e((string)($_GET['next'] ?? '')) ?>">
+            <div class="mt-form-head">
+                <span class="mt-key" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.6" cy="15.4" r="3.4"/><path d="M10 13L20 3M15.2 3H21v5.8"/></svg>
+                </span>
+                <span class="mt-form-titles"><b>Служебный вход</b><small>для разработчика и команды</small></span>
+            </div>
+            <label class="mt-field">
+                <span>Email</span>
+                <input type="email" name="email" placeholder="dev@aura.ru" autocomplete="username" spellcheck="false" required>
+            </label>
+            <label class="mt-field">
+                <span>Пароль</span>
+                <input type="password" name="password" placeholder="••••••••" autocomplete="current-password" required>
+            </label>
+            <button class="mt-submit" type="submit">
+                <span>Войти</span>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+        </form>
+        <?php if ($error !== null && $error !== ''): ?>
+        <div class="mt-alert" role="alert"><?= e($error) ?></div>
+        <?php endif; ?>
+    </section>
+</main>
+
+<footer class="mt-foot">
+    <div class="mt-foot-side">
+        <?php if ($vk !== ''): ?><a href="<?= e($vk) ?>" target="_blank" rel="noopener">ВКонтакте</a><?php endif; ?>
+        <?php if ($tg !== ''): ?><a href="<?= e($tg) ?>" target="_blank" rel="noopener">Telegram</a><?php endif; ?>
+    </div>
+    <div class="mt-foot-mid"><span>✦</span> сайт скоро вернётся</div>
+    <div class="mt-foot-side mt-foot-right">вы с нами <b id="mtTimer">00:00</b></div>
+</footer>
+
+<script src="<?= e($js) ?>" defer></script>
+</body>
+</html>
+    <?php
+    exit;
+}

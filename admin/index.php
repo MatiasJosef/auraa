@@ -3,6 +3,16 @@ declare(strict_types=1);
 require_once __DIR__ . '/partials.php';
 require_admin();
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'toggle_maintenance') {
+    csrf_check();
+    $wasOn = maintenance_enabled();
+    set_setting('maintenance_on', $wasOn ? '0' : '1');
+    flash($wasOn
+        ? 'Сайт снова открыт для посетителей ✦'
+        : 'Сайт закрыт на технические работы: посетители видят заглушку, вы — сайт как разработчик.', $wasOn ? 'ok' : 'warn');
+    redirect('/admin/');
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'toggle_sales') {
     csrf_check();
     $nowOpen = sales_open();
@@ -14,6 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'toggl
 }
 
 $open = sales_open();
+$maintOn = maintenance_enabled();
 $products = all_products();
 $total = count($products);
 $activeCount = count(array_filter($products, fn($p) => (int)$p['is_active'] === 1));
@@ -23,6 +34,24 @@ $recent = array_slice($products, 0, 5);
 
 admin_header('Обзор', 'dash');
 ?>
+
+<div class="switch-card maint <?= $maintOn ? 'off' : 'on' ?>">
+    <div class="switch-info">
+        <h2><?= $maintOn ? 'Сайт закрыт на технические работы' : 'Сайт открыт' ?></h2>
+        <p><?= $maintOn
+            ? 'Посетители видят только красивую заглушку. Вы видите сайт как разработчик — можно спокойно проверять изменения.'
+            : 'Все страницы доступны посетителям. Одна кнопка — и сайт закроется на время работ, а вы останетесь с доступом.' ?></p>
+    </div>
+    <form method="post" class="switch-form">
+        <?= csrf_field() ?>
+        <input type="hidden" name="action" value="toggle_maintenance">
+        <button type="submit" class="big-switch <?= $maintOn ? 'off' : 'on' ?>" role="switch" aria-checked="<?= $maintOn ? 'true' : 'false' ?>"
+                title="<?= $maintOn ? 'Нажмите, чтобы снова открыть сайт' : 'Нажмите, чтобы закрыть сайт на техработы' ?>">
+            <span class="knob"><?= $maintOn ? '✦' : '✓' ?></span>
+        </button>
+        <span class="switch-label"><?= $maintOn ? 'нажмите, чтобы открыть сайт' : 'нажмите, чтобы закрыть сайт' ?></span>
+    </form>
+</div>
 
 <div class="switch-card <?= $open ? 'on' : 'off' ?>">
     <div class="switch-info">

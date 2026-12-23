@@ -681,3 +681,7 @@ function cookie_consent_html(): void
 </script>
 <?php
 }
+
+/* ---------- технические работы (AURA ✦) ---------- */
+require_once __DIR__ . '/maintenance.php';
+maintenance_gate();
