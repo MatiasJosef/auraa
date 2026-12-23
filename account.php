@@ -238,6 +238,11 @@ acc_page_start([
                                                 <div class="acc-mat-docs">
                                                     <a class="btn btn-ghost btn-sm" href="/contract?id=<?= $ctrId ?>&amp;fmt=pdf" target="_blank" rel="noopener"><?= acc_icon('download', 14) ?> PDF</a>
                                                     <a class="btn btn-ghost btn-sm" href="/contract?id=<?= $ctrId ?>&amp;fmt=docx" target="_blank" rel="noopener"><?= acc_icon('download', 14) ?> Word</a>
+                                                    <?php if (!ctr_signature_row($ctrId)): ?>
+                                                        <a class="btn btn-primary btn-sm" href="/sign?id=<?= $ctrId ?>"><?= acc_icon('edit', 14) ?> Подписать</a>
+                                                    <?php else: ?>
+                                                        <span class="acc-mat-note" style="margin:0;align-self:center">✓ Подписан</span>
+                                                    <?php endif; ?>
                                                 </div>
                                             </div>
                                         <?php endif; ?>

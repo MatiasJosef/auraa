@@ -48,8 +48,18 @@ admin_header('Договора', 'contracts');
             <?php foreach ($all as $c): ?>
                 <tr>
                     <td>
+                        <?php $sg = ctr_signature_row((int)$c['id']); ?>
                         <a class="td-title" href="/admin/contract?id=<?= (int)$c['id'] ?>&view=1"><b>№ <?= e($c['num']) ?></b></a>
                         <div class="td-sub"><?= e(ctr_ru_date($c['doc_date'], false)) ?> · <?= e($c['city']) ?></div>
+                        <div class="td-sub" style="margin-top:4px">
+                            <?php if ($sg): ?>
+                                <span style="color:#34d399;font-weight:700">✓ Подписан</span>
+                                · <?= (string)$sg['method'] === 'pes' ? 'ЭП' : 'скан' ?>
+                                · <?= e(date('d.m.Y', strtotime((string)$sg['signed_at']) ?: time())) ?>
+                            <?php else: ?>
+                                <span style="opacity:.6">Не подписан</span>
+                            <?php endif; ?>
+                        </div>
                     </td>
                     <td>
                         <?= e(mb_strimwidth((string)$c['client_name'], 0, 42, '…')) ?>

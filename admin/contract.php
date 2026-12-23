@@ -115,6 +115,10 @@ $data = ctr_form_data($row);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save') {
     csrf_check();
+    if ($id > 0 && ctr_signature_row($id)) {
+        flash('Договор уже подписан клиентом — менять его текст нельзя: подпись и протокол относятся к подписанной версии. Создайте новый договор, если нужны другие условия.', 'err');
+        redirect('/admin/contract?id=' . $id . '&view=1');
+    }
     $data = ctr_collect();
     $errors = ctr_validate($data);
     if (!$errors) {
@@ -172,13 +176,33 @@ if ($row && isset($_GET['view']) && !$errors) {
         <div class="panel-head">
             <h3>Договор № <?= e($row['num']) ?> <span class="muted">от <?= e(ctr_ru_date($row['doc_date'])) ?></span></h3>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-                <a class="btn btn-ghost btn-sm" href="/admin/contract?id=<?= (int)$row['id'] ?>">✎ Редактировать</a>
+                <?php if (!ctr_signature_row((int)$row['id'])): ?>
+                    <a class="btn btn-ghost btn-sm" href="/admin/contract?id=<?= (int)$row['id'] ?>">✎ Редактировать</a>
+                <?php endif; ?>
+                <a class="btn btn-ghost btn-sm" href="/sign?id=<?= (int)$row['id'] ?>" target="_blank" rel="noopener">Страница подписания</a>
                 <a class="btn btn-ghost btn-sm" href="/admin/contract-file.php?id=<?= (int)$row['id'] ?>&fmt=pdf" target="_blank" rel="noopener">Открыть PDF</a>
                 <a class="btn btn-primary btn-sm" href="/admin/contract-file.php?id=<?= (int)$row['id'] ?>&fmt=pdf&dl=1">⬇ PDF</a>
                 <a class="btn btn-primary btn-sm" href="/admin/contract-file.php?id=<?= (int)$row['id'] ?>&fmt=docx&dl=1">⬇ Word</a>
             </div>
         </div>
         <p class="hint">Файлы на сервере: <code>/dogovora/<?= e($row['file_pdf']) ?></code> и <code>/dogovora/<?= e($row['file_docx']) ?></code>. Ниже — предпросмотр содержимого; скачанные файлы выглядят как документ А4.</p>
+        <?php $sg = ctr_signature_row((int)$row['id']); ?>
+        <?php if ($sg): ?>
+            <div class="flash ok" style="margin-bottom:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+                <span><b>Подписан клиентом.</b> <?= e((string)$sg['method'] === 'pes' ? 'Простая электронная подпись' : 'Скан с собственноручной подписью') ?> · <?= e(ctr_sign_dt((string)$sg['signed_at'])) ?> · <?= e((string)$sg['signer_name']) ?></span>
+                <?php if ((string)$sg['signer_email'] !== ''): ?><span style="opacity:.75"><?= e((string)$sg['signer_email']) ?></span><?php endif; ?>
+                <?php if ((string)$sg['method'] === 'scan' && (string)$sg['scan_file'] !== ''): ?>
+                    <a class="btn btn-ghost btn-sm" href="/admin/contract-file.php?id=<?= (int)$row['id'] ?>&type=scan&dl=1">Скачать скан</a>
+                <?php endif; ?>
+                <span style="font-family:monospace;font-size:10px;opacity:.6;word-break:break-all">SHA-256: <?= e((string)$sg['doc_hash']) ?></span>
+            </div>
+        <?php else: ?>
+            <div class="flash warn" style="margin-bottom:14px">
+                <b>Клиент ещё не подписал.</b> Отправьте договор в чат по заказу — клиент подпишет на странице
+                <a href="/sign?id=<?= (int)$row['id'] ?>" target="_blank" rel="noopener">/sign?id=<?= (int)$row['id'] ?></a>:
+                кодом из письма (ПЭП) или сканом с бумаги. После подписания PDF обновится автоматически.
+            </div>
+        <?php endif; ?>
         <div class="ctr-paper">
             <?php foreach ($blocks as $b): ?>
                 <?php if ($b['t'] === 'row'): ?>
@@ -201,6 +225,12 @@ if ($row && isset($_GET['view']) && !$errors) {
                             <?php endforeach; ?>
                         </div>
                     </div>
+                <?php elseif ($b['t'] === 'pagebreak'): ?>
+                    <hr class="ctr-pb">
+                <?php elseif ($b['t'] === 'img'): ?>
+                    <?php if (!empty($b['path']) && is_file((string)$b['path'])): ?>
+                        <div class="ctr-imgwrap"><img class="ctr-img" src="/admin/contract-file.php?id=<?= (int)$row['id'] ?>&type=scan" alt="Скан подписанного листа"></div>
+                    <?php endif; ?>
                 <?php endif; ?>
             <?php endforeach; ?>
         </div>
@@ -217,6 +247,9 @@ if ($row && isset($_GET['view']) && !$errors) {
     .ctr-cl{margin-bottom:3px;overflow-wrap:anywhere}
     .ctr-cols>div>.ctr-cl:first-child{font-weight:700}
     .ctr-sig{display:block;width:120px;max-width:60%;margin:4px 0 2px}
+    .ctr-pb{border:0;border-top:1px dashed #c9c9d4;margin:26px 0}
+    .ctr-imgwrap{text-align:center;margin:10px 0}
+    .ctr-img{max-width:100%;max-height:760px;border:1px solid #e3e3ea;border-radius:4px}
     @media(max-width:720px){.ctr-paper{padding:26px 20px}.ctr-cols{grid-template-columns:1fr}}
     </style>
     <?php
@@ -237,6 +270,14 @@ $sel = fn(string $k, string $val): string => (string)($data[$k] ?? '') === $val 
 </div>
 <?php endif; ?>
 
+<?php $signedCtr = $row ? ctr_signature_row((int)$row['id']) : null; ?>
+<?php if ($signedCtr): ?>
+<div class="flash warn" style="margin-bottom:16px">
+    <b>Договор подписан клиентом — редактирование заблокировано.</b>
+    Подпись и протокол относятся к подписанной версии документа, поэтому менять текст нельзя.
+    Если нужны другие условия — создайте новый договор. <a href="/admin/contract?id=<?= (int)$row['id'] ?>&view=1">Открыть подписанный документ</a>.
+</div>
+<?php endif; ?>
 <form method="post" enctype="multipart/form-data" id="ctrForm">
 <?= csrf_field() ?>
 <input type="hidden" name="action" value="save">
@@ -368,7 +409,7 @@ $sel = fn(string $k, string $val): string => (string)($data[$k] ?? '') === $val 
     <div class="fld"><span>Особые условия (необязательно, п. 9.6)</span><textarea name="extra" maxlength="2000" placeholder="Например: перенос на хостинг заказчика входит в цену; исходники передаются через Яндекс.Диск…"><?= $v('extra') ?></textarea></div>
     <p class="hint">Сумма прописью, НДС-оговорка НПД, неустойки, приёмка, переход исключительных прав и факсимиле вашей подписи проставляются в документе автоматически.</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
-        <button type="submit" class="btn btn-primary"><?= $row ? 'Сохранить и пересоздать файлы' : 'Сформировать договор' ?></button>
+        <button type="submit" class="btn btn-primary"<?= $signedCtr ? ' disabled' : '' ?>><?= $row ? 'Сохранить и пересоздать файлы' : 'Сформировать договор' ?></button>
         <a class="btn btn-ghost" href="/admin/contracts">Отмена</a>
     </div>
 </div>

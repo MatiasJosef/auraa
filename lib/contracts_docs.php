@@ -228,6 +228,51 @@ function ctr_img_rgb(string $path): ?array
     return ctr_png_decode($bin); // запасной путь без GD
 }
 
+/**
+ * Скан/фото страницы -> сырой RGB для встраивания в PDF.
+ * Без «подписной» обрезки: поворот по EXIF, белый фон, разумный размер.
+ */
+function ctr_photo_rgb(string $path, int $maxW = 1400, int $maxH = 2000): ?array
+{
+    $bin = (string)@file_get_contents($path);
+    if ($bin === '') return null;
+    if (function_exists('imagecreatefromstring')) {
+        $im = @imagecreatefromstring($bin);
+        if ($im !== false) {
+            if (function_exists('exif_read_data') && preg_match('/\.jpe?g$/i', $path)) {
+                $ex = @exif_read_data($path);
+                $o  = (int)($ex['Orientation'] ?? 1);
+                $ang = [3 => 180, 6 => -90, 8 => 90][$o] ?? 0;
+                if ($ang !== 0) {
+                    $rot = imagerotate($im, $ang, 0);
+                    if ($rot !== false) { imagedestroy($im); $im = $rot; }
+                }
+            }
+            $w = imagesx($im); $h = imagesy($im);
+            $scale = min(1.0, $maxW / max(1, $w), $maxH / max(1, $h));
+            if ($scale < 1.0) {
+                $sc = imagescale($im, max(1, (int)round($w * $scale)), max(1, (int)round($h * $scale)), IMG_BILINEAR_FIXED);
+                if ($sc !== false) { imagedestroy($im); $im = $sc; }
+            }
+            $w = imagesx($im); $h = imagesy($im);
+            $canvas = imagecreatetruecolor($w, $h);
+            imagefill($canvas, 0, 0, imagecolorallocate($canvas, 255, 255, 255));
+            imagecopy($canvas, $im, 0, 0, 0, 0, $w, $h);
+            imagedestroy($im);
+            $data = '';
+            for ($y = 0; $y < $h; $y++) {
+                for ($x = 0; $x < $w; $x++) {
+                    $rgb = imagecolorat($canvas, $x, $y);
+                    $data .= chr(($rgb >> 16) & 255) . chr(($rgb >> 8) & 255) . chr($rgb & 255);
+                }
+            }
+            imagedestroy($canvas);
+            return [$w, $h, $data];
+        }
+    }
+    return ctr_png_decode($bin);
+}
+
 /** Минимальный PNG-декодер: 8 бит, без interlace, типы 0/2/3/6. */
 function ctr_png_decode(string $bin): ?array
 {
@@ -323,8 +368,7 @@ final class CtrPdf
     private string $cur = '';
     private float $y = 0;
     private array $used = [];   // fk => [gid => codepoint]
-    private ?array $img = null; // [w,h,rgb]
-    public bool $imgUsed = false;
+    private array $imgs = []; // список [w,h,rgb] — подпись, скан и т.п.
     public string $docTitle = '';
 
     public function __construct(array $fonts)
@@ -340,6 +384,36 @@ final class CtrPdf
         if ($this->cur !== '') $this->pages[] = $this->cur;
         $this->cur = '';
         $this->y = $this->mt;
+    }
+
+    /**
+     * Регистрирует картинку и возвращает [имя в ресурсах, ширина, высота] в pt.
+     * $photo = true — скан/фото (без обрезки подписи, с поворотом по EXIF).
+     */
+    public function imgRef(string $path, float $maxW, float $maxH, bool $photo = false): ?array
+    {
+        $im = $photo ? ctr_photo_rgb($path) : ctr_img_rgb($path);
+        if (!$im) return null;
+        [$iw, $ih] = $im;
+        if ($iw <= 0 || $ih <= 0) return null;
+        $w = $maxW;
+        $h = $w * $ih / $iw;
+        if ($h > $maxH) { $h = $maxH; $w = $h * $iw / $ih; }
+        $this->imgs[] = $im;
+        return ['Im' . count($this->imgs), $w, $h];
+    }
+
+    /** Картинка по центру страницы (с переносом, если не влезает). */
+    public function image(string $path, float $maxW, float $maxH): bool
+    {
+        $ref = $this->imgRef($path, $maxW, $maxH, true);
+        if (!$ref) return false;
+        [$name, $w, $h] = $ref;
+        $this->ensure($h + 6);
+        $x = $this->ml + ($this->contentW() - $w) / 2;
+        $this->cur .= sprintf("q %.2F 0 0 %.2F %.2F %.2F cm /%s Do Q\n", $w, $h, $x, self::PH - ($this->y + $h), $name);
+        $this->y += $h + 6;
+        return true;
     }
 
     private function ensure(float $h): void
@@ -467,15 +541,10 @@ final class CtrPdf
         $lc = $wrapCol($L);
         $rc = $wrapCol($R);
         $sig = null;
-        $sigH = 0.0; $sigW = 0.0;
         if ($sigPath !== null) {
-            $sig = ctr_img_rgb($sigPath);
-            if ($sig) {
-                $sigW = min(118.0, $colW * 0.72);
-                $sigH = $sigW * $sig[1] / $sig[0];
-                if ($sigH > 78) { $sigH = 78.0; $sigW = $sigH * $sig[0] / $sig[1]; }
-            }
+            $sig = $this->imgRef($sigPath, min(118.0, $colW * 0.72), 78.0);
         }
+        $sigH = $sig ? $sig[2] : 0.0;
         $hL = count($lc) * $lh;
         $hR = count($rc) * $lh + ($sig ? $sigH + 2 : 0);
         $blockH = max($hL, $hR) + 4;
@@ -493,9 +562,7 @@ final class CtrPdf
         $lastIdx = count($rc) - 1;
         foreach ($rc as $i => $ln) {
             if ($i === $lastIdx && $sig) {
-                $this->img = $sig;
-                $this->imgUsed = true;
-                $this->cur .= sprintf("q %.2F 0 0 %.2F %.2F %.2F cm /Im1 Do Q\n", $sigW, $sigH, $xR + 6, self::PH - ($y + $sigH));
+                $this->cur .= sprintf("q %.2F 0 0 %.2F %.2F %.2F cm /%s Do Q\n", $sig[1], $sig[2], $xR + 6, self::PH - ($y + $sig[2]), $sig[0]);
                 $y += $sigH + 2;
             }
             if ($ln['words']) $this->drawWords($ln['words'], $xR, $y + $size, $ln['fk'], $size, $this->strW(' ', $ln['fk'], $size));
@@ -567,19 +634,22 @@ final class CtrPdf
             $fontObjMap += $this->fontObjs($fk, $next);
             $next += 5;
         }
-        $imgId = null;
-        if ($this->imgUsed && $this->img) {
-            $imgId = $next++;
-            [$iw, $ih, $raw] = $this->img;
-            $z = gzcompress($raw, 6);
-            $fontObjMap[$imgId] = "<< /Type /XObject /Subtype /Image /Width " . $iw . " /Height " . $ih . " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length " . strlen($z) . " >>\nstream\n" . $z . "\nendstream";
+        $imgRes = '';
+        if ($this->imgs) {
+            $imgRes = '/XObject << ';
+            foreach ($this->imgs as $i => $im) {
+                $imgId = $next++;
+                [$iw, $ih, $raw] = $im;
+                $z = gzcompress($raw, 6);
+                $fontObjMap[$imgId] = "<< /Type /XObject /Subtype /Image /Width " . $iw . " /Height " . $ih . " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length " . strlen($z) . " >>\nstream\n" . $z . "\nendstream";
+                $imgRes .= '/Im' . ($i + 1) . ' ' . $imgId . ' 0 R ';
+            }
+            $imgRes .= '>> ';
         }
         $infoId = $next++;
         $res = "<< /Font << ";
         foreach ($fontIds as $fk => $id) $res .= ($fk === 'B' ? '/F2 ' : '/F1 ') . $id . ' 0 R ';
-        $res .= ">> ";
-        if ($imgId !== null) $res .= "/XObject << /Im1 " . $imgId . " 0 R >> ";
-        $res .= ">>";
+        $res .= ">> " . $imgRes . ">>";
         $objs[1] = "<< /Type /Catalog /Pages 2 0 R >>";
         $objs[2] = "<< /Type /Pages /Kids [" . implode(' ', $kids) . "] /Count " . $n . " >>";
         for ($i = 0; $i < $n; $i++) {
@@ -628,6 +698,12 @@ function ctr_make_pdf(array $blocks, string $title): string
             case 'h':     $pdf->para($b['text'], 'B', 10.5, 'center', false, 8, 4); break;
             case 'p':     $pdf->para($b['text'], 'R', 10.5, 'justify', !empty($b['indent'])); break;
             case 'cols':  $pdf->cols($b['l'], $b['r'], $b['sig'] ?? null); break;
+            case 'pagebreak': $pdf->newPage(); break;
+            case 'img':
+                if (!empty($b['path']) && is_file((string)$b['path'])) {
+                    $pdf->image((string)$b['path'], (float)($b['maxw'] ?? 458), (float)($b['maxh'] ?? 600));
+                }
+                break;
         }
     }
     return $pdf->output();
@@ -655,9 +731,9 @@ function ctr_docx_p(string $text, string $jc = 'both', bool $bold = false, int $
 function ctr_make_docx(array $blocks, array $c): string
 {
     $body = '';
-    $sigRel = '';
     $sigFile = null;
     $sigPath = null;
+    $scanPath = null;
     foreach ($blocks as $b) {
         switch ($b['t']) {
             case 'row':
@@ -677,6 +753,15 @@ function ctr_make_docx(array $blocks, array $c): string
                 break;
             case 'p':
                 $body .= ctr_docx_p($b['text'], 'both', false, 22, !empty($b['indent']));
+                break;
+            case 'pagebreak':
+                $body .= '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+                break;
+            case 'img':
+                if (!empty($b['path']) && is_file((string)$b['path'])) {
+                    $scanPath = (string)$b['path'];
+                    $body .= '__SCAN__';
+                }
                 break;
             case 'cols':
                 $sigPath = $b['sig'] ?? null;
@@ -706,40 +791,74 @@ function ctr_make_docx(array $blocks, array $c): string
         }
     }
 
-    // подпись
+    /* Картинки: факсимиле исполнителя (rId3) и скан подписанного листа (rId4). */
+    $picXml = function (string $relId, int $docPrId, string $name, string $bin, int $maxCx): string {
+        $info = @getimagesizefromstring($bin);
+        $iw = (int)($info[0] ?? 800);
+        $ih = (int)($info[1] ?? 1100);
+        if ($iw <= 0 || $ih <= 0) { $iw = 800; $ih = 1100; }
+        $cx = $maxCx;
+        $cy = (int)round($cx * $ih / $iw);
+        $maxCy = 7600000;
+        if ($cy > $maxCy) { $cy = $maxCy; $cx = (int)round($cy * $iw / $ih); }
+        return '<w:p><w:pPr><w:spacing w:before="60" w:after="80"/><w:jc w:val="center"/></w:pPr><w:r><w:drawing>'
+            . '<wp:inline distT="0" distB="0" distL="0" distR="0">'
+            . '<wp:extent cx="' . $cx . '" cy="' . $cy . '"/><wp:effectExtent l="0" t="0" r="0" b="0"/>'
+            . '<wp:docPr id="' . $docPrId . '" name="' . ctr_xml_esc($name) . '"/><wp:cNvGraphicFramePr/>'
+            . '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
+            . '<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">'
+            . '<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">'
+            . '<pic:nvPicPr><pic:cNvPr id="' . $docPrId . '" name="' . ctr_xml_esc($name) . '"/><pic:cNvPicPr/></pic:nvPicPr>'
+            . '<pic:blipFill><a:blip r:embed="' . $relId . '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
+            . '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' . $cx . '" cy="' . $cy . '"/></a:xfrm>'
+            . '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>'
+            . '</a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
+    };
+
     if ($sigPath !== null && is_file($sigPath) && strpos($body, '__SIG__') !== false) {
         $sigBin = (string)file_get_contents($sigPath);
         $info = @getimagesize($sigPath);
-        $iw = $info[0] ?? 800; $ih = $info[1] ?? 500;
         $isJpg = ($info['mime'] ?? '') === 'image/jpeg';
         $sigName = $isJpg ? 'signature.jpg' : 'signature.png';
-        // чистим фон и обрезаем поля подписи (GD)
         if (!$isJpg) {
             $im = ctr_sig_clean_gd($sigBin);
             if ($im !== false) {
                 ob_start(); imagepng($im, null, 8); $sigBin = (string)ob_get_clean();
-                $iw = imagesx($im); $ih = imagesy($im);
                 imagedestroy($im);
             }
         }
-        $cx = 1397000; // 110pt в EMU
-        $cy = (int)round($cx * $ih / max(1, $iw));
-        $drawing = '<w:p><w:pPr><w:spacing w:before="60" w:after="0"/><w:jc w:val="left"/></w:pPr><w:r><w:drawing>'
-            . '<wp:inline distT="0" distB="0" distL="0" distR="0">'
-            . '<wp:extent cx="' . $cx . '" cy="' . $cy . '"/><wp:effectExtent l="0" t="0" r="0" b="0"/>'
-            . '<wp:docPr id="1" name="Подпись исполнителя"/><wp:cNvGraphicFramePr/>'
-            . '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
-            . '<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">'
-            . '<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">'
-            . '<pic:nvPicPr><pic:cNvPr id="1" name="' . $sigName . '"/><pic:cNvPicPr/></pic:nvPicPr>'
-            . '<pic:blipFill><a:blip r:embed="rId3"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
-            . '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' . $cx . '" cy="' . $cy . '"/></a:xfrm>'
-            . '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>'
-            . '</a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
-        $body = str_replace('__SIG__', $drawing, $body);
+        $body = str_replace('__SIG__', $picXml('rId3', 1, 'Подпись исполнителя', $sigBin, 1397000), $body);
         $sigFile = [$sigName, $sigBin];
     }
     $body = str_replace('__SIG__', '', $body);
+
+    $scanFile = null;
+    if ($scanPath !== null && strpos($body, '__SCAN__') !== false) {
+        $scanBin = (string)file_get_contents($scanPath);
+        $scanName = 'scan.png';
+        if (function_exists('imagecreatefromstring')) {
+            $im = @imagecreatefromstring($scanBin);
+            if ($im !== false) {
+                $w = imagesx($im); $h = imagesy($im);
+                $sc = min(1.0, 1400 / max(1, $w), 2000 / max(1, $h));
+                if ($sc < 1.0) {
+                    $tmpIm = imagescale($im, max(1, (int)round($w * $sc)), max(1, (int)round($h * $sc)), IMG_BILINEAR_FIXED);
+                    if ($tmpIm !== false) { imagedestroy($im); $im = $tmpIm; }
+                }
+                $w = imagesx($im); $h = imagesy($im);
+                $canvas = imagecreatetruecolor($w, $h);
+                imagefill($canvas, 0, 0, imagecolorallocate($canvas, 255, 255, 255));
+                imagecopy($canvas, $im, 0, 0, 0, 0, $w, $h);
+                imagedestroy($im);
+                ob_start(); imagejpeg($canvas, null, 82); $scanBin = (string)ob_get_clean();
+                imagedestroy($canvas);
+                $scanName = 'scan.jpg';
+            }
+        }
+        $body = str_replace('__SCAN__', $picXml('rId4', 2, 'Скан подписанного листа', $scanBin, 5486400), $body);
+        $scanFile = [$scanName, $scanBin];
+    }
+    $body = str_replace('__SCAN__', '', $body);
 
     $numEsc = ctr_xml_esc('Договор № ' . ($c['num'] ?? ''));
     $footer = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
@@ -789,6 +908,7 @@ function ctr_make_docx(array $blocks, array $c): string
         . '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
         . '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>'
         . ($sigFile ? '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/' . $sigFile[0] . '"/>' : '')
+        . ($scanFile ? '<Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/' . $scanFile[0] . '"/>' : '')
         . '</Relationships>';
 
     $types = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
@@ -823,5 +943,6 @@ function ctr_make_docx(array $blocks, array $c): string
         'docProps/core.xml' => $core,
     ];
     if ($sigFile) $files['word/media/' . $sigFile[0]] = $sigFile[1];
+    if ($scanFile) $files['word/media/' . $scanFile[0]] = $scanFile[1];
     return ctr_zip_build($files);
 }

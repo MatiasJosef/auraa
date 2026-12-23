@@ -10,6 +10,22 @@ $fmt = ($_GET['fmt'] ?? 'pdf') === 'docx' ? 'docx' : 'pdf';
 $c = ctr_find($id);
 if (!$c) { http_response_code(404); exit('Договор не найден.'); }
 
+/* Скан подписанного листа — только для админа, папка /dogovora закрыта. */
+if (($_GET['type'] ?? '') === 'scan') {
+    $sig  = ctr_signature_row($id);
+    $name = basename((string)($sig['scan_file'] ?? ''));
+    $path = ctr_dir() . '/sign/' . $name;
+    if ($name === '' || !is_file($path)) { http_response_code(404); exit('Скан не найден.'); }
+    $dl = isset($_GET['dl']);
+    header('Content-Type: image/jpeg');
+    header('Content-Length: ' . filesize($path));
+    header('Content-Disposition: ' . ($dl ? 'attachment' : 'inline') . '; filename="scan-' . (int)$c['id'] . '.jpg"');
+    header('X-Content-Type-Options: nosniff');
+    header('Cache-Control: private, no-store');
+    readfile($path);
+    exit;
+}
+
 $field = $fmt === 'docx' ? 'file_docx' : 'file_pdf';
 $name = basename((string)$c[$field]);
 $path = ctr_dir() . '/' . $name;

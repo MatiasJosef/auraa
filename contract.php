@@ -17,9 +17,20 @@ if (!$c) {
     exit('Договор не найден.');
 }
 
+$allowed = false;
 $st = db()->prepare('SELECT COUNT(*) FROM account_purchases WHERE user_id = ? AND contract_id = ?');
 $st->execute([(int)$user['id'], $id]);
-if ((int)$st->fetchColumn() === 0) {
+if ((int)$st->fetchColumn() > 0) $allowed = true;
+if (!$allowed) {
+    // договор мог быть отправлен напрямую в чат по заказу
+    try {
+        $st = db()->prepare('SELECT COUNT(*) FROM chat_threads WHERE user_id = ? AND contract_id = ?');
+        $st->execute([(int)$user['id'], $id]);
+        if ((int)$st->fetchColumn() > 0) $allowed = true;
+    } catch (Throwable $e) {
+    }
+}
+if (!$allowed) {
     http_response_code(404);
     exit('Договор не найден.');
 }

@@ -11,10 +11,12 @@ require_once __DIR__ . '/lib/account.php';
 require_once __DIR__ . '/lib/account_ui.php';
 require_once __DIR__ . '/lib/contracts.php';
 require_once __DIR__ . '/lib/chat.php';
+require_once __DIR__ . '/lib/signing.php';
 
 acc_boot();
 chat_schema();
 ctr_schema();
+sign_schema();
 
 $user     = acc_require_user();
 
@@ -42,6 +44,8 @@ $thread   = chat_find_thread($threadId);
 $owned    = $thread !== null && (int)$thread['user_id'] === (int)$user['id'];
 
 /* ---------- подписание договора ---------- */
+/* Подпись оформляется на отдельной странице /sign: там код на e-mail,
+   скан с бумаги, согласия и протокол. Старые формы просто перенаправляем. */
 if ($owned && $_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!acc_csrf_ok()) {
         http_response_code(403);
@@ -49,14 +53,7 @@ if ($owned && $_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     $action = (string)($_POST['action'] ?? '');
     if ($action === 'sign_contract' && (int)$thread['contract_id'] > 0) {
-        $ctr = ctr_find((int)$thread['contract_id']);
-        if ($ctr) {
-            db()->prepare("UPDATE chat_threads SET contract_status = 'signed', updated_at = ? WHERE id = ?")
-                ->execute([date('Y-m-d H:i:s'), (int)$thread['id']]);
-            chat_system((int)$thread['id'], 'Договор № ' . (string)$ctr['num'] . ' подписан клиентом ✓');
-            acc_flash('ok', 'Договор подписан — спасибо! Команда получила уведомление.');
-        }
-        redirect('/chat?id=' . (int)$thread['id']);
+        redirect('/sign?id=' . (int)$thread['contract_id'] . '&thread=' . (int)$thread['id']);
     }
     redirect('/chat?id=' . (int)$thread['id']);
 }

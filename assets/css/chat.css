@@ -665,3 +665,9 @@ html[data-theme="light"] .ch-form select{
 }
 html[data-theme="light"] select option{background:#ffffff;color:#171a2e}
 html[data-theme="light"] select option:checked{background:#7c3aed;color:#fff}
+
+/* Подпись заказчика: статус и кнопка «Подписать договор» */
+.ch-contract-note{font-size:11.5px;line-height:1.55;color:var(--mut);margin:0 0 9px;overflow-wrap:anywhere}
+.ch-contract.is-signed .ch-contract-note{color:#6ee7b7}
+html[data-theme="light"] .ch-contract.is-signed .ch-contract-note{color:#047857}
+.ch-sign .btn{display:flex;width:100%;text-align:center}

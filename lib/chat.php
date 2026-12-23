@@ -747,28 +747,50 @@ function chat_render_contract(array $thread, bool $staff): string
 {
     $cid = (int)$thread['contract_id'];
     $ctr = $cid > 0 ? ctr_find($cid) : null;
-    $status = (string)$thread['contract_status'];
     if (!$ctr) {
         return '<p class="ch-empty">Договор ещё не отправлен.</p>';
     }
-    $signed = $status === 'signed';
+    $sig    = ctr_signature_row($cid);
+    $signed = (string)$thread['contract_status'] === 'signed' || $sig !== null;
+    $method = $sig ? (string)$sig['method'] : '';
+
     $out = '<div class="ch-contract' . ($signed ? ' is-signed' : '') . '">'
         . '<div class="ch-contract-top"><b>№ ' . e((string)$ctr['num']) . '</b>'
         . '<span class="ch-pill ' . ($signed ? 'st-done' : 'st-work') . '">' . ($signed ? 'Подписан' : 'На подписи') . '</span></div>'
-        . '<div class="ch-contract-date">от ' . e(ru_date((string)$ctr['doc_date'])) . '</div>'
-        . '<div class="ch-card-links">'
-        . '<a class="ch-mini" href="/contract?id=' . $cid . '&amp;fmt=pdf" target="_blank" rel="noopener">PDF</a>'
+        . '<div class="ch-contract-date">от ' . e(ru_date((string)$ctr['doc_date']))
+        . ($signed && $sig ? ' · ' . e(sign_chat_dt((string)$sig['signed_at'])) : '') . '</div>';
+
+    if ($signed && $sig) {
+        $out .= '<div class="ch-contract-note">'
+            . ($method === 'pes' ? 'Простая электронная подпись' : 'Скан с собственноручной подписью')
+            . ' · ' . e((string)$sig['signer_name'])
+            . ($method === 'pes' && (string)$sig['signer_email'] !== '' ? ' · ' . e((string)$sig['signer_email']) : '')
+            . '</div>';
+    } elseif (!$staff) {
+        $out .= '<div class="ch-contract-note">Подпишите онлайн по коду из письма или загрузите скан — на странице подписания есть подсказки.</div>';
+    } else {
+        $out .= '<div class="ch-contract-note">Клиент ещё не подписал. Он подписывает на странице /sign — кодом из письма или сканом.</div>';
+    }
+
+    $out .= '<div class="ch-card-links">'
+        . '<a class="ch-mini" href="/contract?id=' . $cid . '&amp;fmt=pdf" target="_blank" rel="noopener">' . ($signed ? 'PDF с подписью' : 'PDF') . '</a>'
         . '<a class="ch-mini" href="/contract?id=' . $cid . '&amp;fmt=docx" target="_blank" rel="noopener">Word</a>'
         . '</div>';
+
     if (!$staff && !$signed) {
-        $out .= '<form method="post" class="ch-sign" action="' . e(acc_form_url('/chat.php')) . '">'
-            . csrf_field()
-            . '<input type="hidden" name="action" value="sign_contract">'
-            . '<input type="hidden" name="id" value="' . (int)$thread['id'] . '">'
-            . '<button type="submit" class="btn btn-primary btn-sm">Подписать договор</button>'
-            . '</form>';
+        $out .= '<div class="ch-sign">'
+            . '<a class="btn btn-primary btn-sm" href="/sign?id=' . $cid . '&amp;thread=' . (int)$thread['id'] . '">Подписать договор</a>'
+            . '</div>';
     }
     return $out . '</div>';
+}
+
+/** Дата/время подписи для карточки в чате (без зависимости от lib/signing.php). */
+function sign_chat_dt(string $iso): string
+{
+    $ts = strtotime($iso);
+    if ($ts === false) return $iso;
+    return date('d.m.Y H:i', $ts);
 }
 
 function chat_render_info_cards(array $thread, bool $staff): string

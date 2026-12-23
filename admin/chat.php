@@ -167,15 +167,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$ctr) {
             flash('Выберите договор из списка — или создайте новый в разделе «Договора».', 'err');
         } else {
-            db()->prepare("UPDATE chat_threads SET contract_id = ?, contract_status = 'pending', updated_at = ? WHERE id = ?")
-                ->execute([$cid, date('Y-m-d H:i:s'), $id]);
+            $alreadySigned = ctr_signature_row($cid) !== null;
+            $status = $alreadySigned ? 'signed' : 'pending';
+            db()->prepare('UPDATE chat_threads SET contract_id = ?, contract_status = ?, updated_at = ? WHERE id = ?')
+                ->execute([$cid, $status, date('Y-m-d H:i:s'), $id]);
             chat_add_message($id, 'staff', 'contract', 'Договор № ' . (string)$ctr['num'], [
                 'contract_id' => $cid,
                 'num'         => (string)$ctr['num'],
                 'doc_date'    => (string)$ctr['doc_date'],
-                'status'      => 'pending',
+                'status'      => $status,
             ]);
-            flash('Договор отправлен клиенту на подпись ✦');
+            flash($alreadySigned ? 'Договор прикреплён — он уже подписан клиентом ✦' : 'Договор отправлен клиенту на подпись ✦');
         }
         redirect($back . '#contract');
     }
