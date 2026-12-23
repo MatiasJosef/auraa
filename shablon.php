@@ -195,7 +195,7 @@ aura_top($v, [
                         <li>Правки по ходу работы — без скрытых доплат</li>
                     </ul>
 
-                    <p class="modal-legal">Оформляя заказ, вы принимаете <a href="/offer.php" target="_blank" rel="noopener">публичную оферту</a> и <a href="/privacy.php" target="_blank" rel="noopener">политику конфиденциальности</a>.</p>
+                    <p class="modal-legal">Оформляя заказ, вы принимаете <a href="/offer" target="_blank" rel="noopener">публичную оферту</a> и <a href="/privacy" target="_blank" rel="noopener">политику конфиденциальности</a>.</p>
                 </div>
             </aside>
         </div>

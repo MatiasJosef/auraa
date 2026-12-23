@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         [$ok, $errs] = acc_name_update((int)$user['id'], $formName);
         if ($ok) {
             acc_flash('ok', 'Имя обновлено ✦');
-            redirect('/settings_lk.php');
+            redirect('/settings_lk');
         }
         $errors = $errs;
     } elseif ($action === 'password') {
@@ -37,30 +37,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         );
         if ($ok) {
             acc_flash('ok', 'Пароль изменён. Используйте его при следующем входе.');
-            redirect('/settings_lk.php');
+            redirect('/settings_lk');
         }
         $errors[] = $error;
     } elseif ($action === 'avatar_upload') {
         [$ok, $error] = acc_avatar_save((int)$user['id'], $_FILES['avatar_file'] ?? []);
         if ($ok) {
             acc_flash('ok', 'Аватар обновлён ✦');
-            redirect('/settings_lk.php');
+            redirect('/settings_lk');
         }
         $errors[] = $error;
     } elseif ($action === 'avatar_remove') {
         acc_avatar_remove((int)$user['id']);
         acc_flash('info', 'Аватар удалён — вернулись инициалы.');
-        redirect('/settings_lk.php');
+        redirect('/settings_lk');
     } elseif ($action === 'email_start') {
         $formEmail = trim((string)($_POST['email_new'] ?? ''));
         [$ok, $error, $applied] = acc_email_change_start($user, $formEmail);
         if ($ok && $applied) {
             acc_flash('ok', 'Почта обновлена ✦ Теперь входите по новому адресу.');
-            redirect('/settings_lk.php');
+            redirect('/settings_lk');
         }
         if ($ok) {
             acc_flash('ok', 'Код отправлен на ' . $formEmail . '. Введите его ниже — проверьте и папку «Спам».');
-            redirect('/settings_lk.php');
+            redirect('/settings_lk');
         }
         $errors[] = $error;
     } elseif ($action === 'email_confirm') {
@@ -71,7 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             [$ok, $error] = acc_email_change_confirm($user, (string)($_POST['code'] ?? ''));
             if ($ok) {
                 acc_flash('ok', 'Почта изменена ✦ Теперь входите по адресу ' . (string)$user['email_new'] . '.');
-                redirect('/settings_lk.php');
+                redirect('/settings_lk');
             }
             $errors[] = $error;
         }
@@ -79,13 +79,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         [$ok, $error] = acc_email_change_start($user, (string)($user['email_new'] ?? ''));
         if ($ok) {
             acc_flash('ok', 'Новый код отправлен на ' . (string)$user['email_new'] . '.');
-            redirect('/settings_lk.php');
+            redirect('/settings_lk');
         }
         $errors[] = $error;
     } elseif ($action === 'email_cancel') {
         acc_email_change_cancel((int)$user['id']);
         acc_flash('info', 'Смена почты отменена — адрес остался прежним.');
-        redirect('/settings_lk.php');
+        redirect('/settings_lk');
     }
 }
 
@@ -102,7 +102,7 @@ acc_page_start([
 <div class="acc-wrap">
     <div class="acc-set-head">
         <div>
-            <a class="acc-back" href="/account.php"><?= acc_icon('arrow-left', 15) ?> Мои покупки</a>
+            <a class="acc-back" href="/account"><?= acc_icon('arrow-left', 15) ?> Мои покупки</a>
             <h1>Настройки</h1>
         </div>
         <span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">

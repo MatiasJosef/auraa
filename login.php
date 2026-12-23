@@ -17,9 +17,9 @@ if ($user = acc_user()) {
             redirect($next);
         }
         acc_flash('err', 'Для админ-панели нужен профиль разработчика или роль с доступом к разделам.');
-        redirect('/account.php');
+        redirect('/account');
     }
-    redirect('/account.php');
+    redirect('/account');
 }
 
 $loginOpen = acc_login_open();
@@ -42,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!empty($attempt['unverified']) && $attempt['user']) {
                 acc_send_verify($attempt['user']);
                 acc_flash('info', 'Почта не подтверждена — мы отправили свежий код на ' . $attempt['user']['email'] . '.');
-                redirect('/verify.php?email=' . urlencode((string)$attempt['user']['email']));
+                redirect('/verify?email=' . urlencode((string)$attempt['user']['email']));
             }
             $errors[] = $attempt['error'];
         } elseif (!$loginOpen && !acc_has_admin_access($attempt['user'])) {
@@ -53,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             acc_login_user($attempt['user']);
             acc_flash('ok', 'С возвращением, ' . ($attempt['user']['name'] !== '' ? $attempt['user']['name'] : 'друг') . ' ✦');
-            redirect($next !== '' ? $next : '/account.php');
+            redirect($next !== '' ? $next : '/account');
         }
     }
 }
@@ -67,7 +67,7 @@ if (!$loginOpen && !$devMode && !$errors) {
     acc_maint('Технические работы', acc_setting('accounts_login_note', 'Вход временно недоступен. Попробуйте позже ✦'), 'lock');
     ?>
     <p class="acc-small acc-muted acc-center" style="margin-top:14px">
-        <a class="acc-link" href="/login.php?dev=1">Вход для команды</a>
+        <a class="acc-link" href="/login?dev=1">Вход для команды</a>
     </p>
     <?php
     acc_page_end();
@@ -125,11 +125,11 @@ acc_page_start([
                 <button class="btn btn-primary btn-lg" type="submit" style="width:100%">Войти</button>
 
                 <div class="acc-form-foot">
-                    <span class="acc-forgot">Забыли пароль? <a href="/reset.php">Сбросить пароль</a></span>
+                    <span class="acc-forgot">Забыли пароль? <a href="/reset">Сбросить пароль</a></span>
                 </div>
             </form>
 
-            <p class="acc-auth-alt">Нет аккаунта? <?php if (acc_reg_open()): ?><a href="/register.php">Зарегистрироваться</a><?php else: ?><span class="acc-muted">Регистрация временно закрыта</span><?php endif; ?></p>
+            <p class="acc-auth-alt">Нет аккаунта? <?php if (acc_reg_open()): ?><a href="/register">Зарегистрироваться</a><?php else: ?><span class="acc-muted">Регистрация временно закрыта</span><?php endif; ?></p>
         </div>
     </div>
 </div>

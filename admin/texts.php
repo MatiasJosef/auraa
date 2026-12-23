@@ -21,12 +21,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$errors) {
             set_setting('site_texts', json_encode($save, JSON_UNESCAPED_UNICODE));
             flash('Тексты сайта сохранены ✦');
-            redirect('/admin/texts.php');
+            redirect('/admin/texts');
         }
     } elseif ($action === 'reset_texts') {
         set_setting('site_texts', '');
         flash('Все тексты возвращены к исходным.', 'warn');
-        redirect('/admin/texts.php');
+        redirect('/admin/texts');
     }
 }
 

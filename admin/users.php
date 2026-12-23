@@ -14,7 +14,7 @@ if (!in_array($tab, ['users', 'purchases', 'access', 'user', 'roles', 'purchase_
 // «Роли» и «Доступ и тексты» — разделы только для разработчика.
 if (in_array($tab, ['access', 'roles'], true) && !$isFull) {
     flash('Управление ролями и доступом доступно только разработчику.', 'warn');
-    redirect('/admin/users.php');
+    redirect('/admin/users');
 }
 
 $purchaseErrors = [];
@@ -23,7 +23,7 @@ $editPurchase   = null;
 
 function acc_admin_back(string $tab, array $extra = []): void
 {
-    redirect('/admin/users.php?' . http_build_query(array_merge(['tab' => $tab], $extra)));
+    redirect('/admin/users?' . http_build_query(array_merge(['tab' => $tab], $extra)));
 }
 
 /* =====================================================================
@@ -276,7 +276,7 @@ if ($tab === 'user') {
     $target = acc_user_by_id((int)($_GET['id'] ?? 0));
     if (!$target) {
         flash('Пользователь не найден.', 'err');
-        redirect('/admin/users.php');
+        redirect('/admin/users');
     }
 }
 
@@ -298,7 +298,7 @@ if ($tab === 'purchase_edit') {
     $editPurchase = $editPurchase ?: acc_purchase_find((int)($_GET['id'] ?? 0));
     if (!$editPurchase) {
         flash('Покупка не найдена.', 'err');
-        redirect('/admin/users.php?tab=purchases');
+        redirect('/admin/users?tab=purchases');
     }
     $editUser = acc_user_by_id((int)$editPurchase['user_id']);
 }
@@ -502,11 +502,11 @@ admin_header($pageTitle, $activeNav);
 </style>
 
 <div class="acc-adm-tabs">
-    <a class="acc-adm-tab <?= !in_array($tab, ['purchases', 'purchase_edit', 'access', 'roles'], true) ? 'active' : '' ?>" href="/admin/users.php">Пользователи <b><?= $usersCount ?></b></a>
-    <a class="acc-adm-tab <?= in_array($tab, ['purchases', 'purchase_edit'], true) ? 'active' : '' ?>" href="/admin/users.php?tab=purchases">Покупки <b><?= $purchCount ?></b></a>
+    <a class="acc-adm-tab <?= !in_array($tab, ['purchases', 'purchase_edit', 'access', 'roles'], true) ? 'active' : '' ?>" href="/admin/users">Пользователи <b><?= $usersCount ?></b></a>
+    <a class="acc-adm-tab <?= in_array($tab, ['purchases', 'purchase_edit'], true) ? 'active' : '' ?>" href="/admin/users?tab=purchases">Покупки <b><?= $purchCount ?></b></a>
     <?php if ($isFull): ?>
-    <a class="acc-adm-tab <?= $tab === 'roles' ? 'active' : '' ?>" href="/admin/users.php?tab=roles">Роли <b><?= count($roles) ?></b></a>
-    <a class="acc-adm-tab <?= $tab === 'access' ? 'active' : '' ?>" href="/admin/users.php?tab=access">Доступ и тексты</a>
+    <a class="acc-adm-tab <?= $tab === 'roles' ? 'active' : '' ?>" href="/admin/users?tab=roles">Роли <b><?= count($roles) ?></b></a>
+    <a class="acc-adm-tab <?= $tab === 'access' ? 'active' : '' ?>" href="/admin/users?tab=access">Доступ и тексты</a>
     <?php endif; ?>
 </div>
 
@@ -521,7 +521,7 @@ admin_header($pageTitle, $activeNav);
     <div class="panel">
         <div class="panel-head">
             <h3>Пользователи <span class="muted">(<?= count($users) ?>)</span></h3>
-            <form method="get" action="/admin/users.php" style="display:flex;gap:8px;align-items:center">
+            <form method="get" action="/admin/users" style="display:flex;gap:8px;align-items:center">
                 <input type="hidden" name="tab" value="users">
                 <input class="acc-adm-select acc-adm-select--sm" type="search" name="q" value="<?= e($q) ?>" placeholder="ID, имя или email" style="width:220px;padding:8px 12px">
                 <button class="btn btn-ghost btn-sm" type="submit">Найти</button>
@@ -533,7 +533,7 @@ admin_header($pageTitle, $activeNav);
             <div class="empty-adm">
                 <span>✦</span>
                 <p><?= $q !== '' ? 'Ничего не нашлось. Попробуйте другой запрос.' : 'Пользователей пока нет. Откройте страницу регистрации на сайте или создайте аккаунт вручную.' ?></p>
-                <?php if ($q !== ''): ?><a class="btn btn-ghost" href="/admin/users.php">Сбросить поиск</a><?php endif; ?>
+                <?php if ($q !== ''): ?><a class="btn btn-ghost" href="/admin/users">Сбросить поиск</a><?php endif; ?>
             </div>
         <?php else: ?>
             <div class="table-wrap">
@@ -553,7 +553,7 @@ admin_header($pageTitle, $activeNav);
                                 <div class="acc-adm-user">
                                     <span class="acc-adm-ava"><?= e(acc_initials((string)$u['name'], (string)$u['email'])) ?></span>
                                     <span>
-                                        <a class="td-title" href="/admin/users.php?tab=user&id=<?= (int)$u['id'] ?>"><?= e((string)$u['name'] ?: 'Без имени') ?></a>
+                                        <a class="td-title" href="/admin/users?tab=user&id=<?= (int)$u['id'] ?>"><?= e((string)$u['name'] ?: 'Без имени') ?></a>
                                         <span class="td-sub"><?= e((string)$u['email']) ?></span>
                                     </span>
                                 </div>
@@ -572,7 +572,7 @@ admin_header($pageTitle, $activeNav);
                                 <?php if (!empty($u['last_login_at'])): ?><div class="td-sub">вход <?= e(ru_date((string)$u['last_login_at'], true)) ?></div><?php endif; ?>
                             </td>
                             <td class="td-actions">
-                                <a class="btn btn-ghost btn-sm" href="/admin/users.php?tab=user&id=<?= (int)$u['id'] ?>">Открыть</a>
+                                <a class="btn btn-ghost btn-sm" href="/admin/users?tab=user&id=<?= (int)$u['id'] ?>">Открыть</a>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -602,7 +602,7 @@ admin_header($pageTitle, $activeNav);
                             <td><?= e(ru_date((string)$p['purchased_at'])) ?></td>
                             <td>
                                 <?php if (!empty($p['user_id']) && !empty($p['user_email'])): ?>
-                                    <a class="td-title" href="/admin/users.php?tab=user&id=<?= (int)$p['user_id'] ?>"><?= e((string)($p['user_name'] ?: $p['user_email'])) ?></a>
+                                    <a class="td-title" href="/admin/users?tab=user&id=<?= (int)$p['user_id'] ?>"><?= e((string)($p['user_name'] ?: $p['user_email'])) ?></a>
                                     <div class="td-sub">ID <?= (int)$p['user_id'] ?></div>
                                 <?php else: ?>
                                     <span class="muted">удалённый пользователь</span>
@@ -632,7 +632,7 @@ admin_header($pageTitle, $activeNav);
                                 </form>
                             </td>
                             <td class="td-actions">
-                                <a class="btn btn-ghost btn-sm" href="/admin/users.php?tab=purchase_edit&amp;id=<?= (int)$p['id'] ?>" title="Редактировать покупку">✎</a>
+                                <a class="btn btn-ghost btn-sm" href="/admin/users?tab=purchase_edit&amp;id=<?= (int)$p['id'] ?>" title="Редактировать покупку">✎</a>
                                 <form method="post" style="display:inline" data-confirm="Удалить покупку «<?= e((string)$p['title']) ?>»?">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="action" value="delete_purchase">
@@ -650,7 +650,7 @@ admin_header($pageTitle, $activeNav);
     </div>
 
 <?php elseif ($tab === 'user' && $target): $isDev = (string)$target['role'] === 'dev'; $isOn = (int)$target['status'] === 1; $targetRole = acc_user_role($target); ?>
-    <p style="margin:-6px 0 14px"><a class="btn btn-ghost btn-sm" href="/admin/users.php">← Все пользователи</a></p>
+    <p style="margin:-6px 0 14px"><a class="btn btn-ghost btn-sm" href="/admin/users">← Все пользователи</a></p>
 
     <div class="panel">
         <div class="acc-adm-profile">
@@ -761,7 +761,7 @@ admin_header($pageTitle, $activeNav);
                         <button class="btn btn-primary" type="submit"><?= $targetRole ? 'Сменить роль' : 'Назначить роль' ?></button>
                     </form>
                     <?php else: ?>
-                    <p class="hint">Ролей пока нет — создайте первую на вкладке <a href="/admin/users.php?tab=roles">«Роли»</a>, например «Менеджер».</p>
+                    <p class="hint">Ролей пока нет — создайте первую на вкладке <a href="/admin/users?tab=roles">«Роли»</a>, например «Менеджер».</p>
                     <?php endif; ?>
 
                     <div class="acc-sep" style="height:1px;background:var(--line);margin:18px 0"></div>
@@ -813,7 +813,7 @@ admin_header($pageTitle, $activeNav);
                             <td><b><?= money((int)round((float)$p['amount'])) ?></b></td>
                             <td><span class="acc-adm-pill <?= (string)$p['status'] === 'paid' || (string)$p['status'] === 'bonus' ? 'ok' : '' ?>"><?= e(acc_status_label((string)$p['status'])) ?></span></td>
                             <td class="td-actions">
-                                <a class="btn btn-ghost btn-sm" href="/admin/users.php?tab=purchase_edit&amp;id=<?= (int)$p['id'] ?>&amp;back=user" title="Редактировать покупку">✎</a>
+                                <a class="btn btn-ghost btn-sm" href="/admin/users?tab=purchase_edit&amp;id=<?= (int)$p['id'] ?>&amp;back=user" title="Редактировать покупку">✎</a>
                                 <form method="post" style="display:inline" data-confirm="Удалить покупку?">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="action" value="delete_purchase">
@@ -835,8 +835,8 @@ admin_header($pageTitle, $activeNav);
     $editReturn = (string)($_POST['return_tab'] ?? ($_GET['back'] ?? 'purchases'));
     if (!in_array($editReturn, ['purchases', 'user'], true)) { $editReturn = 'purchases'; }
     $editBackUrl = $editReturn === 'user'
-        ? '/admin/users.php?tab=user&id=' . (int)$editPurchase['user_id']
-        : '/admin/users.php?tab=purchases';
+        ? '/admin/users?tab=user&id=' . (int)$editPurchase['user_id']
+        : '/admin/users?tab=purchases';
     ?>
     <p style="margin:-6px 0 14px"><a class="btn btn-ghost btn-sm" href="<?= e($editBackUrl) ?>">← Назад к покупкам</a></p>
     <div class="panel">
@@ -875,7 +875,7 @@ admin_header($pageTitle, $activeNav);
                             </td>
                             <td><b><?= role_users_count((int)$r['id']) ?></b></td>
                             <td class="td-actions">
-                                <a class="btn btn-ghost btn-sm" href="/admin/users.php?tab=roles&edit=<?= (int)$r['id'] ?>">Изменить</a>
+                                <a class="btn btn-ghost btn-sm" href="/admin/users?tab=roles&edit=<?= (int)$r['id'] ?>">Изменить</a>
                                 <form method="post" style="display:inline" data-confirm="Удалить роль «<?= e((string)$r['name']) ?>»? Участники сразу потеряют доступ к админке.">
                                     <?= csrf_field() ?><input type="hidden" name="action" value="role_delete"><input type="hidden" name="role_id" value="<?= (int)$r['id'] ?>">
                                     <button class="btn btn-danger btn-sm" type="submit">Удалить</button>
@@ -893,7 +893,7 @@ admin_header($pageTitle, $activeNav);
         <div class="panel">
             <div class="panel-head">
                 <h3><?= $editRole ? 'Изменить роль: ' . e((string)$editRole['name']) : 'Новая роль' ?></h3>
-                <?php if ($editRole): ?><a class="btn btn-ghost btn-sm" href="/admin/users.php?tab=roles">Отменить</a><?php endif; ?>
+                <?php if ($editRole): ?><a class="btn btn-ghost btn-sm" href="/admin/users?tab=roles">Отменить</a><?php endif; ?>
             </div>
             <form method="post">
                 <?= csrf_field() ?>
@@ -951,7 +951,7 @@ admin_header($pageTitle, $activeNav);
                 <div class="acc-adm-profile" style="padding:8px 0;border-bottom:1px dashed var(--line)">
                     <span class="acc-adm-ava"><?= e(acc_initials((string)$m['name'], (string)$m['email'])) ?></span>
                     <div style="flex:1;min-width:160px">
-                        <a class="td-title" href="/admin/users.php?tab=user&id=<?= (int)$m['id'] ?>"><?= e((string)$m['name'] ?: 'Без имени') ?></a>
+                        <a class="td-title" href="/admin/users?tab=user&id=<?= (int)$m['id'] ?>"><?= e((string)$m['name'] ?: 'Без имени') ?></a>
                         <div class="td-sub"><?= e((string)$m['email']) ?> · ID <?= (int)$m['id'] ?></div>
                     </div>
                     <span class="acc-adm-pill role"><?= e((string)($mRole['name'] ?? '—')) ?></span>
@@ -1022,7 +1022,7 @@ admin_header($pageTitle, $activeNav);
                     <b><?= e((string)$devUser['name'] ?: 'Без имени') ?></b>
                     <div class="muted" style="font-size:12.5px"><?= e((string)$devUser['email']) ?> · ID <?= (int)$devUser['id'] ?></div>
                 </div>
-                <a class="btn btn-ghost btn-sm" href="/admin/users.php?tab=user&id=<?= (int)$devUser['id'] ?>">Открыть профиль</a>
+                <a class="btn btn-ghost btn-sm" href="/admin/users?tab=user&id=<?= (int)$devUser['id'] ?>">Открыть профиль</a>
             </div>
             <p class="hint" style="margin-top:0">Вход на сайте по этой почте и паролю открывает личный кабинет и админ-панель. Пароль админки из «Настроек» остаётся резервным.</p>
             <form method="post" data-confirm="Снять роль разработчика?">

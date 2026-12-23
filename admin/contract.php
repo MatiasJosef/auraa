@@ -7,7 +7,7 @@ ctr_schema();
 
 $id = (int)($_GET['id'] ?? $_POST['id'] ?? 0);
 $row = $id > 0 ? ctr_find($id) : null;
-if ($id > 0 && !$row) { flash('Договор не найден.', 'warn'); redirect('/admin/contracts.php'); }
+if ($id > 0 && !$row) { flash('Договор не найден.', 'warn'); redirect('/admin/contracts'); }
 
 /** Значения формы: из БД либо дефолты. */
 function ctr_form_data(?array $row): array
@@ -152,7 +152,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save'
                 [$pdf, $docx] = ctr_generate_files($c);
                 db()->prepare('UPDATE contracts SET file_pdf = ?, file_docx = ? WHERE id = ?')->execute([$pdf, $docx, $id]);
                 flash($row ? 'Договор обновлён, файлы PDF и Word пересозданы.' : 'Договор сформирован и сохранён в папку /dogovora/.');
-                redirect('/admin/contract.php?id=' . $id . '&view=1');
+                redirect('/admin/contract?id=' . $id . '&view=1');
             } catch (Throwable $e) {
                 $errors[] = 'Договор сохранён, но файлы не создались: ' . $e->getMessage() . '. Проверьте права на папку /dogovora/ и наличие шрифтов в /assets/fonts/.';
             }
@@ -172,7 +172,7 @@ if ($row && isset($_GET['view']) && !$errors) {
         <div class="panel-head">
             <h3>Договор № <?= e($row['num']) ?> <span class="muted">от <?= e(ctr_ru_date($row['doc_date'])) ?></span></h3>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-                <a class="btn btn-ghost btn-sm" href="/admin/contract.php?id=<?= (int)$row['id'] ?>">✎ Редактировать</a>
+                <a class="btn btn-ghost btn-sm" href="/admin/contract?id=<?= (int)$row['id'] ?>">✎ Редактировать</a>
                 <a class="btn btn-ghost btn-sm" href="/admin/contract-file.php?id=<?= (int)$row['id'] ?>&fmt=pdf" target="_blank" rel="noopener">Открыть PDF</a>
                 <a class="btn btn-primary btn-sm" href="/admin/contract-file.php?id=<?= (int)$row['id'] ?>&fmt=pdf&dl=1">⬇ PDF</a>
                 <a class="btn btn-primary btn-sm" href="/admin/contract-file.php?id=<?= (int)$row['id'] ?>&fmt=docx&dl=1">⬇ Word</a>
@@ -369,7 +369,7 @@ $sel = fn(string $k, string $val): string => (string)($data[$k] ?? '') === $val 
     <p class="hint">Сумма прописью, НДС-оговорка НПД, неустойки, приёмка, переход исключительных прав и факсимиле вашей подписи проставляются в документе автоматически.</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
         <button type="submit" class="btn btn-primary"><?= $row ? 'Сохранить и пересоздать файлы' : 'Сформировать договор' ?></button>
-        <a class="btn btn-ghost" href="/admin/contracts.php">Отмена</a>
+        <a class="btn btn-ghost" href="/admin/contracts">Отмена</a>
     </div>
 </div>
 </form>

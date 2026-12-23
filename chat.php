@@ -27,7 +27,7 @@ if (!chat_enabled()) {
             <h1 class="acc-h1">Чаты временно отключены</h1>
             <p class="acc-lead">Разработчик приостановил чаты. Материалы и информация по заказу по-прежнему доступны в разделе «Мои покупки».</p>
             <div class="acc-actions acc-actions--center">
-                <a class="btn btn-primary" href="/account.php">В личный кабинет</a>
+                <a class="btn btn-primary" href="/account">В личный кабинет</a>
             </div>
         </div>
     </div>
@@ -56,9 +56,9 @@ if ($owned && $_SERVER['REQUEST_METHOD'] === 'POST') {
             chat_system((int)$thread['id'], 'Договор № ' . (string)$ctr['num'] . ' подписан клиентом ✓');
             acc_flash('ok', 'Договор подписан — спасибо! Команда получила уведомление.');
         }
-        redirect('/chat.php?id=' . (int)$thread['id']);
+        redirect('/chat?id=' . (int)$thread['id']);
     }
-    redirect('/chat.php?id=' . (int)$thread['id']);
+    redirect('/chat?id=' . (int)$thread['id']);
 }
 
 /* ---------- чат не найден ---------- */
@@ -71,8 +71,8 @@ if (!$owned) {
             <h1 class="acc-h1">Такого чата нет</h1>
             <p class="acc-lead">Возможно, ссылка устарела или чат относится к другому аккаунту.</p>
             <div class="acc-actions acc-actions--center">
-                <a class="btn btn-primary" href="/account.php#chats">Мои чаты</a>
-                <a class="btn btn-ghost" href="/account.php">В личный кабинет</a>
+                <a class="btn btn-primary" href="/account#chats">Мои чаты</a>
+                <a class="btn btn-ghost" href="/account">В личный кабинет</a>
             </div>
         </div>
     </div>
@@ -106,7 +106,7 @@ acc_page_start([
 <div class="acc-wrap" style="margin-bottom:24px">
     <div class="ch-topbar">
         <div class="ch-topbar-left">
-            <a class="ch-back" href="/account.php"><?= acc_icon('arrow-left', 14) ?> Личный кабинет</a>
+            <a class="ch-back" href="/account"><?= acc_icon('arrow-left', 14) ?> Личный кабинет</a>
             <h1>Чат по заказу</h1>
         </div>
         <span class="ch-topbar-note">Обновляется автоматически · <?= count($activeChats) ?> <?= count($activeChats) === 1 ? 'активный чат' : 'активных чатов' ?></span>
@@ -125,7 +125,7 @@ acc_page_start([
         <!-- Список чатов -->
         <aside class="ch-side" aria-label="Мои чаты">
             <div class="ch-side-head">
-                <a class="ch-side-back" href="/account.php">← в личный кабинет</a>
+                <a class="ch-side-back" href="/account">← в личный кабинет</a>
                 <h3>Мои чаты</h3>
                 <div class="ch-side-sub"><?= count($activeChats) ?> активных · <?= count($archivedChats) ?> в архиве</div>
             </div>
@@ -134,7 +134,7 @@ acc_page_start([
                     $u = chat_unread_client((int)$t['id']);
                     $isCur = (int)$t['id'] === (int)$thread['id'];
                     ?>
-                    <a class="ch-side-row <?= $isCur ? 'is-active' : '' ?>" href="/chat.php?id=<?= (int)$t['id'] ?>">
+                    <a class="ch-side-row <?= $isCur ? 'is-active' : '' ?>" href="/chat?id=<?= (int)$t['id'] ?>">
                         <span class="ch-side-ava"><?= e(acc_initials((string)$t['title'], '')) ?></span>
                         <span class="ch-side-main">
                             <span class="ch-side-title"><?= e((string)$t['title']) ?></span>
@@ -151,7 +151,7 @@ acc_page_start([
                 <?php endif; ?>
             </div>
             <div class="ch-side-foot">
-                <a href="/account.php#chats"><?= acc_icon('calendar', 13) ?> Прошлые чаты (<?= count($archivedChats) ?>)</a>
+                <a href="/account#chats"><?= acc_icon('calendar', 13) ?> Прошлые чаты (<?= count($archivedChats) ?>)</a>
             </div>
         </aside>
 
@@ -227,5 +227,5 @@ acc_page_start([
     </div>
 </div>
 
-<script src="/assets/js/chat.js?v=<?= @filemtime(__DIR__ . '/assets/js/chat.js') ?: 1 ?>" defer></script>
+<script src="/assets/js/chat.min.js?v=<?= @filemtime(__DIR__ . '/assets/js/chat.min.js') ?: 1 ?>" defer></script>
 <?php acc_page_end(); ?>

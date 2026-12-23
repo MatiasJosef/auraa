@@ -32,13 +32,14 @@ function legal_header(string $title, string $desc, string $slug): void
 <title><?= e($brand) ?> — <?= e($title) ?></title>
 <meta name="description" content="<?= e($desc) ?>">
 <meta name="robots" content="index,follow">
-<link rel="canonical" href="<?= e($siteUrl) ?>/<?= e($slug) ?>.php">
+<link rel="canonical" href="<?= e($siteUrl) ?>/<?= e($slug) ?>">
 <?= icons_head() ?>
+<?= font_preload() ?>
 <script>
 (function(){try{var t=localStorage.getItem('aura_theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();
 </script>
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
-<link rel="stylesheet" href="/assets/css/style.css?v=<?= @filemtime(dirname(__DIR__) . '/assets/css/style.css') ?: 1 ?>">
+<link rel="stylesheet" href="/assets/css/style.min.css?v=<?= @filemtime(dirname(__DIR__) . '/assets/css/style.min.css') ?: 1 ?>">
 </head>
 <body class="<?= e($bodyClass) ?>">
 <?php if ($ny): ?><script>try{if(localStorage.getItem('aura_ny')==='0')document.body.classList.remove('ny')}catch(e){}</script><?php endif; ?>
@@ -83,12 +84,12 @@ function legal_header(string $title, string $desc, string $slug): void
                 <?= te('head_vk_btn') ?>
             </a>
             <?php if ($user): ?>
-            <a class="acc-user-pill" href="/account.php" title="Личный кабинет">
+            <a class="acc-user-pill" href="/account" title="Личный кабинет">
                 <span class="acc-user-ava"><?= e(acc_initials((string)$user['name'], (string)$user['email'])) ?></span>
                 <span class="acc-user-name"><?= e((string)$user['name'] !== '' ? (string)$user['name'] : 'Кабинет') ?></span>
             </a>
             <?php else: ?>
-            <a class="btn btn-ghost btn-sm head-auth" href="/login.php">
+            <a class="btn btn-ghost btn-sm head-auth" href="/login">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
                 Войти
             </a>
@@ -107,10 +108,10 @@ function legal_header(string $title, string $desc, string $slug): void
         <a href="/#faq"><?= te('nav_faq') ?></a>
         <a href="/#connect"><?= te('nav_connect') ?></a>
         <?php if ($user): ?>
-        <a href="/account.php">Личный кабинет</a>
+        <a href="/account">Личный кабинет</a>
         <?php else: ?>
-        <a href="/login.php">Войти</a>
-        <a href="/register.php">Регистрация</a>
+        <a href="/login">Войти</a>
+        <a href="/register">Регистрация</a>
         <?php endif; ?>
         <?php foreach ($contacts as $c): ?>
         <a class="contact-link" href="<?= e($c['url']) ?>" target="_blank" rel="noopener"><?= e($c['label']) ?></a>
@@ -152,7 +153,7 @@ function legal_footer(): void
             <a href="/#custom"><?= te('nav_custom') ?></a>
             <a href="/#faq"><?= te('nav_faq') ?></a>
             <a href="/#connect"><?= te('nav_connect') ?></a>
-            <a href="<?= $user ? '/account.php' : '/login.php' ?>"><?= $user ? 'Личный кабинет' : 'Войти в кабинет' ?></a>
+            <a href="<?= $user ? '/account' : '/login' ?>"><?= $user ? 'Личный кабинет' : 'Войти в кабинет' ?></a>
         </nav>
         <div class="foot-contact">
             <span class="foot-col-title"><?= te('foot_contacts_title') ?></span>
@@ -168,8 +169,8 @@ function legal_footer(): void
         </div>
         <div class="foot-legal">
             <span class="foot-col-title"><?= te('docs_title') ?></span>
-            <a href="/privacy.php"><?= te('privacy_link') ?></a>
-            <a href="/offer.php"><?= te('offer_link') ?></a>
+            <a href="/privacy"><?= te('privacy_link') ?></a>
+            <a href="/offer"><?= te('offer_link') ?></a>
         </div>
     </div>
     <div class="wrap foot-bottom">
@@ -190,7 +191,7 @@ function legal_footer(): void
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>window.__AURA__ = <?= json_encode(['products' => [], 'salesOpen' => sales_open(), 'vk' => vk_url(), 'pauseMsg' => pause_message(), 'siteUrl' => rtrim(cfg()['site_url'], '/'), 'ny' => $ny, 'txt' => texts_for_js()], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;</script>
-<script src="/assets/js/main.js?v=<?= @filemtime(dirname(__DIR__) . '/assets/js/main.js') ?: 1 ?>" defer></script>
+<script src="/assets/js/main.min.js?v=<?= @filemtime(dirname(__DIR__) . '/assets/js/main.min.js') ?: 1 ?>" defer></script>
 </body>
 </html>
     <?php

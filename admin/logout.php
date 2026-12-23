@@ -12,7 +12,7 @@ if (!empty($_SESSION['acc_uid'])) {
     unset($_SESSION['admin'], $_SESSION['admin_via_acc']);
     session_regenerate_id(true);
     acc_flash('info', 'Вы вышли из админ-панели. Профиль остаётся активным.');
-    redirect('/account.php');
+    redirect('/account');
 }
 
 $_SESSION = [];
@@ -21,4 +21,4 @@ if (ini_get('session.use_cookies')) {
     setcookie(session_name(), '', time() - 42000, $p['path'], $p['domain'], $p['secure'], $p['httponly']);
 }
 session_destroy();
-redirect('/admin/login.php');
+redirect('/admin/login');

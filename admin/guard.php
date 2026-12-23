@@ -27,19 +27,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             flash('✦ Готово: ' . $msg . '. Все демо-сайты защищены ключами.', 'ok');
         }
         set_setting('guard_boot_done', '1');
-        redirect('/admin/guard.php');
+        redirect('/admin/guard');
     }
 
     if ($action === 'protect') {
         $r = guard_protect($folder);
         flash($r[1], $r[0] ? 'ok' : 'err');
-        redirect('/admin/guard.php');
+        redirect('/admin/guard');
     }
 
     if ($action === 'unprotect') {
         $r = guard_unprotect($folder);
         flash($r[1], $r[0] ? 'ok' : 'err');
-        redirect('/admin/guard.php');
+        redirect('/admin/guard');
     }
 
     if ($action === 'key_new') {
@@ -52,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ]);
         if (!$key) {
             flash('Не удалось выпустить ключ: проверьте домен (например up.aura-assistant.ru или *.aura-assistant.ru).', 'err');
-            redirect('/admin/guard.php');
+            redirect('/admin/guard');
         }
         $msg = 'Ключ ' . $key['key_id'] . ' выпущен для ' . $key['domain'] . ' · папка: ' . ($key['folder'] === '*' ? 'все демо' : $key['folder']) . '.';
         if (!empty($_POST['apply']) && (string)$key['folder'] !== '*') {
@@ -60,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $msg .= ' ' . $r[1];
         }
         flash('✦ ' . $msg, 'ok');
-        redirect('/admin/guard.php');
+        redirect('/admin/guard');
     }
 
     if ($action === 'key_edit') {
@@ -74,7 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         );
         if (!$key) {
             flash('Не удалось сохранить ключ: проверьте домен.', 'err');
-            redirect('/admin/guard.php');
+            redirect('/admin/guard');
         }
         // перевыпускаем токен у демо, привязанных к этому ключу
         $re = 0;
@@ -85,14 +85,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
         flash('✦ Ключ ' . $key['key_id'] . ' сохранён' . ($re ? ', демо перезащищено: ' . $re : '') . '.', 'ok');
-        redirect('/admin/guard.php');
+        redirect('/admin/guard');
     }
 
     if ($action === 'key_rotate') {
         $key = guard_key_rotate($id);
         if (!$key) {
             flash('Ключ не найден.', 'err');
-            redirect('/admin/guard.php');
+            redirect('/admin/guard');
         }
         $re = 0;
         foreach (guard_demo_rows() as $f => $row) {
@@ -102,7 +102,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
         flash('✦ Ключ ' . $key['key_id'] . ' перегенерирован. Старые копии страниц с прежним ключом теперь показывают заглушку.' . ($re ? ' Демо перезащищено: ' . $re . '.' : ''), 'ok');
-        redirect('/admin/guard.php');
+        redirect('/admin/guard');
     }
 
     if ($action === 'key_toggle') {
@@ -115,22 +115,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 : 'Ключ ' . $key['key_id'] . ' отозван. Демо, привязанные к нему, покажут заглушку при следующей сверке с сервером (обычно в течение 10 минут).',
                 $new ? 'ok' : 'warn');
         }
-        redirect('/admin/guard.php');
+        redirect('/admin/guard');
     }
 
     if ($action === 'key_apply') {
         $key = guard_key_by_id($id);
         if (!$key) {
             flash('Ключ не найден.', 'err');
-            redirect('/admin/guard.php');
+            redirect('/admin/guard');
         }
         if ((string)$key['folder'] === '*') {
             flash('Ключ выпущен для всех папок — выберите демо в таблице демо-сайтов и нажмите «Защитить».', 'warn');
-            redirect('/admin/guard.php');
+            redirect('/admin/guard');
         }
         $r = guard_protect((string)$key['folder'], (string)$key['key_id']);
         flash($r[1], $r[0] ? 'ok' : 'err');
-        redirect('/admin/guard.php');
+        redirect('/admin/guard');
     }
 
     if ($action === 'key_delete') {
@@ -141,10 +141,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             db()->prepare('UPDATE guard_demos SET key_id = ? WHERE key_id = ?')->execute(['', (string)$key['key_id']]);
             flash('Ключ ' . $key['key_id'] . ' удалён. Страницы, в коде которых остался этот ключ, теперь показывают заглушку «Сайт заблокирован».', 'warn');
         }
-        redirect('/admin/guard.php');
+        redirect('/admin/guard');
     }
 
-    redirect('/admin/guard.php');
+    redirect('/admin/guard');
 }
 
 /* ---------- первый запуск: автоматически защищаем все демо ---------- */
@@ -157,7 +157,7 @@ if (guard_boot_needed()) {
     } elseif ($res['ok'] > 0) {
         flash('Защищено демо: ' . $res['ok'] . '. Не удалось: ' . implode('; ', array_map(static fn($f) => $f[0] . ' — ' . $f[1], $res['fail'])), 'warn');
     }
-    redirect('/admin/guard.php');
+    redirect('/admin/guard');
 }
 
 /* ---------- данные ---------- */

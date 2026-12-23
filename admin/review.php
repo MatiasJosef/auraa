@@ -6,7 +6,7 @@ require_admin();
 $id = (int)($_GET['id'] ?? $_POST['id'] ?? 0);
 $editing = $id > 0;
 $r = $editing ? find_review($id) : null;
-if ($editing && !$r) { flash('Отзыв не найден.', 'err'); redirect('/admin/reviews.php'); }
+if ($editing && !$r) { flash('Отзыв не найден.', 'err'); redirect('/admin/reviews'); }
 
 $val = [
     'author'      => $r['author'] ?? '',
@@ -45,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             db()->prepare('INSERT INTO reviews (author, text, rating, link, review_date, is_active, sort, created_at) VALUES (?,?,?,?,?,?,?,?)')->execute($fields);
             flash('Отзыв добавлен ✦');
         }
-        redirect('/admin/reviews.php');
+        redirect('/admin/reviews');
     }
 }
 
@@ -81,7 +81,7 @@ admin_header($editing ? 'Редактировать отзыв' : 'Новый о
         <p class="hint">Публикуйте отзывы с разрешения автора. Ссылка на оригинальный пост в ВК повышает доверие.</p>
         <div class="form-actions">
             <button type="submit" class="btn btn-primary"><?= $editing ? 'Сохранить' : 'Добавить отзыв' ?></button>
-            <a class="btn btn-ghost" href="/admin/reviews.php">Отмена</a>
+            <a class="btn btn-ghost" href="/admin/reviews">Отмена</a>
         </div>
     </form>
 </div>

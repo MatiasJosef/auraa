@@ -12,8 +12,8 @@ try {
 $urls = [
     ['/',            'daily',   '1.0', __DIR__ . '/index.php'],
     ['/demo/',       'weekly',  '0.6', __DIR__ . '/demo/index.html'],
-    ['/offer.php',   'monthly', '0.3', __DIR__ . '/offer.php'],
-    ['/privacy.php', 'monthly', '0.3', __DIR__ . '/privacy.php'],
+    ['/offer',   'monthly', '0.3', __DIR__ . '/offer.php'],
+    ['/privacy', 'monthly', '0.3', __DIR__ . '/privacy.php'],
 ];
 foreach (glob(__DIR__ . '/demo/*', GLOB_ONLYDIR) ?: [] as $d) {
     if (is_file($d . '/index.html')) {

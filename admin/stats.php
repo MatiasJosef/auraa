@@ -10,7 +10,7 @@ if (!preg_match('/^\d{4}-\d{2}$/', $month)) $month = '';
 $editId = (int)($_GET['edit'] ?? 0);
 $editing = $editId > 0;
 $sale = $editing ? find_sale($editId) : null;
-if ($editing && !$sale) { flash('Запись не найдена.', 'err'); redirect('/admin/stats.php'); }
+if ($editing && !$sale) { flash('Запись не найдена.', 'err'); redirect('/admin/stats'); }
 
 $val = [
     'sale_date' => $sale['sale_date'] ?? date('Y-m-d'),
@@ -45,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             db()->prepare('DELETE FROM sales WHERE id = ?')->execute([$id]);
             flash('Запись «' . $s['item'] . '» удалена из статистики.');
         }
-        redirect('/admin/stats.php' . ($month !== '' ? '?month=' . $month : ''));
+        redirect('/admin/stats' . ($month !== '' ? '?month=' . $month : ''));
     }
 
     if ($action === 'save') {
@@ -72,7 +72,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ->execute([$val['sale_date'], $val['item'], $val['client'], (int)$val['amount'], $val['order_id'], $val['note'], date('Y-m-d H:i:s')]);
                 flash('Продажа добавлена в статистику ✦');
             }
-            redirect('/admin/stats.php');
+            redirect('/admin/stats');
         }
     }
 }
@@ -147,10 +147,10 @@ admin_header('Статистика', 'stats');
     <div class="panel" id="saleForm">
         <div class="panel-head">
             <h3><?= $editing ? 'Редактирование записи' : 'Новая продажа' ?></h3>
-            <?php if ($editing): ?><a class="btn btn-ghost btn-sm" href="/admin/stats.php">Отменить</a><?php endif; ?>
+            <?php if ($editing): ?><a class="btn btn-ghost btn-sm" href="/admin/stats">Отменить</a><?php endif; ?>
         </div>
         <?php if ($fromOrder && !$editing): ?>
-        <p class="hint">Данные подставлены из <a href="/admin/order.php?id=<?= (int)$fromOrder['id'] ?>" style="color:var(--c)">заказа №<?= (int)$fromOrder['id'] ?></a> — проверьте сумму и сохраните.</p>
+        <p class="hint">Данные подставлены из <a href="/admin/order?id=<?= (int)$fromOrder['id'] ?>" style="color:var(--c)">заказа №<?= (int)$fromOrder['id'] ?></a> — проверьте сумму и сохраните.</p>
         <?php endif; ?>
         <form method="post">
             <?= csrf_field() ?>
@@ -205,9 +205,9 @@ admin_header('Статистика', 'stats');
         </div>
         <?php if (sales_months()): ?>
         <div class="fchips">
-            <a class="fchip <?= $month === '' ? 'active' : '' ?>" href="/admin/stats.php">Все</a>
+            <a class="fchip <?= $month === '' ? 'active' : '' ?>" href="/admin/stats">Все</a>
             <?php foreach (sales_months() as $m): ?>
-            <a class="fchip <?= $month === $m ? 'active' : '' ?>" href="/admin/stats.php?month=<?= e($m) ?>"><?= e(ru_month($m)) ?></a>
+            <a class="fchip <?= $month === $m ? 'active' : '' ?>" href="/admin/stats?month=<?= e($m) ?>"><?= e(ru_month($m)) ?></a>
             <?php endforeach; ?>
         </div>
         <?php endif; ?>
@@ -229,13 +229,13 @@ admin_header('Статистика', 'stats');
                             <div class="td-sub">
                                 <?= $r['client'] !== '' ? e($r['client']) : '' ?>
                                 <?= $r['client'] !== '' && ($oid || $r['note'] !== '') ? ' · ' : '' ?>
-                                <?php if ($oid && isset($ordersById[$oid])): ?><a class="demo-link" href="/admin/order.php?id=<?= $oid ?>">заказ №<?= $oid ?></a><?php endif; ?>
+                                <?php if ($oid && isset($ordersById[$oid])): ?><a class="demo-link" href="/admin/order?id=<?= $oid ?>">заказ №<?= $oid ?></a><?php endif; ?>
                                 <?= $r['note'] !== '' ? ($oid ? ' · ' : '') . e($r['note']) : '' ?>
                             </div>
                         </td>
                         <td><b><?= money((int)$r['amount']) ?></b></td>
                         <td class="td-actions">
-                            <a class="btn btn-ghost btn-sm" href="/admin/stats.php?edit=<?= (int)$r['id'] ?><?= $month !== '' ? '&month=' . e($month) : '' ?>#saleForm">Изменить</a>
+                            <a class="btn btn-ghost btn-sm" href="/admin/stats?edit=<?= (int)$r['id'] ?><?= $month !== '' ? '&month=' . e($month) : '' ?>#saleForm">Изменить</a>
                             <form method="post" class="inline" data-confirm="Удалить запись «<?= e($r['item']) ?>» из статистики?">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="action" value="delete">

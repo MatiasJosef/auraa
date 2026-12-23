@@ -103,9 +103,10 @@ $dataJson = json_encode([
 <meta name="description" content="Такой страницы нет. Вернитесь на главную или загляните в каталог готовых сайтов.">
 <meta name="robots" content="noindex,follow">
 <?= icons_head() ?>
+<?= font_preload() ?>
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
-<link rel="stylesheet" href="/assets/css/style.css?v=<?= @filemtime(__DIR__ . '/assets/css/style.css') ?: 1 ?>">
-<link rel="stylesheet" href="/assets/css/404.css">
+<link rel="stylesheet" href="/assets/css/style.min.css?v=<?= @filemtime(__DIR__ . '/assets/css/style.min.css') ?: 1 ?>">
+<link rel="stylesheet" href="/assets/css/404.min.css?v=<?= @filemtime(__DIR__ . '/assets/css/404.min.css') ?: 1 ?>">
 </head>
 <body class="<?= e($bodyClass) ?>">
 <?php if ($ny): ?><script>try{if(localStorage.getItem('aura_ny')==='0')document.body.classList.remove('ny')}catch(e){}</script><?php endif; ?>
@@ -152,12 +153,12 @@ $dataJson = json_encode([
                 <?= $te('head_vk_btn') ?>
             </a>
             <?php if ($accUser): ?>
-            <a class="acc-user-pill" href="/account.php" title="Личный кабинет">
+            <a class="acc-user-pill" href="/account" title="Личный кабинет">
                 <span class="acc-user-ava"><?= acc_avatar_inner($accUser) ?></span>
                 <span class="acc-user-name"><?= e((string)$accUser['name'] !== '' ? (string)$accUser['name'] : 'Кабинет') ?></span>
             </a>
             <?php else: ?>
-            <a class="btn btn-ghost btn-sm head-auth" href="/login.php">
+            <a class="btn btn-ghost btn-sm head-auth" href="/login">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
                 Войти
             </a>
@@ -178,10 +179,10 @@ $dataJson = json_encode([
         <a href="/#faq"><?= $te('nav_faq') ?></a>
             <a href="/#connect"><?= $te('nav_connect') ?></a>
         <?php if ($accUser): ?>
-        <a href="/account.php">Личный кабинет</a>
+        <a href="/account">Личный кабинет</a>
         <?php else: ?>
-        <a href="/login.php">Войти</a>
-        <a href="/register.php">Регистрация</a>
+        <a href="/login">Войти</a>
+        <a href="/register">Регистрация</a>
         <?php endif; ?>
         <?php foreach ($contacts as $c): ?>
         <a class="contact-link" href="<?= e($c['url']) ?>" target="_blank" rel="noopener"><?= e($c['label']) ?></a>
@@ -287,8 +288,8 @@ $dataJson = json_encode([
         </div>
         <div class="foot-legal">
             <span class="foot-col-title"><?= $te('docs_title') ?></span>
-            <a href="/privacy.php"><?= $te('privacy_link') ?></a>
-            <a href="/offer.php"><?= $te('offer_link') ?></a>
+            <a href="/privacy"><?= $te('privacy_link') ?></a>
+            <a href="/offer"><?= $te('offer_link') ?></a>
         </div>
     </div>
     <div class="wrap foot-bottom">
@@ -310,6 +311,6 @@ $dataJson = json_encode([
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>window.__AURA__ = <?= $dataJson ?>;</script>
-<script src="/assets/js/main.js" defer></script>
+<script src="/assets/js/main.min.js?v=<?= @filemtime(__DIR__ . '/assets/js/main.min.js') ?: 1 ?>" defer></script>
 </body>
 </html>

@@ -646,7 +646,7 @@ function guard_stub_html(): string
  */
 function guard_shell_build(string $html, string $token): string
 {
-    $jsFile = dirname(__DIR__) . '/assets/js/aura-guard.js';
+    $jsFile = dirname(__DIR__) . '/assets/js/aura-guard.min.js';
     $js = (string)@file_get_contents($jsFile);
     if ($js === '' || stripos($js, '</script') !== false) return '';
 

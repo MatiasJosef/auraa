@@ -105,8 +105,10 @@ $bodyClass = trim(($salesOpen ? '' : 'has-pause') . ' ' . ($ny ? 'ny' : ''));
 <meta property="og:image" content="<?= e($siteUrl) ?>/assets/img/og.jpg">
 <meta property="og:url" content="<?= e($siteUrl) ?>/">
 <?= icons_head() ?>
+<?= font_preload() ?>
+<link rel="preload" as="image" href="/uploads/seed/coffee.jpg" fetchpriority="high">
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
-<link rel="stylesheet" href="/assets/css/style.css?v=<?= @filemtime(__DIR__ . '/assets/css/style.css') ?: 1 ?>">
+<link rel="stylesheet" href="/assets/css/style.min.css?v=<?= @filemtime(__DIR__ . '/assets/css/style.min.css') ?: 1 ?>">
 <?php metrika_snippet(); ?>
 </head>
 <body class="<?= e($bodyClass) ?>">
@@ -154,12 +156,12 @@ $bodyClass = trim(($salesOpen ? '' : 'has-pause') . ' ' . ($ny ? 'ny' : ''));
                 <?= te('head_vk_btn') ?>
             </a>
             <?php if ($accUser): ?>
-            <a class="acc-user-pill" href="/account.php" title="Личный кабинет">
+            <a class="acc-user-pill" href="/account" title="Личный кабинет">
                 <span class="acc-user-ava"><?= acc_avatar_inner($accUser) ?></span>
                 <span class="acc-user-name"><?= e((string)$accUser['name'] !== '' ? (string)$accUser['name'] : 'Кабинет') ?></span>
             </a>
             <?php else: ?>
-            <a class="btn btn-ghost btn-sm head-auth" href="/login.php">
+            <a class="btn btn-ghost btn-sm head-auth" href="/login">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
                 Войти
             </a>
@@ -180,10 +182,10 @@ $bodyClass = trim(($salesOpen ? '' : 'has-pause') . ' ' . ($ny ? 'ny' : ''));
         <a href="#faq"><?= te('nav_faq') ?></a>
         <a href="#connect"><?= te('nav_connect') ?></a>
         <?php if ($accUser): ?>
-        <a href="/account.php">Личный кабинет</a>
+        <a href="/account">Личный кабинет</a>
         <?php else: ?>
-        <a href="/login.php">Войти</a>
-        <a href="/register.php">Регистрация</a>
+        <a href="/login">Войти</a>
+        <a href="/register">Регистрация</a>
         <?php endif; ?>
         <?php foreach ($contacts as $c): ?>
         <a class="contact-link" href="<?= e($c['url']) ?>" target="_blank" rel="noopener"><?= e($c['label']) ?></a>
@@ -239,15 +241,15 @@ $auraBlocks = [
             <div class="hero-visual reveal" style="--d:.2s" aria-hidden="true">
                 <div class="browser-card bc1 tilt">
                     <div class="bc-bar"><i></i><i></i><i></i><span><?= te('hero_card1') ?></span></div>
-                    <img src="/uploads/seed/coffee.jpg" alt="" loading="eager">
+                    <img src="/uploads/seed/coffee.jpg" alt="" width="1104" height="973" loading="eager" decoding="async" fetchpriority="high">
                 </div>
                 <div class="browser-card bc2 tilt">
                     <div class="bc-bar"><i></i><i></i><i></i><span><?= te('hero_card2') ?></span></div>
-                    <img src="/uploads/seed/master.jpg" alt="" loading="lazy">
+                    <img src="/uploads/seed/master.jpg" alt="" width="1201" height="956" loading="lazy" decoding="async">
                 </div>
                 <div class="browser-card bc3 tilt">
                     <div class="bc-bar"><i></i><i></i><i></i><span><?= te('hero_card3') ?></span></div>
-                    <img src="/uploads/seed/ai.jpg" alt="" loading="lazy">
+                    <img src="/uploads/seed/ai.jpg" alt="" width="1070" height="959" loading="lazy" decoding="async">
                 </div>
                 <div class="float-chip fc1"><?= te('hero_chip1') ?></div>
                 <div class="float-chip fc2"><?= te('hero_chip2') ?></div>
@@ -473,7 +475,7 @@ $auraBlocks = [
                     <textarea name="message" rows="3" maxlength="1000" placeholder="Какой сайт вам нужен? (необязательно)"></textarea>
                     <div class="lead-foot">
                         <button type="submit" class="btn btn-primary btn-lg">Отправить заявку</button>
-                        <span class="lead-legal">Нажимая кнопку, вы соглашаетесь с <a href="/privacy.php" target="_blank" rel="noopener">политикой конфиденциальности</a></span>
+                        <span class="lead-legal">Нажимая кнопку, вы соглашаетесь с <a href="/privacy" target="_blank" rel="noopener">политикой конфиденциальности</a></span>
                     </div>
                     <p class="lead-msg" id="leadMsg" role="status"></p>
                 </form>
@@ -596,7 +598,7 @@ foreach (home_blocks() as $auraBlockId) {
             <a href="#custom"><?= te('nav_custom') ?></a>
             <a href="#faq"><?= te('nav_faq') ?></a>
             <a href="#connect"><?= te('nav_connect') ?></a>
-            <a href="<?= $accUser ? '/account.php' : '/login.php' ?>"><?= $accUser ? 'Личный кабинет' : 'Войти в кабинет' ?></a>
+            <a href="<?= $accUser ? '/account' : '/login' ?>"><?= $accUser ? 'Личный кабинет' : 'Войти в кабинет' ?></a>
         </nav>
         <div class="foot-contact">
             <span class="foot-col-title"><?= te('foot_contacts_title') ?></span>
@@ -612,8 +614,8 @@ foreach (home_blocks() as $auraBlockId) {
         </div>
         <div class="foot-legal">
             <span class="foot-col-title"><?= te('docs_title') ?></span>
-            <a href="/privacy.php"><?= te('privacy_link') ?></a>
-            <a href="/offer.php"><?= te('offer_link') ?></a>
+            <a href="/privacy"><?= te('privacy_link') ?></a>
+            <a href="/offer"><?= te('offer_link') ?></a>
         </div>
     </div>
     <div class="wrap foot-bottom">
@@ -686,7 +688,7 @@ foreach (home_blocks() as $auraBlockId) {
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>window.__AURA__ = <?= $dataJson ?>;</script>
-<script src="/assets/js/main.js?v=<?= @filemtime(__DIR__ . '/assets/js/main.js') ?: 1 ?>" defer></script>
+<script src="/assets/js/main.min.js?v=<?= @filemtime(__DIR__ . '/assets/js/main.min.js') ?: 1 ?>" defer></script>
 <?php cookie_consent_html(); ?>
 </body>
 </html>

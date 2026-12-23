@@ -37,8 +37,9 @@ $ny = ny_enabled();
 <title>Вход — админка aura•sites</title>
 <meta name="robots" content="noindex,nofollow">
 <?= icons_head() ?>
+<?= font_preload() ?>
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
-<?php if ($ny): ?><link rel="stylesheet" href="/assets/css/ny.css?v=<?= @filemtime(dirname(__DIR__) . '/assets/css/ny.css') ?: 1 ?>"><?php endif; ?>
+<?php if ($ny): ?><link rel="stylesheet" href="/assets/css/ny.min.css?v=<?= @filemtime(dirname(__DIR__) . '/assets/css/ny.min.css') ?: 1 ?>"><?php endif; ?>
 <style>
 :root{--bg:#08080f;--panel:#12121e;--line:rgba(255,255,255,.09);--tx:#f2f2f8;--mut:#9a9ab0;--v:#8b5cf6;--c:#22d3ee}
 *{box-sizing:border-box;margin:0}
@@ -74,7 +75,7 @@ button:hover{filter:brightness(1.12);transform:translateY(-1px)}
     <span class="mark">✦</span>
     <h1>aura<b>•sites</b></h1>
     <p class="sub">панель управления витриной</p>
-    <a class="dev-entry" href="/login.php?next=/admin/">Войти через профиль — разработчик или сотрудник →</a>
+    <a class="dev-entry" href="/login?next=/admin/">Войти через профиль — разработчик или сотрудник →</a>
     <?php if ($error): ?><div class="err"><?= e($error) ?></div><?php endif; ?>
     <p class="hint-pass">Резервный вход — по паролю админки:</p>
     <form method="post">
@@ -93,6 +94,6 @@ button:hover{filter:brightness(1.12);transform:translateY(-1px)}
     <span class="ny-toggle-label">Новый год</span>
 </button>
 <?php endif; ?>
-<?php if ($ny): ?><script src="/assets/js/ny.js?v=<?= @filemtime(dirname(__DIR__) . '/assets/js/ny.js') ?: 1 ?>" defer></script><?php endif; ?>
+<?php if ($ny): ?><script src="/assets/js/ny.min.js?v=<?= @filemtime(dirname(__DIR__) . '/assets/js/ny.min.js') ?: 1 ?>" defer></script><?php endif; ?>
 </body>
 </html>

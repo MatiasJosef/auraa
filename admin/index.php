@@ -53,14 +53,14 @@ admin_header('Обзор', 'dash');
     <div class="panel">
         <div class="panel-head">
             <h3>Последние товары</h3>
-            <a class="btn btn-primary btn-sm" href="/admin/product.php">+ Добавить сайт</a>
+            <a class="btn btn-primary btn-sm" href="/admin/product">+ Добавить сайт</a>
         </div>
         <?php if (!$recent): ?>
             <p class="muted">Пока пусто. Добавьте первый сайт — и витрина оживёт.</p>
         <?php else: ?>
         <div class="mini-list">
             <?php foreach ($recent as $p): ?>
-            <a class="mini-row" href="/admin/product.php?id=<?= (int)$p['id'] ?>">
+            <a class="mini-row" href="/admin/product?id=<?= (int)$p['id'] ?>">
                 <img src="<?= e(image_url($p['image'])) ?>" alt="" loading="lazy">
                 <span class="mini-title"><?= e($p['title']) ?><small><?= e($p['category']) ?></small></span>
                 <span class="mini-price"><?= money((int)$p['price']) ?></span>

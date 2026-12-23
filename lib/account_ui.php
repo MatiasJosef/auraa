@@ -79,6 +79,8 @@ function acc_form_url(string $path): string
 
 function acc_page_start(array $opts = []): void
 {
+    // Сессия нужна для CSRF-токена формы: стартуем до любого вывода HTML.
+    admin_session();
     $user     = acc_user();
     $canAdmin = $user !== null && acc_has_admin_access($user);
     $title    = (string)($opts['title'] ?? 'Личный кабинет');
@@ -109,11 +111,12 @@ function acc_page_start(array $opts = []): void
 <?php if ($noindex): ?><meta name="robots" content="noindex,nofollow"><?php endif; ?>
 <?php if (!empty($opts['desc'])): ?><meta name="description" content="<?= acc_h((string)$opts['desc']) ?>"><?php endif; ?>
 <?= icons_head() ?>
+<?= font_preload() ?>
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
-<link rel="stylesheet" href="/assets/css/style.css?v=<?= @filemtime(dirname(__DIR__) . '/assets/css/style.css') ?: 1 ?>">
-<link rel="stylesheet" href="/assets/css/account.css?v=<?= @filemtime(dirname(__DIR__) . '/assets/css/account.css') ?: '1.3' ?>">
-<link rel="stylesheet" href="/assets/css/chat.css?v=<?= @filemtime(dirname(__DIR__) . '/assets/css/chat.css') ?: 1 ?>">
-<?php if ($ny): ?><link rel="stylesheet" href="/assets/css/ny.css?v=<?= @filemtime(dirname(__DIR__) . '/assets/css/ny.css') ?: 1 ?>"><?php endif; ?>
+<link rel="stylesheet" href="/assets/css/style.min.css?v=<?= @filemtime(dirname(__DIR__) . '/assets/css/style.min.css') ?: 1 ?>">
+<link rel="stylesheet" href="/assets/css/account.min.css?v=<?= @filemtime(dirname(__DIR__) . '/assets/css/account.min.css') ?: '1.3' ?>">
+<link rel="stylesheet" href="/assets/css/chat.min.css?v=<?= @filemtime(dirname(__DIR__) . '/assets/css/chat.min.css') ?: 1 ?>">
+<?php if ($ny): ?><link rel="stylesheet" href="/assets/css/ny.min.css?v=<?= @filemtime(dirname(__DIR__) . '/assets/css/ny.min.css') ?: 1 ?>"><?php endif; ?>
 </head>
 <body class="<?= acc_h($bodyCls) ?>">
 <?php if ($ny): ?><script>try{if(localStorage.getItem('aura_ny')==='0')document.body.classList.remove('ny')}catch(e){}</script><?php endif; ?>
@@ -129,18 +132,18 @@ function acc_page_start(array $opts = []): void
             <a href="/demos/">Каталог</a>
             <a href="/#custom">Под заказ</a>
             <?php if ($user): ?>
-                <a href="/account.php" class="<?= $active === 'account' ? 'is-active' : '' ?>">Мои покупки</a>
-                <a href="/account.php#chats" class="<?= $active === 'chats' ? 'is-active' : '' ?>">Чаты</a>
-                <a href="/settings_lk.php" class="<?= $active === 'settings' ? 'is-active' : '' ?>">Настройки</a>
+                <a href="/account" class="<?= $active === 'account' ? 'is-active' : '' ?>">Мои покупки</a>
+                <a href="/account#chats" class="<?= $active === 'chats' ? 'is-active' : '' ?>">Чаты</a>
+                <a href="/settings_lk" class="<?= $active === 'settings' ? 'is-active' : '' ?>">Настройки</a>
             <?php endif; ?>
             <?php if ($canAdmin): ?>
-                <a href="/login.php?next=/admin/">Админ-панель</a>
+                <a href="/login?next=/admin/">Админ-панель</a>
             <?php endif; ?>
         </nav>
 
         <div class="head-actions">
             <?php if ($user): ?>
-                <a class="acc-user-pill" href="/account.php" title="Личный кабинет">
+                <a class="acc-user-pill" href="/account" title="Личный кабинет">
                     <span class="acc-user-ava"><?= acc_avatar_inner($user) ?></span>
                     <span class="acc-user-name"><?= acc_h((string)$user['name']) ?></span>
                 </a>
@@ -149,8 +152,8 @@ function acc_page_start(array $opts = []): void
                     <button class="head-ico" type="submit" title="Выйти из аккаунта" aria-label="Выйти из аккаунта"><?= acc_icon('logout', 18) ?></button>
                 </form>
             <?php else: ?>
-                <a class="btn btn-ghost btn-sm acc-hide-sm" href="/register.php">Регистрация</a>
-                <a class="btn btn-primary btn-sm" href="/login.php"><?= acc_icon('login', 16) ?> Войти</a>
+                <a class="btn btn-ghost btn-sm acc-hide-sm" href="/register">Регистрация</a>
+                <a class="btn btn-primary btn-sm" href="/login"><?= acc_icon('login', 16) ?> Войти</a>
             <?php endif; ?>
 
             <button class="theme-toggle" id="themeToggle" type="button" aria-label="Переключить тему" title="Переключить тему" aria-pressed="false">
@@ -168,13 +171,13 @@ function acc_page_start(array $opts = []): void
         <a href="/demos/">Каталог</a>
         <a href="/#custom">Под заказ</a>
         <?php if ($user): ?>
-            <a href="/account.php">Мои покупки</a>
-            <a href="/account.php#chats">Чаты</a>
-            <a href="/settings_lk.php">Настройки</a>
-            <?php if ($canAdmin): ?><a href="/login.php?next=/admin/">Админ-панель</a><?php endif; ?>
+            <a href="/account">Мои покупки</a>
+            <a href="/account#chats">Чаты</a>
+            <a href="/settings_lk">Настройки</a>
+            <?php if ($canAdmin): ?><a href="/login?next=/admin/">Админ-панель</a><?php endif; ?>
         <?php else: ?>
-            <a href="/login.php">Войти</a>
-            <a href="/register.php">Регистрация</a>
+            <a href="/login">Войти</a>
+            <a href="/register">Регистрация</a>
         <?php endif; ?>
     </nav>
 </header>
@@ -204,9 +207,9 @@ function acc_page_end(): void
         <span>© <?= $year ?> <?= $site ?> · личный кабинет</span>
         <nav class="acc-foot-nav" aria-label="Подвал">
             <a href="/">Главная</a>
-            <a href="/privacy.php">Политика конфиденциальности</a>
-            <a href="/offer.php">Оферта</a>
-            <?php if (acc_is_user()): ?><a href="/account.php">Мой кабинет</a><?php endif; ?>
+            <a href="/privacy">Политика конфиденциальности</a>
+            <a href="/offer">Оферта</a>
+            <?php if (acc_is_user()): ?><a href="/account">Мой кабинет</a><?php endif; ?>
         </nav>
     </div>
 </footer>
@@ -221,8 +224,8 @@ function acc_page_end(): void
 </button>
 <?php endif; ?>
 
-<script src="/assets/js/account.js?v=1.4" defer></script>
-<?php if ($ny): ?><script src="/assets/js/ny.js?v=<?= @filemtime(dirname(__DIR__) . '/assets/js/ny.js') ?: 1 ?>" defer></script><?php endif; ?>
+<script src="/assets/js/account.min.js?v=1.4" defer></script>
+<?php if ($ny): ?><script src="/assets/js/ny.min.js?v=<?= @filemtime(dirname(__DIR__) . '/assets/js/ny.min.js') ?: 1 ?>" defer></script><?php endif; ?>
 </body>
 </html>
 <?php
@@ -265,7 +268,7 @@ function acc_maint(string $title, string $text, string $icon = 'lock'): void
             </div>
         </div>
         <p class="acc-small acc-muted acc-center" style="margin-top:16px">
-            Уже есть аккаунт? <a class="acc-link" href="/login.php">Войти</a>
+            Уже есть аккаунт? <a class="acc-link" href="/login">Войти</a>
         </p>
     </div>
     <?php

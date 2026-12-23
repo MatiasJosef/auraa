@@ -16,9 +16,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         set_setting('chat_enabled', isset($_POST['chat_enabled']) ? '1' : '0');
         set_setting('chat_client_write', isset($_POST['chat_client_write']) ? '1' : '0');
         flash('Настройки чатов сохранены ✦');
-        redirect('/admin/chats.php');
+        redirect('/admin/chats');
     }
-    redirect('/admin/chats.php');
+    redirect('/admin/chats');
 }
 
 $show = (string)($_GET['show'] ?? 'active');
@@ -76,16 +76,16 @@ admin_header('Чаты с клиентами', 'chats');
     </div>
 
     <div class="fchips">
-        <a class="fchip <?= $show === 'active' ? 'active' : '' ?>" href="/admin/chats.php">Активные <b><?= (int)$activeCount ?></b></a>
-        <a class="fchip <?= $show === 'archive' ? 'active' : '' ?>" href="/admin/chats.php?show=archive">Архив <b><?= (int)$archiveCount ?></b></a>
-        <a class="fchip <?= $show === 'all' ? 'active' : '' ?>" href="/admin/chats.php?show=all">Все <b><?= (int)$activeCount + (int)$archiveCount ?></b></a>
+        <a class="fchip <?= $show === 'active' ? 'active' : '' ?>" href="/admin/chats">Активные <b><?= (int)$activeCount ?></b></a>
+        <a class="fchip <?= $show === 'archive' ? 'active' : '' ?>" href="/admin/chats?show=archive">Архив <b><?= (int)$archiveCount ?></b></a>
+        <a class="fchip <?= $show === 'all' ? 'active' : '' ?>" href="/admin/chats?show=all">Все <b><?= (int)$activeCount + (int)$archiveCount ?></b></a>
     </div>
 
     <?php if (!$rows): ?>
         <div class="empty-adm">
             <span>✦</span>
             <p>Чатов пока нет. Они создаются автоматически для каждой покупки клиента — добавьте покупку в разделе «Аккаунты», и чат появится здесь.</p>
-            <a class="btn btn-primary" href="/admin/users.php?tab=purchases">К покупкам</a>
+            <a class="btn btn-primary" href="/admin/users?tab=purchases">К покупкам</a>
         </div>
     <?php else: ?>
         <div class="table-wrap">
@@ -101,7 +101,7 @@ admin_header('Чаты с клиентами', 'chats');
                     ?>
                     <tr class="<?= (int)$t['archived'] === 1 ? 'row-off' : '' ?>">
                         <td>
-                            <a class="td-title" href="/admin/chat.php?id=<?= (int)$t['id'] ?>"><?= e((string)$t['title']) ?></a>
+                            <a class="td-title" href="/admin/chat?id=<?= (int)$t['id'] ?>"><?= e((string)$t['title']) ?></a>
                             <div class="td-sub">
                                 № <?= e((string)$t['order_no'] !== '' ? (string)$t['order_no'] : '#' . (int)$t['id']) ?>
                                 · <?= money((int)$t['price']) ?>
@@ -130,7 +130,7 @@ admin_header('Чаты с клиентами', 'chats');
                             <?php if ($unread): ?><span class="ch-unread"><?= (int)$unread ?></span><?php else: ?><span class="muted">—</span><?php endif; ?>
                         </td>
                         <td class="td-actions" style="text-align:right">
-                            <a class="btn btn-ghost btn-sm" href="/admin/chat.php?id=<?= (int)$t['id'] ?>">Открыть</a>
+                            <a class="btn btn-ghost btn-sm" href="/admin/chat?id=<?= (int)$t['id'] ?>">Открыть</a>
                         </td>
                     </tr>
                 <?php endforeach; ?>

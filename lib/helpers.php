@@ -384,7 +384,7 @@ function is_admin(): bool
 
 function require_admin(): void
 {
-    if (!is_admin()) redirect('/admin/login.php');
+    if (!is_admin()) redirect('/admin/login');
     // Роли команды: закрываем разделы, не разрешённые ролью (lib/roles.php).
     if (function_exists('admin_enforce_section')) admin_enforce_section();
 }
@@ -563,6 +563,16 @@ function handle_image_upload(string $field, ?string &$error = null): ?string
  * Единый блок <head> для фавиконов, иконок iOS (домашний экран)
  * и web-манифеста. Выводится на всех страницах сайта.
  */
+function font_preload(): string
+{
+    $files = ['manrope-cyrillic.woff2', 'manrope-latin.woff2', 'unbounded-cyrillic.woff2', 'unbounded-latin.woff2'];
+    $out = [];
+    foreach ($files as $f) {
+        $out[] = '<link rel="preload" href="/assets/fonts/' . $f . '" as="font" type="font/woff2" crossorigin>';
+    }
+    return implode("\n", $out);
+}
+
 function icons_head(): string
 {
     $brand = e((string)(cfg()['brand'] ?? 'aura•sites'));

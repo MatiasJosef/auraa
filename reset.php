@@ -7,7 +7,7 @@ require_once __DIR__ . '/lib/account_ui.php';
 acc_boot();
 
 if (acc_user()) {
-    redirect('/account.php');
+    redirect('/account');
 }
 
 $errors = [];
@@ -17,7 +17,7 @@ $ip     = acc_client_ip();
 
 if ($token !== '' && !$reset) {
     acc_flash('err', 'Ссылка сброса устарела или уже использована. Запросите новую.');
-    redirect('/reset.php');
+    redirect('/reset');
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -36,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             acc_set_new_password((int)$reset['id'], $pass);
             acc_event('reset_done', (int)$reset['id'], (string)$reset['email']);
             acc_flash('ok', 'Пароль обновлён. Войдите с новым паролем ✦');
-            redirect('/login.php');
+            redirect('/login');
         }
     } else {
         $email = mb_strtolower(trim((string)($_POST['email'] ?? '')), 'UTF-8');
@@ -53,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 acc_send_reset($u);
             }
             acc_flash('info', 'Если аккаунт с такой почтой есть, мы отправили письмо со ссылкой для сброса. Проверьте и папку «Спам».');
-            redirect('/login.php');
+            redirect('/login');
         }
     }
 }
@@ -100,7 +100,7 @@ acc_page_start([
             </form>
             <p class="acc-small acc-muted" style="margin-top:14px">Письмо приходит с адреса <?= acc_h(setting('smtp_from', 'support@aura-assistant.ru')) ?>. Ссылка действует 30 минут и срабатывает один раз.</p>
         <?php endif; ?>
-        <p class="acc-center" style="margin-top:10px"><a class="acc-link" href="/login.php">← Ко входу</a></p>
+        <p class="acc-center" style="margin-top:10px"><a class="acc-link" href="/login">← Ко входу</a></p>
     </div>
 </div>
 <?php acc_page_end(); ?>

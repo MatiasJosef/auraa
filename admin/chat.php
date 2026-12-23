@@ -14,10 +14,10 @@ $id     = (int)($_GET['id'] ?? $_POST['id'] ?? 0);
 $thread = chat_find_thread($id);
 if (!$thread) {
     flash('Чат не найден.', 'err');
-    redirect('/admin/chats.php');
+    redirect('/admin/chats');
 }
 
-$back = '/admin/chat.php?id=' . $id;
+$back = '/admin/chat?id=' . $id;
 
 /* =====================================================================
    ДЕЙСТВИЯ
@@ -204,7 +204,7 @@ admin_header('Чат: ' . (string)$thread['title'], 'chats');
 
 <div class="ch-topbar">
     <div class="ch-topbar-left">
-        <a class="ch-back" href="/admin/chats.php">← Все чаты</a>
+        <a class="ch-back" href="/admin/chats">← Все чаты</a>
         <h1><?= e((string)$thread['title']) ?></h1>
     </div>
     <span class="ch-topbar-note">
@@ -377,7 +377,7 @@ admin_header('Чат: ' . (string)$thread['title'], 'chats');
                 <button type="submit" class="btn btn-ghost btn-sm" <?= $contracts ? '' : 'disabled' ?>>Отправить на подпись</button>
             </form>
             <?php if (!$contracts): ?>
-                <p class="ch-empty" style="margin-top:8px">Договоров пока нет — <a href="/admin/contracts.php" style="color:var(--c)">создать в разделе «Договора»</a>.</p>
+                <p class="ch-empty" style="margin-top:8px">Договоров пока нет — <a href="/admin/contracts" style="color:var(--c)">создать в разделе «Договора»</a>.</p>
             <?php endif; ?>
         </div>
 
@@ -398,5 +398,5 @@ admin_header('Чат: ' . (string)$thread['title'], 'chats');
     </aside>
 </div>
 
-<script src="/assets/js/chat.js?v=<?= @filemtime(dirname(__DIR__) . '/assets/js/chat.js') ?: 1 ?>" defer></script>
+<script src="/assets/js/chat.min.js?v=<?= @filemtime(dirname(__DIR__) . '/assets/js/chat.min.js') ?: 1 ?>" defer></script>
 <?php admin_footer(); ?>

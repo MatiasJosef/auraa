@@ -7,7 +7,7 @@ require_once __DIR__ . '/lib/account_ui.php';
 acc_boot();
 
 if (acc_user()) {
-    redirect('/account.php');
+    redirect('/account');
 }
 
 $email  = mb_strtolower(trim((string)($_POST['email'] ?? $_GET['email'] ?? '')), 'UTF-8');
@@ -22,20 +22,20 @@ if (isset($_GET['token']) && $_GET['token'] !== '') {
         acc_mark_verified((int)$u['id']);
         acc_login_user($u);
         acc_flash('ok', 'Почта подтверждена. Добро пожаловать в aura•sites ✦');
-        redirect('/account.php');
+        redirect('/account');
     }
     acc_flash('err', 'Ссылка устарела или уже использована. Запросите новый код.');
-    redirect($u ? '/verify.php?email=' . urlencode((string)$u['email']) : '/login.php');
+    redirect($u ? '/verify?email=' . urlencode((string)$u['email']) : '/login');
 }
 
 $user = $email !== '' ? acc_user_by_email($email) : null;
 if (!$user) {
     acc_flash('err', 'Аккаунт с такой почтой не найден.');
-    redirect('/register.php');
+    redirect('/register');
 }
 if ((int)($user['email_verified'] ?? 1) === 1) {
     acc_flash('info', 'Почта уже подтверждена — просто войдите.');
-    redirect('/login.php');
+    redirect('/login');
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -45,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         [$ok, $err] = acc_send_verify($user);
         if ($ok) {
             acc_flash('ok', 'Новый код отправлен на ' . $email . '. Проверьте и папку «Спам».');
-            redirect('/verify.php?email=' . urlencode($email));
+            redirect('/verify?email=' . urlencode($email));
         }
         $errors[] = $err;
     } else {
@@ -65,7 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 acc_mark_verified((int)$user['id']);
                 acc_login_user($user);
                 acc_flash('ok', 'Почта подтверждена. Добро пожаловать в aura•sites ✦');
-                redirect('/account.php');
+                redirect('/account');
             }
         }
     }
@@ -104,7 +104,7 @@ acc_page_start([
         </form>
 
         <p class="acc-small acc-muted" style="margin-top:14px">Код действует 30 минут. Письмо приходит с адреса <?= acc_h(setting('smtp_from', 'support@aura-assistant.ru')) ?> — если его нет во «Входящих», проверьте «Спам».</p>
-        <p class="acc-center" style="margin-top:10px"><a class="acc-link" href="/login.php">← Ко входу</a></p>
+        <p class="acc-center" style="margin-top:10px"><a class="acc-link" href="/login">← Ко входу</a></p>
     </div>
 </div>
 <?php acc_page_end(); ?>

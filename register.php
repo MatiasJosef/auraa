@@ -7,7 +7,7 @@ require_once __DIR__ . '/lib/account_ui.php';
 acc_boot();
 
 if (acc_user()) {
-    redirect('/account.php');
+    redirect('/account');
 }
 
 if (!acc_reg_open()) {
@@ -51,11 +51,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             acc_flash($mok ? 'info' : 'err', $mok
                 ? 'Код подтверждения отправлен на ' . $result['user']['email'] . '. Введите его или нажмите кнопку в письме.'
                 : 'Аккаунт создан, но письмо не отправилось (' . $merr . '). Запросите код ещё раз.');
-            redirect('/verify.php?email=' . urlencode((string)$result['user']['email']));
+            redirect('/verify?email=' . urlencode((string)$result['user']['email']));
         } else {
             acc_login_user($result['user']);
             acc_flash('ok', 'Аккаунт создан. Добро пожаловать в aura•sites ✦');
-            redirect('/account.php');
+            redirect('/account');
         }
     }
 }
@@ -118,13 +118,13 @@ acc_page_start([
 
                 <label class="acc-check" style="margin:4px 0 18px">
                     <input type="checkbox" name="agree" value="1" required>
-                    <span>Согласен с <a href="/privacy.php" target="_blank" rel="noopener">политикой конфиденциальности</a>
-                        и <a href="/offer.php" target="_blank" rel="noopener">условиями оферты</a>.</span>
+                    <span>Согласен с <a href="/privacy" target="_blank" rel="noopener">политикой конфиденциальности</a>
+                        и <a href="/offer" target="_blank" rel="noopener">условиями оферты</a>.</span>
                 </label>
 
                 <button class="btn btn-primary btn-lg" type="submit" style="width:100%">Создать аккаунт</button>
 
-                <p class="acc-auth-alt">Уже есть аккаунт? <a href="/login.php">Войти</a></p>
+                <p class="acc-auth-alt">Уже есть аккаунт? <a href="/login">Войти</a></p>
             </form>
         </div>
     </div>

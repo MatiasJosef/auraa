@@ -26,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             set_setting('pause_message', $pause !== '' ? $pause : 'Заказы временно не принимаются');
             set_setting('ny_mode', isset($_POST['ny_mode']) ? '1' : '0');
             flash('Настройки сохранены ✦');
-            redirect('/admin/settings.php');
+            redirect('/admin/settings');
         }
     } elseif ($action === 'integrations') {
         $metrika = trim((string)($_POST['metrika_id'] ?? ''));
@@ -41,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             set_setting('tg_bot_token', $token);
             set_setting('tg_chat_id', $chat);
             flash('Интеграции сохранены ✦');
-            redirect('/admin/settings.php#integrations');
+            redirect('/admin/settings#integrations');
         }
     } elseif ($action === 'smtp_save') {
         $h  = trim((string)($_POST['smtp_host'] ?? ''));
@@ -63,17 +63,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             set_setting('smtp_pass', $pw);
             set_setting('smtp_from', $f !== '' ? $f : 'support@aura-assistant.ru');
             flash('Настройки SMTP сохранены ✦');
-            redirect('/admin/settings.php#smtp');
+            redirect('/admin/settings#smtp');
         }
     } elseif ($action === 'smtp_test') {
         if (!mail_smtp_on()) {
             $errors[] = 'Сначала включите SMTP и сохраньте хост, логин и пароль.';
         } else {
             $to = (string)setting('smtp_from', 'support@aura-assistant.ru');
-            [$ok, $err] = smtp_send($to, 'Тест SMTP — ' . (string)(cfg()['brand'] ?? 'aura•sites'), verify_mail_html('Никита', '123456', rtrim((string)cfg()['site_url'], '/') . '/verify.php'));
+            [$ok, $err] = smtp_send($to, 'Тест SMTP — ' . (string)(cfg()['brand'] ?? 'aura•sites'), verify_mail_html('Никита', '123456', rtrim((string)cfg()['site_url'], '/') . '/verify'));
             if ($ok) {
                 flash('Тестовое письмо отправлено на ' . $to . ' — проверьте почту ✦');
-                redirect('/admin/settings.php#smtp');
+                redirect('/admin/settings#smtp');
             }
             $errors[] = 'SMTP: ' . $err;
         }
@@ -87,7 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             [$ok, $err] = tg_send($text);
             if ($ok) {
                 flash('Тестовое сообщение отправлено — проверьте Telegram ✦');
-                redirect('/admin/settings.php#integrations');
+                redirect('/admin/settings#integrations');
             }
             $hint = '';
             if (stripos($err, 'chat not found') !== false || stripos($err, 'chat_id is empty') !== false) {
@@ -117,13 +117,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             set_setting('docs_updated', $updated !== '' ? $updated : date('Y-m-d'));
             set_setting('vk_group_url', $vkGroup);
             flash('Реквизиты и документы сохранены ✦');
-            redirect('/admin/settings.php#docs');
+            redirect('/admin/settings#docs');
         }
     } elseif ($action === 'blocks') {
         if (isset($_POST['blocks_reset'])) {
             set_setting('home_blocks', '');
             flash('Порядок блоков сброшен к стандартному ✦');
-            redirect('/admin/settings.php#blocks');
+            redirect('/admin/settings#blocks');
         }
         $defs = array_keys(home_block_defs());
         $arr  = json_decode((string)($_POST['home_blocks'] ?? '[]'), true);
@@ -139,7 +139,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         set_setting('home_blocks', json_encode($out, JSON_UNESCAPED_UNICODE));
         flash('Порядок блоков главной сохранён ✦');
-        redirect('/admin/settings.php#blocks');
+        redirect('/admin/settings#blocks');
     } elseif ($action === 'lists') {
         $parse = function (string $json, int $maxLen): array {
             $arr = json_decode($json, true);
@@ -155,7 +155,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         set_setting('cat_list', json_encode($parse((string)($_POST['cat_list'] ?? '[]'), 64), JSON_UNESCAPED_UNICODE));
         set_setting('badge_list', json_encode($parse((string)($_POST['badge_list'] ?? '[]'), 40), JSON_UNESCAPED_UNICODE));
         flash('Списки категорий и бейджей сохранены ✦');
-        redirect('/admin/settings.php#lists');
+        redirect('/admin/settings#lists');
     } elseif ($action === 'password') {
         if (!admin_is_full()) $errors[] = 'Пароль админки может менять только разработчик.';
         $cur = (string)($_POST['current'] ?? '');
@@ -168,7 +168,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$errors) {
             set_setting('admin_password_hash', password_hash($new, PASSWORD_DEFAULT));
             flash('Пароль админки обновлён.');
-            redirect('/admin/settings.php');
+            redirect('/admin/settings');
         }
     }
 }

@@ -7,7 +7,7 @@ biz_schema();
 $id = (int)($_GET['id'] ?? $_POST['id'] ?? 0);
 $editing = $id > 0;
 $o = $editing ? find_order($id) : null;
-if ($editing && !$o) { flash('Заказ не найден.', 'err'); redirect('/admin/orders.php'); }
+if ($editing && !$o) { flash('Заказ не найден.', 'err'); redirect('/admin/orders'); }
 
 $val = [
     'client_name' => $o['client_name'] ?? '',
@@ -31,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         db()->prepare('DELETE FROM orders WHERE id = ?')->execute([$id]);
         db()->prepare('UPDATE sales SET order_id = 0 WHERE order_id = ?')->execute([$id]);
         flash('Заказ №' . $id . ' удалён. Записи в статистике сохранены.');
-        redirect('/admin/orders.php');
+        redirect('/admin/orders');
     }
 
     if ($action === 'add_event' && $o) {
@@ -43,14 +43,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             db()->prepare('UPDATE orders SET updated_at = ? WHERE id = ?')->execute([date('Y-m-d H:i:s'), $id]);
             flash('Запись добавлена в ход работы ✦');
         }
-        redirect('/admin/order.php?id=' . $id . '#timeline');
+        redirect('/admin/order?id=' . $id . '#timeline');
     }
 
     if ($action === 'delete_event' && $o) {
         $eid = (int)($_POST['event_id'] ?? 0);
         db()->prepare("DELETE FROM order_events WHERE id = ? AND order_id = ? AND kind = 'note'")->execute([$eid, $id]);
         flash('Запись удалена.');
-        redirect('/admin/order.php?id=' . $id . '#timeline');
+        redirect('/admin/order?id=' . $id . '#timeline');
     }
 
     if ($action === 'save') {
@@ -98,7 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 flash($val['status'] === 'done' && $o['status'] !== 'done'
                     ? 'Заказ завершён ✦ Не забудьте добавить продажу в статистику.'
                     : 'Изменения сохранены ✦');
-                redirect('/admin/order.php?id=' . $id);
+                redirect('/admin/order?id=' . $id);
             } else {
                 $fields[] = $now;
                 db()->prepare('INSERT INTO orders (client_name, contact, item, price, prepay, status, deadline, tz, notes, updated_at, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
@@ -106,7 +106,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $newId = (int)db()->lastInsertId();
                 add_order_event($newId, 'create', 'Заказ создан' . ($prepay > 0 ? ' · аванс ' . money($prepay) : ''));
                 flash('Заказ №' . $newId . ' создан ✦');
-                redirect('/admin/order.php?id=' . $newId);
+                redirect('/admin/order?id=' . $newId);
             }
         }
     }
@@ -132,7 +132,7 @@ admin_header($o ? 'Заказ №' . $id : 'Новый заказ', 'orders');
     <span>обновлён <?= e(ru_date($o['updated_at'], true)) ?></span>
     <?php if ($o['deadline'] !== ''): ?><span class="<?= $late ? 'deadline-late' : '' ?>">дедлайн <?= e(ru_date($o['deadline'])) ?><?= $late ? ' · просрочен' : '' ?></span><?php endif; ?>
     <?php if ((int)$o['price'] > 0): ?><span>к доплате <b><?= money($rest) ?></b></span><?php endif; ?>
-    <a class="btn btn-ghost btn-sm" href="/admin/stats.php?order_id=<?= $id ?>#saleForm">＋ В статистику</a>
+    <a class="btn btn-ghost btn-sm" href="/admin/stats?order_id=<?= $id ?>#saleForm">＋ В статистику</a>
 </div>
 <?php endif; ?>
 
@@ -140,7 +140,7 @@ admin_header($o ? 'Заказ №' . $id : 'Новый заказ', 'orders');
     <div class="panel">
         <div class="panel-head">
             <h3><?= $o ? 'Данные заказа' : 'О заказе' ?></h3>
-            <a class="btn btn-ghost btn-sm" href="/admin/orders.php">← К списку</a>
+            <a class="btn btn-ghost btn-sm" href="/admin/orders">← К списку</a>
         </div>
         <form method="post">
             <?= csrf_field() ?>

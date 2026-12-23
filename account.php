@@ -58,10 +58,10 @@ acc_page_start([
         </div>
         <div class="acc-profile-actions">
             <?php if ($hasAdmin): ?>
-                <a class="btn btn-primary btn-sm" href="/login.php?next=/admin/"><?= acc_icon('settings', 15) ?> Админ-панель</a>
+                <a class="btn btn-primary btn-sm" href="/login?next=/admin/"><?= acc_icon('settings', 15) ?> Админ-панель</a>
             <?php endif; ?>
-            <?php if (chat_enabled()): ?><a class="btn btn-ghost btn-sm" href="/account.php#chats"><?= acc_icon('chat', 15) ?> Чаты<?php if ($chatUnread): ?> <b class="acc-chat-badge"><?= (int)$chatUnread ?></b><?php endif; ?></a><?php endif; ?>
-            <a class="btn btn-ghost btn-sm" href="/settings_lk.php"><?= acc_icon('settings', 15) ?> Настройки</a>
+            <?php if (chat_enabled()): ?><a class="btn btn-ghost btn-sm" href="/account#chats"><?= acc_icon('chat', 15) ?> Чаты<?php if ($chatUnread): ?> <b class="acc-chat-badge"><?= (int)$chatUnread ?></b><?php endif; ?></a><?php endif; ?>
+            <a class="btn btn-ghost btn-sm" href="/settings_lk"><?= acc_icon('settings', 15) ?> Настройки</a>
             <a class="btn btn-ghost btn-sm" href="/demos/">Каталог</a>
         </div>
     </section>
@@ -120,7 +120,7 @@ acc_page_start([
                     $cu = chat_unread_client((int)$ct['id']);
                     $clate = chat_is_late($ct);
                     ?>
-                    <a class="ch-row" href="/chat.php?id=<?= (int)$ct['id'] ?>">
+                    <a class="ch-row" href="/chat?id=<?= (int)$ct['id'] ?>">
                         <span class="ch-row-ava"><?= acc_icon('chat', 18) ?></span>
                         <span class="ch-row-main">
                             <span class="ch-row-title"><?= acc_h((string)$ct['title']) ?></span>
@@ -146,7 +146,7 @@ acc_page_start([
                     <summary>Прошлые чаты · <?= count($chatArchived) ?></summary>
                     <div class="ch-list">
                         <?php foreach ($chatArchived as $ct): ?>
-                            <a class="ch-row" href="/chat.php?id=<?= (int)$ct['id'] ?>">
+                            <a class="ch-row" href="/chat?id=<?= (int)$ct['id'] ?>">
                                 <span class="ch-row-ava"><?= acc_icon('check', 17) ?></span>
                                 <span class="ch-row-main">
                                     <span class="ch-row-title"><?= acc_h((string)$ct['title']) ?></span>
@@ -203,7 +203,7 @@ acc_page_start([
                                     <span class="acc-p-order">№ <?= acc_h((string)$purchase['order_no']) ?></span>
                                 <?php endif; ?>
                                 <?php if (isset($chatByPurchase[(int)$purchase['id']])): ?>
-                                    <a class="acc-chat-inline" href="/chat.php?id=<?= (int)$chatByPurchase[(int)$purchase['id']] ?>"><?= acc_icon('chat', 12) ?> Чат</a>
+                                    <a class="acc-chat-inline" href="/chat?id=<?= (int)$chatByPurchase[(int)$purchase['id']] ?>"><?= acc_icon('chat', 12) ?> Чат</a>
                                 <?php endif; ?>
                                 <span class="acc-badge <?= acc_h(acc_status_class((string)$purchase['status'])) ?>"><?= acc_h(acc_status_label((string)$purchase['status'])) ?></span>
                             </div>
@@ -236,8 +236,8 @@ acc_page_start([
                                             <div class="acc-mat-block">
                                                 <div class="acc-mat-label"><?= acc_icon('shield', 15) ?> Договор № <?= acc_h((string)$contract['num']) ?> от <?= acc_h(acc_date((string)$contract['doc_date'])) ?></div>
                                                 <div class="acc-mat-docs">
-                                                    <a class="btn btn-ghost btn-sm" href="/contract.php?id=<?= $ctrId ?>&amp;fmt=pdf" target="_blank" rel="noopener"><?= acc_icon('download', 14) ?> PDF</a>
-                                                    <a class="btn btn-ghost btn-sm" href="/contract.php?id=<?= $ctrId ?>&amp;fmt=docx" target="_blank" rel="noopener"><?= acc_icon('download', 14) ?> Word</a>
+                                                    <a class="btn btn-ghost btn-sm" href="/contract?id=<?= $ctrId ?>&amp;fmt=pdf" target="_blank" rel="noopener"><?= acc_icon('download', 14) ?> PDF</a>
+                                                    <a class="btn btn-ghost btn-sm" href="/contract?id=<?= $ctrId ?>&amp;fmt=docx" target="_blank" rel="noopener"><?= acc_icon('download', 14) ?> Word</a>
                                                 </div>
                                             </div>
                                         <?php endif; ?>

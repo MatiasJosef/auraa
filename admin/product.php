@@ -8,7 +8,7 @@ catalog_pages_schema();
 $id = (int)($_GET['id'] ?? $_POST['id'] ?? 0);
 $editing = $id > 0;
 $p = $editing ? find_product($id) : null;
-if ($editing && !$p) { flash('Товар не найден.', 'err'); redirect('/admin/products.php'); }
+if ($editing && !$p) { flash('Товар не найден.', 'err'); redirect('/admin/products'); }
 
 $val = [
     'title'      => $p['title'] ?? '',
@@ -106,7 +106,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ->execute($fields);
             flash('Сайт добавлен на витрину ✦');
         }
-        redirect('/admin/products.php');
+        redirect('/admin/products');
     }
     $val['image'] = $image;
 }
@@ -159,7 +159,7 @@ admin_header($editing ? 'Редактирование сайта' : 'Новый 
                     <input type="text" name="badge_custom" id="badgeCustom" class="custom-input<?= $badgeIsCustom ? '' : ' hidden' ?>" maxlength="40" value="<?= $badgeIsCustom ? e($val['badge']) : '' ?>" placeholder="Свой бейдж">
                 </label>
             </div>
-            <p class="hint">Списки категорий и бейджей редактируются в <a href="/admin/settings.php#lists">настройках</a>. «Свой вариант» — если нужного нет в списке.</p>
+            <p class="hint">Списки категорий и бейджей редактируются в <a href="/admin/settings#lists">настройках</a>. «Свой вариант» — если нужного нет в списке.</p>
 
             <label class="fld">
                 <span>Короткое описание (для карточки)</span>
@@ -284,7 +284,7 @@ admin_header($editing ? 'Редактирование сайта' : 'Новый 
 
             <div class="form-actions">
                 <button type="submit" class="btn btn-primary btn-lg"><?= $editing ? 'Сохранить изменения' : 'Добавить на витрину' ?></button>
-                <a class="btn btn-ghost" href="/admin/products.php">Отмена</a>
+                <a class="btn btn-ghost" href="/admin/products">Отмена</a>
                 <?php if ($editing): ?>
                     <a class="btn btn-ghost" href="/#site-<?= $id ?>" target="_blank" rel="noopener">Как выглядит ↗</a>
                     <a class="btn btn-ghost" href="<?= e(product_url($p)) ?>" target="_blank" rel="noopener">Страница ↗</a>

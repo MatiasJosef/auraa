@@ -346,6 +346,14 @@ function acc_user(): ?array
     }
     $loaded = true;
 
+    // Не создаём сессию для анонимных посетителей: без cookie сессии
+    // пользователь точно не авторизован. Страницы, которым сессия нужна
+    // (формы, CSRF, личный кабинет), стартуют её сами — это убирает
+    // лишний Set-Cookie и запрет кэширования с публичных страниц.
+    if (session_status() !== PHP_SESSION_ACTIVE && empty($_COOKIE['aura_admin'])) {
+        return null;
+    }
+
     admin_session();
     $uid = (int)($_SESSION['acc_uid'] ?? 0);
     if ($uid <= 0) {
@@ -380,7 +388,7 @@ function acc_require_user(): array
     }
     $next = acc_safe_next((string)($_SERVER['REQUEST_URI'] ?? '/account.php'));
     acc_flash('info', 'Войдите в аккаунт — иначе кабинет не открыть.');
-    redirect('/login.php?next=' . urlencode($next));
+    redirect('/login?next=' . urlencode($next));
     return [];
 }
 

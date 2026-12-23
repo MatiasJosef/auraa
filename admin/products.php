@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         db()->prepare('UPDATE products SET is_active = ? WHERE id = ?')->execute([$new, $id]);
         flash($new ? 'Товар снова виден на витрине.' : 'Товар скрыт с витрины (не удалён).');
     }
-    redirect('/admin/products.php');
+    redirect('/admin/products');
 }
 
 $products = all_products();
@@ -29,14 +29,14 @@ admin_header('Товары', 'products');
 <div class="panel">
     <div class="panel-head">
         <h3>Все работы <span class="muted">(<?= count($products) ?>)</span></h3>
-        <a class="btn btn-primary btn-sm" href="/admin/product.php">+ Добавить сайт</a>
+        <a class="btn btn-primary btn-sm" href="/admin/product">+ Добавить сайт</a>
     </div>
 
     <?php if (!$products): ?>
         <div class="empty-adm">
             <span>✦</span>
             <p>Витрина пуста. Добавьте первый сайт — название, цену, картинку и демо-ссылку.</p>
-            <a class="btn btn-primary" href="/admin/product.php">Добавить сайт</a>
+            <a class="btn btn-primary" href="/admin/product">Добавить сайт</a>
         </div>
     <?php else: ?>
     <div class="table-wrap">
@@ -49,7 +49,7 @@ admin_header('Товары', 'products');
                 <tr class="<?= (int)$p['is_active'] ? '' : 'row-off' ?>">
                     <td class="td-img"><img src="<?= e(image_url($p['image'])) ?>" alt="" loading="lazy"></td>
                     <td>
-                        <a class="td-title" href="/admin/product.php?id=<?= (int)$p['id'] ?>"><?= e($p['title']) ?></a>
+                        <a class="td-title" href="/admin/product?id=<?= (int)$p['id'] ?>"><?= e($p['title']) ?></a>
                         <div class="td-sub"><?= e($p['category']) ?><?= $p['badge'] !== '' ? ' · <b>' . e($p['badge']) . '</b>' : '' ?></div>
                     </td>
                     <td>
@@ -73,7 +73,7 @@ admin_header('Товары', 'products');
                         </form>
                     </td>
                     <td class="td-actions">
-                        <a class="btn btn-ghost btn-sm" href="/admin/product.php?id=<?= (int)$p['id'] ?>">Изменить</a>
+                        <a class="btn btn-ghost btn-sm" href="/admin/product?id=<?= (int)$p['id'] ?>">Изменить</a>
                         <form method="post" class="inline" data-confirm="Удалить «<?= e($p['title']) ?>»? Это действие нельзя отменить.">
                             <?= csrf_field() ?>
                             <input type="hidden" name="action" value="delete">

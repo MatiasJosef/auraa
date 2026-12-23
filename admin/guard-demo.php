@@ -14,7 +14,7 @@ $fs = guard_demo_folders();
 
 if ($folder === '*' || !isset($fs[$folder])) {
     flash('Демо «' . $folder . '» не найдено в папке /demo/.', 'err');
-    redirect('/admin/guard.php');
+    redirect('/admin/guard');
 }
 
 $file  = $fs[$folder]['file'];
@@ -41,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     guard_demo_save($folder, ['source' => $new, 'title' => guard_extract_title($new) ?: $folder]);
     $r = guard_protect($folder);
     flash(($r[0] ? '✦ Исходник сохранён. ' : 'Исходник сохранён, но защитить не удалось: ') . $r[1], $r[0] ? 'ok' : 'err');
-    redirect('/admin/guard.php');
+    redirect('/admin/guard');
 }
 
 $key = ($shell && $row && (string)$row['key_id'] !== '') ? guard_key_by_public_id((string)$row['key_id']) : null;
@@ -53,7 +53,7 @@ admin_header('Исходник демо', 'guard');
 <div class="panel">
     <div class="panel-head">
         <h3><?= e($title !== '' ? $title : $folder) ?> <span class="muted">· /demo/<?= e($folder) ?>/</span></h3>
-        <a class="btn btn-ghost btn-sm" href="/admin/guard.php">← К защите демо</a>
+        <a class="btn btn-ghost btn-sm" href="/admin/guard">← К защите демо</a>
     </div>
     <p class="hint">
         Статус:
@@ -71,7 +71,7 @@ admin_header('Исходник демо', 'guard');
         </label>
         <div class="form-actions" style="display:flex;gap:10px;flex-wrap:wrap">
             <button type="submit" class="btn btn-primary">Сохранить и защитить</button>
-            <a class="btn btn-ghost" href="/admin/guard.php">Отмена</a>
+            <a class="btn btn-ghost" href="/admin/guard">Отмена</a>
         </div>
     </form>
 </div>

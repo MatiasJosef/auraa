@@ -342,7 +342,7 @@ function admin_enforce_section(): void
         // разделы отобрали полностью — выходим из админки, кабинет остаётся
         unset($_SESSION['admin'], $_SESSION['admin_via_acc']);
         acc_flash('info', 'Доступ к админ-панели для вашей роли закрыт.');
-        redirect('/account.php');
+        redirect('/account');
     }
     $label = admin_sections()[$section]['label'] ?? $section;
     flash('Раздел «' . $label . '» недоступен для вашей роли.', 'warn');

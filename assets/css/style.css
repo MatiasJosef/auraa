@@ -209,6 +209,7 @@ body{transition:background-color .35s ease,color .35s ease}
   animation:bob var(--t,7s) ease-in-out var(--dl,0s) infinite alternate;
 }
 @keyframes bob{from{transform:translateY(-9px) rotate(var(--rot,0deg))}to{transform:translateY(9px) rotate(var(--rot,0deg))}}
+.browser-card img{width:100%;height:auto;display:block}
 .bc-bar{display:flex;align-items:center;gap:5px;height:30px;padding:0 12px;background:rgba(255,255,255,.04);border-bottom:1px solid var(--line)}
 .bc-bar i{width:8px;height:8px;border-radius:50%;background:#2e2e44}
 .bc-bar i:first-child{background:rgba(251,113,133,.7)}

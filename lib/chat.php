@@ -560,8 +560,8 @@ function chat_render_message(array $m, string $viewer): string
                 . e(ru_date((string)($meta['doc_date'] ?? $ctr['doc_date']))) . '</b>'
                 . '<span>' . ($signed ? 'Подписан клиентом' : 'На подписи — ознакомьтесь и подпишите') . '</span></div>'
                 . '<div class="ch-card-links">'
-                . '<a class="ch-mini" href="/contract.php?id=' . (int)$ctr['id'] . '&amp;fmt=pdf" target="_blank" rel="noopener">PDF</a>'
-                . '<a class="ch-mini" href="/contract.php?id=' . (int)$ctr['id'] . '&amp;fmt=docx" target="_blank" rel="noopener">Word</a>'
+                . '<a class="ch-mini" href="/contract?id=' . (int)$ctr['id'] . '&amp;fmt=pdf" target="_blank" rel="noopener">PDF</a>'
+                . '<a class="ch-mini" href="/contract?id=' . (int)$ctr['id'] . '&amp;fmt=docx" target="_blank" rel="noopener">Word</a>'
                 . '</div></div>';
         }
     }
@@ -681,8 +681,8 @@ function chat_render_contract(array $thread, bool $staff): string
         . '<span class="ch-pill ' . ($signed ? 'st-done' : 'st-work') . '">' . ($signed ? 'Подписан' : 'На подписи') . '</span></div>'
         . '<div class="ch-contract-date">от ' . e(ru_date((string)$ctr['doc_date'])) . '</div>'
         . '<div class="ch-card-links">'
-        . '<a class="ch-mini" href="/contract.php?id=' . $cid . '&amp;fmt=pdf" target="_blank" rel="noopener">PDF</a>'
-        . '<a class="ch-mini" href="/contract.php?id=' . $cid . '&amp;fmt=docx" target="_blank" rel="noopener">Word</a>'
+        . '<a class="ch-mini" href="/contract?id=' . $cid . '&amp;fmt=pdf" target="_blank" rel="noopener">PDF</a>'
+        . '<a class="ch-mini" href="/contract?id=' . $cid . '&amp;fmt=docx" target="_blank" rel="noopener">Word</a>'
         . '</div>';
     if (!$staff && !$signed) {
         $out .= '<form method="post" class="ch-sign" action="' . e(acc_form_url('/chat.php')) . '">'

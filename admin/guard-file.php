@@ -13,7 +13,7 @@ require_admin();
  */
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    redirect('/admin/guard.php');
+    redirect('/admin/guard');
 }
 csrf_check();
 
@@ -21,11 +21,11 @@ $id  = (int)($_POST['id'] ?? 0);
 $key = guard_key_by_id($id);
 if (!$key) {
     flash('Ключ не найден.', 'err');
-    redirect('/admin/guard.php');
+    redirect('/admin/guard');
 }
 if ((int)$key['status'] !== 1) {
     flash('Ключ ' . $key['key_id'] . ' отозван — сначала верните его (кнопка «Вернуть»), потом скачивайте файл.', 'err');
-    redirect('/admin/guard.php');
+    redirect('/admin/guard');
 }
 
 // из какого демо собирать файл: у ключа на конкретную папку — она сама, у ключа «все папки» — выбор из формы
@@ -35,7 +35,7 @@ if ((string)$key['folder'] !== '*') {
 }
 if ($folder === '*') {
     flash('Выберите демо, из которого собрать файл для клиента.', 'err');
-    redirect('/admin/guard.php');
+    redirect('/admin/guard');
 }
 
 // исходник: из базы (guard_demos.source) или с диска (расшифровать оболочку)
@@ -50,7 +50,7 @@ if ($source === '') {
 }
 if (trim($source) === '') {
     flash('Не найден исходник демо «' . $folder . '» — откройте раздел «Защита демо» и нажмите «Защитить» для этого демо.', 'err');
-    redirect('/admin/guard.php');
+    redirect('/admin/guard');
 }
 
 try {
@@ -61,7 +61,7 @@ try {
 }
 if ($shell === '') {
     flash('Не удалось собрать файл для клиента (ошибка шифрования).', 'err');
-    redirect('/admin/guard.php');
+    redirect('/admin/guard');
 }
 
 $safe = static fn(string $s): string => (string)preg_replace('/[^A-Za-z0-9._-]/', '_', $s);

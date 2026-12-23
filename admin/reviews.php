@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         db()->prepare('UPDATE reviews SET is_active = ? WHERE id = ?')->execute([$new, $id]);
         flash($new ? 'Отзыв снова виден на сайте.' : 'Отзыв скрыт с сайта (не удалён).');
     }
-    redirect('/admin/reviews.php');
+    redirect('/admin/reviews');
 }
 
 $reviews = reviews_all();
@@ -27,14 +27,14 @@ admin_header('Отзывы', 'reviews');
 <div class="panel">
     <div class="panel-head">
         <h3>Все отзывы <span class="muted">(<?= count($reviews) ?>)</span></h3>
-        <a class="btn btn-primary btn-sm" href="/admin/review.php">+ Добавить отзыв</a>
+        <a class="btn btn-primary btn-sm" href="/admin/review">+ Добавить отзыв</a>
     </div>
 
     <?php if (!$reviews): ?>
         <div class="empty-adm">
             <span>✦</span>
             <p>Отзывов пока нет. Скопируйте первый отзыв из группы ВКонтакте — имя автора, текст и ссылку на оригинал.</p>
-            <a class="btn btn-primary" href="/admin/review.php">Добавить отзыв</a>
+            <a class="btn btn-primary" href="/admin/review">Добавить отзыв</a>
         </div>
     <?php else: ?>
     <div class="table-wrap">
@@ -46,7 +46,7 @@ admin_header('Отзывы', 'reviews');
             <?php foreach ($reviews as $r): ?>
                 <tr class="<?= (int)$r['is_active'] ? '' : 'row-off' ?>">
                     <td>
-                        <a class="td-title" href="/admin/review.php?id=<?= (int)$r['id'] ?>"><?= e($r['author']) ?></a>
+                        <a class="td-title" href="/admin/review?id=<?= (int)$r['id'] ?>"><?= e($r['author']) ?></a>
                         <div class="td-sub"><?= e(mb_substr((string)$r['text'], 0, 90)) ?><?= mb_strlen((string)$r['text']) > 90 ? '…' : '' ?></div>
                     </td>
                     <td><span class="rev-stars-adm"><?= str_repeat('★', max(1, min(5, (int)$r['rating']))) ?></span></td>
@@ -64,7 +64,7 @@ admin_header('Отзывы', 'reviews');
                         </form>
                     </td>
                     <td class="td-actions">
-                        <a class="btn btn-ghost btn-sm" href="/admin/review.php?id=<?= (int)$r['id'] ?>">Изменить</a>
+                        <a class="btn btn-ghost btn-sm" href="/admin/review?id=<?= (int)$r['id'] ?>">Изменить</a>
                         <form method="post" class="inline" data-confirm="Удалить отзыв от «<?= e($r['author']) ?>»? Это действие нельзя отменить.">
                             <?= csrf_field() ?>
                             <input type="hidden" name="action" value="delete">

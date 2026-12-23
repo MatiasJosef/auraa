@@ -13,6 +13,8 @@ if (!is_installed()) redirect('/install.php');
 
 function admin_header(string $title, string $active): void
 {
+    // CSRF и авторизация админки — до первого вывода HTML.
+    admin_session();
     $open = sales_open();
     $count = (int)db()->query('SELECT COUNT(*) FROM products')->fetchColumn();
     biz_schema();
@@ -58,8 +60,8 @@ function admin_header(string $title, string $active): void
 <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
 <link rel="stylesheet" href="/admin/assets/admin.css?v=<?= @filemtime(__DIR__ . '/assets/admin.css') ?: 1 ?>">
-<link rel="stylesheet" href="/assets/css/chat.css?v=<?= @filemtime(dirname(__DIR__) . '/assets/css/chat.css') ?: 1 ?>">
-<?php if ($ny): ?><link rel="stylesheet" href="/assets/css/ny.css?v=<?= @filemtime(dirname(__DIR__) . '/assets/css/ny.css') ?: 1 ?>"><?php endif; ?>
+<link rel="stylesheet" href="/assets/css/chat.min.css?v=<?= @filemtime(dirname(__DIR__) . '/assets/css/chat.min.css') ?: 1 ?>">
+<?php if ($ny): ?><link rel="stylesheet" href="/assets/css/ny.min.css?v=<?= @filemtime(dirname(__DIR__) . '/assets/css/ny.min.css') ?: 1 ?>"><?php endif; ?>
 </head>
 <body class="adm<?= $ny ? ' ny' : '' ?>">
 <?php if ($ny): ?><script>try{if(localStorage.getItem('aura_ny')==='0')document.body.classList.remove('ny')}catch(e){}</script><?php endif; ?>
@@ -75,24 +77,24 @@ function admin_header(string $title, string $active): void
         <?php endif; ?>
         <nav class="adm-nav">
             <?php if (admin_can('dash')): ?><a href="/admin/" class="<?= $active === 'dash' ? 'active' : '' ?>"><i>◧</i> Обзор</a><?php endif; ?>
-            <?php if (admin_can('products')): ?><a href="/admin/products.php" class="<?= $active === 'products' ? 'active' : '' ?>"><i>▤</i> Товары <b><?= $count ?></b></a><?php endif; ?>
-            <?php if (admin_can('orders')): ?><a href="/admin/orders.php" class="<?= $active === 'orders' ? 'active' : '' ?>"><i>✉</i> Заказы<?php if ($ordersActive): ?> <b><?= $ordersActive ?></b><?php endif; ?></a><?php endif; ?>
-            <?php if (admin_can('chats')): ?><a href="/admin/chats.php" class="<?= $active === 'chats' ? 'active' : '' ?>"><i>◍</i> Чаты<?php if ($chatUnread): ?> <b><?= (int)$chatUnread ?></b><?php endif; ?></a><?php endif; ?>
-            <?php if (admin_can('contracts')): ?><a href="/admin/contracts.php" class="<?= $active === 'contracts' ? 'active' : '' ?>"><i>§</i> Договора<?php if ($ctrCount): ?> <b><?= $ctrCount ?></b><?php endif; ?></a><?php endif; ?>
-            <?php if (admin_can('users')): ?><a href="/admin/users.php" class="<?= in_array($active, ['users', 'purchases'], true) ? 'active' : '' ?>"><i>◉</i> Аккаунты <b><?= $accUsers ?></b></a><?php endif; ?>
-            <?php if (admin_can('reviews')): ?><a href="/admin/reviews.php" class="<?= $active === 'reviews' ? 'active' : '' ?>"><i>★</i> Отзывы <b><?= $reviewsCount ?></b></a><?php endif; ?>
-            <?php if (admin_can('works')): ?><a href="/admin/works.php" class="<?= $active === 'works' ? 'active' : '' ?>"><i>▣</i> Наши работы <b><?= $worksCount ?></b></a><?php endif; ?>
-            <?php if (admin_can('guard')): ?><a href="/admin/guard.php" class="<?= $active === 'guard' ? 'active' : '' ?>"><i>⛨</i> Защита демо</a><?php endif; ?>
-            <?php if (admin_can('stats')): ?><a href="/admin/stats.php" class="<?= $active === 'stats' ? 'active' : '' ?>"><i>◔</i> Статистика</a><?php endif; ?>
-            <?php if (admin_can('texts')): ?><a href="/admin/texts.php" class="<?= $active === 'texts' ? 'active' : '' ?>"><i>✎</i> Тексты сайта</a><?php endif; ?>
-            <?php if (admin_can('settings')): ?><a href="/admin/settings.php" class="<?= $active === 'settings' ? 'active' : '' ?>"><i>⚙</i> Настройки</a><?php endif; ?>
+            <?php if (admin_can('products')): ?><a href="/admin/products" class="<?= $active === 'products' ? 'active' : '' ?>"><i>▤</i> Товары <b><?= $count ?></b></a><?php endif; ?>
+            <?php if (admin_can('orders')): ?><a href="/admin/orders" class="<?= $active === 'orders' ? 'active' : '' ?>"><i>✉</i> Заказы<?php if ($ordersActive): ?> <b><?= $ordersActive ?></b><?php endif; ?></a><?php endif; ?>
+            <?php if (admin_can('chats')): ?><a href="/admin/chats" class="<?= $active === 'chats' ? 'active' : '' ?>"><i>◍</i> Чаты<?php if ($chatUnread): ?> <b><?= (int)$chatUnread ?></b><?php endif; ?></a><?php endif; ?>
+            <?php if (admin_can('contracts')): ?><a href="/admin/contracts" class="<?= $active === 'contracts' ? 'active' : '' ?>"><i>§</i> Договора<?php if ($ctrCount): ?> <b><?= $ctrCount ?></b><?php endif; ?></a><?php endif; ?>
+            <?php if (admin_can('users')): ?><a href="/admin/users" class="<?= in_array($active, ['users', 'purchases'], true) ? 'active' : '' ?>"><i>◉</i> Аккаунты <b><?= $accUsers ?></b></a><?php endif; ?>
+            <?php if (admin_can('reviews')): ?><a href="/admin/reviews" class="<?= $active === 'reviews' ? 'active' : '' ?>"><i>★</i> Отзывы <b><?= $reviewsCount ?></b></a><?php endif; ?>
+            <?php if (admin_can('works')): ?><a href="/admin/works" class="<?= $active === 'works' ? 'active' : '' ?>"><i>▣</i> Наши работы <b><?= $worksCount ?></b></a><?php endif; ?>
+            <?php if (admin_can('guard')): ?><a href="/admin/guard" class="<?= $active === 'guard' ? 'active' : '' ?>"><i>⛨</i> Защита демо</a><?php endif; ?>
+            <?php if (admin_can('stats')): ?><a href="/admin/stats" class="<?= $active === 'stats' ? 'active' : '' ?>"><i>◔</i> Статистика</a><?php endif; ?>
+            <?php if (admin_can('texts')): ?><a href="/admin/texts" class="<?= $active === 'texts' ? 'active' : '' ?>"><i>✎</i> Тексты сайта</a><?php endif; ?>
+            <?php if (admin_can('settings')): ?><a href="/admin/settings" class="<?= $active === 'settings' ? 'active' : '' ?>"><i>⚙</i> Настройки</a><?php endif; ?>
         </nav>
         <div class="adm-side-foot">
             <?php if (!empty($_SESSION['admin_via_acc'])): ?>
-            <a class="back-acc" href="/account.php">← Вернуться в личный кабинет</a>
+            <a class="back-acc" href="/account">← Вернуться в личный кабинет</a>
             <?php endif; ?>
             <a href="/" target="_blank" rel="noopener">Открыть сайт ↗</a>
-            <a href="/admin/logout.php" class="logout">Выйти</a>
+            <a href="/admin/logout" class="logout">Выйти</a>
         </div>
     </aside>
     <div class="adm-backdrop" id="admBackdrop"></div>
@@ -135,7 +137,7 @@ function admin_footer(): void
 </button>
 <?php endif; ?>
 <script src="/admin/assets/admin.js?v=<?= @filemtime(__DIR__ . '/assets/admin.js') ?: 1 ?>" defer></script>
-<?php if ($ny): ?><script src="/assets/js/ny.js?v=<?= @filemtime(dirname(__DIR__) . '/assets/js/ny.js') ?: 1 ?>" defer></script><?php endif; ?>
+<?php if ($ny): ?><script src="/assets/js/ny.min.js?v=<?= @filemtime(dirname(__DIR__) . '/assets/js/ny.min.js') ?: 1 ?>" defer></script><?php endif; ?>
 </body>
 </html>
     <?php

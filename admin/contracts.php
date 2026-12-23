@@ -10,7 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delet
     $delId = (int)($_POST['id'] ?? 0);
     ctr_delete($delId);
     flash('Договор №' . $delId . ' удалён вместе с файлами PDF и Word.', 'warn');
-    redirect('/admin/contracts.php');
+    redirect('/admin/contracts');
 }
 
 $all = ctr_all();
@@ -24,7 +24,7 @@ admin_header('Договора', 'contracts');
 <div class="panel">
     <div class="panel-head">
         <h3>Все договора <span class="muted">(<?= count($all) ?>)</span></h3>
-        <a class="btn btn-primary btn-sm" href="/admin/contract.php">+ Новый договор</a>
+        <a class="btn btn-primary btn-sm" href="/admin/contract">+ Новый договор</a>
     </div>
     <p class="hint" style="margin:-8px 0 16px">
         Конструктор юридических договоров: продажа готового сайта, адаптация, разработка с нуля.
@@ -36,7 +36,7 @@ admin_header('Договора', 'contracts');
         <div class="empty-adm">
             <span>§</span>
             <p>Договоров пока нет. Заполните конструктор — и получите готовый договор по закону РФ с вашей подписью, суммой прописью, переходом прав на сайт и скачиванием в PDF или Word.</p>
-            <a class="btn btn-primary" href="/admin/contract.php">Создать первый договор</a>
+            <a class="btn btn-primary" href="/admin/contract">Создать первый договор</a>
         </div>
     <?php else: ?>
     <div class="table-wrap">
@@ -48,7 +48,7 @@ admin_header('Договора', 'contracts');
             <?php foreach ($all as $c): ?>
                 <tr>
                     <td>
-                        <a class="td-title" href="/admin/contract.php?id=<?= (int)$c['id'] ?>&view=1"><b>№ <?= e($c['num']) ?></b></a>
+                        <a class="td-title" href="/admin/contract?id=<?= (int)$c['id'] ?>&view=1"><b>№ <?= e($c['num']) ?></b></a>
                         <div class="td-sub"><?= e(ctr_ru_date($c['doc_date'], false)) ?> · <?= e($c['city']) ?></div>
                     </td>
                     <td>
@@ -70,7 +70,7 @@ admin_header('Договора', 'contracts');
                     <td class="td-actions">
                         <a class="btn btn-ghost btn-sm" href="/admin/contract-file.php?id=<?= (int)$c['id'] ?>&fmt=pdf&dl=1" title="Скачать PDF">PDF</a>
                         <a class="btn btn-ghost btn-sm" href="/admin/contract-file.php?id=<?= (int)$c['id'] ?>&fmt=docx&dl=1" title="Скачать Word">Word</a>
-                        <a class="btn btn-ghost btn-sm" href="/admin/contract.php?id=<?= (int)$c['id'] ?>">✎</a>
+                        <a class="btn btn-ghost btn-sm" href="/admin/contract?id=<?= (int)$c['id'] ?>">✎</a>
                         <form method="post" data-confirm="Удалить договор № <?= e($c['num']) ?> и его файлы PDF/Word?" style="display:inline">
                             <?= csrf_field() ?>
                             <input type="hidden" name="action" value="delete">

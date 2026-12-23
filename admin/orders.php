@@ -22,14 +22,14 @@ admin_header('Заказы', 'orders');
 <div class="panel">
     <div class="panel-head">
         <h3>Все заказы <span class="muted">(<?= count($all) ?>)</span></h3>
-        <a class="btn btn-primary btn-sm" href="/admin/order.php">+ Новый заказ</a>
+        <a class="btn btn-primary btn-sm" href="/admin/order">+ Новый заказ</a>
     </div>
     <p class="hint" style="margin:-8px 0 16px">Активных: <?= $counts['new'] + $counts['work'] + $counts['review'] ?> на сумму <?= money($activeSum) ?>. Внутри заказа — ТЗ, ход работы и заметки.</p>
 
     <div class="fchips">
-        <a class="fchip <?= $status === '' ? 'active' : '' ?>" href="/admin/orders.php">Все <b><?= count($all) ?></b></a>
+        <a class="fchip <?= $status === '' ? 'active' : '' ?>" href="/admin/orders">Все <b><?= count($all) ?></b></a>
         <?php foreach (order_statuses() as $k => $label): ?>
-        <a class="fchip st-<?= $k ?> <?= $status === $k ? 'active' : '' ?>" href="/admin/orders.php?status=<?= $k ?>"><?= e($label) ?> <b><?= $counts[$k] ?></b></a>
+        <a class="fchip st-<?= $k ?> <?= $status === $k ? 'active' : '' ?>" href="/admin/orders?status=<?= $k ?>"><?= e($label) ?> <b><?= $counts[$k] ?></b></a>
         <?php endforeach; ?>
     </div>
 
@@ -37,7 +37,7 @@ admin_header('Заказы', 'orders');
         <div class="empty-adm">
             <span>✦</span>
             <p><?= $status !== '' ? 'Заказов с таким статусом нет.' : 'Заказов пока нет. Продублируйте сюда заказ клиента: контакты, ТЗ, сумму — и ведите его до сдачи.' ?></p>
-            <?php if ($status === ''): ?><a class="btn btn-primary" href="/admin/order.php">Создать заказ</a><?php endif; ?>
+            <?php if ($status === ''): ?><a class="btn btn-primary" href="/admin/order">Создать заказ</a><?php endif; ?>
         </div>
     <?php else: ?>
     <div class="table-wrap">
@@ -53,7 +53,7 @@ admin_header('Заказы', 'orders');
                         <div class="td-sub"><?= e(ru_date($o['created_at'])) ?></div>
                     </td>
                     <td>
-                        <a class="td-title" href="/admin/order.php?id=<?= (int)$o['id'] ?>"><?= e($o['client_name']) ?></a>
+                        <a class="td-title" href="/admin/order?id=<?= (int)$o['id'] ?>"><?= e($o['client_name']) ?></a>
                         <?php if ($o['contact'] !== ''): ?><div class="td-sub"><?= e($o['contact']) ?></div><?php endif; ?>
                     </td>
                     <td class="td-item"><?= e($o['item']) ?></td>
@@ -69,7 +69,7 @@ admin_header('Заказы', 'orders');
                         <?php else: ?><span class="muted">—</span><?php endif; ?>
                     </td>
                     <td class="td-actions">
-                        <a class="btn btn-ghost btn-sm" href="/admin/order.php?id=<?= (int)$o['id'] ?>">Открыть</a>
+                        <a class="btn btn-ghost btn-sm" href="/admin/order?id=<?= (int)$o['id'] ?>">Открыть</a>
                     </td>
                 </tr>
             <?php endforeach; ?>
