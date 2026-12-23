@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COFFEE LAB — спешелти кофейня</title>
+<meta name="description" content="Демо-сайт кофейни: меню, атмосфера, контакты.">
+<link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<style>
+:root{--bg:#141009;--panel:#1d1710;--line:rgba(243,231,211,.1);--tx:#f3e7d3;--mut:#b3a189;--amber:#e8a34c;--amber2:#f6c67c}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--tx);font:16px/1.7 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.wrap{width:min(1080px,92%);margin-inline:auto}
+h1,h2,.brand{font-family:Georgia,'Times New Roman',serif;font-weight:400}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.22,.75,.25,1)}
+.reveal.in{opacity:1;transform:none}
+
+.demo-ribbon{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;align-items:center;justify-content:center;gap:14px;
+padding:10px 16px;font-size:12.5px;color:var(--mut);background:rgba(10,8,4,.9);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+.demo-ribbon a{color:var(--amber);font-weight:700}
+.demo-ribbon a:hover{text-decoration:underline}
+
+header{position:sticky;top:0;z-index:40;background:rgba(20,16,9,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.head{display:flex;align-items:center;gap:26px;height:64px}
+.brand{font-size:21px;letter-spacing:.06em}
+.brand b{color:var(--amber);font-weight:400}
+nav{margin-left:auto;display:flex;gap:22px}
+nav a{font-size:13.5px;font-weight:600;color:var(--mut);transition:color .2s}
+nav a:hover{color:var(--tx)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 26px;border-radius:999px;font-weight:700;font-size:14px;
+background:linear-gradient(120deg,var(--amber),#d98a2b);color:#241705;transition:transform .25s,filter .25s;border:0;cursor:pointer}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.btn.ghost{background:transparent;border:1px solid rgba(232,163,76,.5);color:var(--amber2)}
+
+.hero{padding:84px 0 70px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;width:520px;height:520px;right:-140px;top:-160px;border-radius:50%;
+background:radial-gradient(circle,rgba(232,163,76,.14),transparent 65%);pointer-events:none}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:54px;align-items:center}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:var(--amber)}
+.hero h1{font-size:clamp(38px,5.4vw,62px);line-height:1.12;margin:18px 0 18px}
+.hero h1 i{color:var(--amber2)}
+.hero p{color:var(--mut);max-width:440px;margin-bottom:30px}
+.hero-img{position:relative}
+.hero-img img{border-radius:24px;border:1px solid var(--line);box-shadow:0 44px 90px -34px rgba(0,0,0,.8);animation:floaty 7s ease-in-out infinite alternate}
+@keyframes floaty{from{transform:translateY(-7px) rotate(-1deg)}to{transform:translateY(7px) rotate(1deg)}}
+.hero-img::after{content:'свежая обжарка ✦';position:absolute;right:-10px;bottom:22px;background:var(--panel);border:1px solid var(--line);
+padding:9px 18px;border-radius:999px;font-size:12.5px;font-weight:700;color:var(--amber2)}
+
+section{padding:72px 0}
+.sec-head{margin-bottom:36px}
+.sec-head h2{font-size:clamp(28px,3.6vw,40px);margin-top:10px}
+.menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.dish{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 24px;transition:transform .3s,border-color .3s}
+.dish:hover{transform:translateY(-4px);border-color:rgba(232,163,76,.45)}
+.dish-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.dish h3{font-size:16px;font-weight:800}
+.dish b{font-family:Georgia,serif;font-size:19px;color:var(--amber);white-space:nowrap}
+.dish p{font-size:13px;color:var(--mut);margin-top:7px}
+
+.about{background:linear-gradient(180deg,transparent,rgba(232,163,76,.05),transparent)}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.about p{color:var(--mut);margin-bottom:14px}
+.numbers{display:flex;gap:34px;margin-top:24px;flex-wrap:wrap}
+.numbers b{display:block;font-family:Georgia,serif;font-size:34px;color:var(--amber2)}
+.numbers span{font-size:12.5px;color:var(--mut)}
+
+.visit-card{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:40px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:30px}
+.visit-card h3{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin-bottom:12px}
+.visit-card p{font-size:14.5px;color:var(--tx);line-height:1.8}
+.visit-card small{color:var(--mut)}
+
+footer{border-top:1px solid var(--line);padding:34px 0 84px;text-align:center;color:var(--mut);font-size:13px}
+footer .brand{font-size:18px;color:var(--tx);display:block;margin-bottom:8px}
+
+@media (max-width:860px){
+  .hero-grid,.about-grid{grid-template-columns:1fr;gap:30px}
+  .menu-grid{grid-template-columns:1fr 1fr}
+  .visit-card{grid-template-columns:1fr;padding:28px}
+  nav{display:none}
+}
+@media (max-width:560px){.menu-grid{grid-template-columns:1fr}.hero{padding-top:54px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap head">
+    <a class="brand" href="#top">COFFEE <b>LAB</b></a>
+    <nav>
+      <a href="#menu">Меню</a>
+      <a href="#about">О нас</a>
+      <a href="#visit">Контакты</a>
+    </nav>
+    <a class="btn ghost" href="#visit" style="padding:9px 20px;font-size:13px">Мы на карте</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="reveal in">
+        <span class="eyebrow">спешелти кофейня · с 2019</span>
+        <h1>Кофе, который<br><i>обнимает</i></h1>
+        <p>Свежая обжарка каждое утро, выпечка из своей печи и тёплый свет на углу Садовой, 12. Заходите — уже наливаем.</p>
+        <a class="btn" href="#menu">Смотреть меню ↓</a>
+      </div>
+      <div class="hero-img reveal in">
+        <img src="latte.jpg" alt="Латте с розеткой" width="640" height="640">
+      </div>
+    </div>
+  </section>
+
+  <section id="menu">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow">меню</span>
+        <h2>Классика и немного магии</h2>
+      </div>
+      <div class="menu-grid">
+        <div class="dish reveal"><div class="dish-top"><h3>Эспрессо</h3><b>140 ₽</b></div><p>Плотный, шоколадный, на зерне недели.</p></div>
+        <div class="dish reveal"><div class="dish-top"><h3>Капучино</h3><b>190 ₽</b></div><p>Классический баланс молока и кофе.</p></div>
+        <div class="dish reveal"><div class="dish-top"><h3>Флэт уайт</h3><b>220 ₽</b></div><p>Двойной ристретто и бархатное молоко.</p></div>
+        <div class="dish reveal"><div class="dish-top"><h3>Латте</h3><b>210 ₽</b></div><p>Нежный, с розеткой от бариста.</p></div>
+        <div class="dish reveal"><div class="dish-top"><h3>Раф солёная карамель</h3><b>260 ₽</b></div><p>Наш хит: сливочный и чуть солёный.</p></div>
+        <div class="dish reveal"><div class="dish-top"><h3>Фильтр</h3><b>160 ₽</b></div><p>Чистый вкус зерна, воронка V60.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="about" id="about">
+    <div class="wrap about-grid">
+      <div class="reveal">
+        <span class="eyebrow">о нас</span>
+        <h2 style="font-size:clamp(26px,3.4vw,38px);margin:10px 0 16px">Обжариваем сами.<br>Поэтому знаем каждый сорт.</h2>
+        <p>Мы маленькая команда из четырёх человек и одного ростера. Каждую неделю привозим зелёное зерно с проверенных станций и обжариваем небольшими партиями.</p>
+        <p>Если не знаете, что выбрать — скажите, какой кофе любите, и мы соберём ваш идеальный напиток.</p>
+      </div>
+      <div class="reveal">
+        <div class="numbers">
+          <div><b>5 лет</b><span>варим на районе</span></div>
+          <div><b>12</b><span>сортов в ротации</span></div>
+          <div><b>4.9</b><span>рейтинг на картах</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="visit">
+    <div class="wrap">
+      <div class="sec-head reveal"><span class="eyebrow">контакты</span><h2>Заходите на чашку</h2></div>
+      <div class="visit-card reveal">
+        <div><h3>Адрес</h3><p>ул. Садовая, 12<br><small>вход со двора, ищите жёлтую дверь</small></p></div>
+        <div><h3>Часы</h3><p>пн–пт · 8:00–21:00<br>сб–вс · 9:00–22:00</p></div>
+        <div><h3>Связь</h3><p>+7 (900) 000-00-00<br><small>кофе с собой — за 5 минут</small></p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span class="brand">COFFEE <b style="color:var(--amber)">LAB</b></span>
+  © 2026 · демо-сайт для витрины aura•sites
+</footer>
+
+<div class="demo-ribbon">
+  <span>✦ Это живое демо готового сайта</span>
+  <a href="/#catalog">← вернуться в каталог</a>
+</div>
+
+<script>
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+<script src="/assets/js/aura-demo.js" defer></script>
+</body>
+</html>

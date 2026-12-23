@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>МАСТЕР ПРО — ремонт бытовой техники и сантехники</title>
+<meta name="description" content="Демо-сайт частного мастера: ремонт стиральных машин, посудомоек, водонагревателей и сантехники. Выезд в день обращения.">
+<link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<style>
+:root{--bg:#0a111f;--panel:#101a2e;--panel2:#0d1626;--line:rgba(148,180,226,.14);--tx:#eef4fc;--mut:#93a3bd;--am:#ffb02e;--am2:#ffd47e;--bl:#4f8dff}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--tx);font:16px/1.7 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.wrap{width:min(1120px,92%);margin-inline:auto}
+h1,h2,.brand,.num{font-family:Unbounded,Manrope,sans-serif}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.demo-ribbon{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;justify-content:center;gap:14px;padding:10px 16px;font-size:12.5px;color:var(--mut);background:rgba(7,12,22,.92);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+.demo-ribbon a{color:var(--am);font-weight:700}
+.demo-ribbon a:hover{text-decoration:underline}
+header{position:sticky;top:0;z-index:50;background:rgba(10,17,31,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.head{display:flex;align-items:center;gap:26px;height:66px}
+.brand{font-size:17px;font-weight:700;letter-spacing:.02em;display:flex;align-items:center;gap:10px}
+.brand svg{flex:none}
+.brand b{color:var(--am)}
+nav{margin-left:auto;display:flex;gap:22px}
+nav a{font-size:13.5px;font-weight:600;color:var(--mut);transition:color .2s}
+nav a:hover{color:var(--tx)}
+.head-tel{font-weight:800;font-size:14.5px;white-space:nowrap}
+.head-tel small{display:block;font-size:10.5px;color:var(--mut);font-weight:600;text-align:right}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:14px 28px;border-radius:14px;font-weight:800;font-size:14.5px;background:linear-gradient(120deg,var(--am),#ff8a3d);color:#221302;border:0;cursor:pointer;transition:transform .25s,box-shadow .25s;box-shadow:0 12px 30px -12px rgba(255,176,46,.55)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 18px 40px -12px rgba(255,176,46,.7)}
+.btn.ghost{background:transparent;border:1.5px solid rgba(255,176,46,.5);color:var(--am2);box-shadow:none}
+.hero{position:relative;padding:76px 0 64px;overflow:hidden}
+.hero::before{content:'';position:absolute;width:640px;height:640px;right:-180px;top:-220px;border-radius:50%;background:radial-gradient(circle,rgba(79,141,255,.16),transparent 65%);pointer-events:none}
+.hero::after{content:'';position:absolute;width:460px;height:460px;left:-200px;bottom:-260px;border-radius:50%;background:radial-gradient(circle,rgba(255,176,46,.1),transparent 65%);pointer-events:none}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:52px;align-items:center;position:relative}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;font-size:12.5px;font-weight:700;color:var(--am2);background:rgba(255,176,46,.09);border:1px solid rgba(255,176,46,.35)}
+.pill i{font-style:normal;width:7px;height:7px;border-radius:50%;background:#3ddc84;box-shadow:0 0 10px #3ddc84;animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.35}}
+.hero h1{font-size:clamp(30px,4.6vw,52px);line-height:1.14;font-weight:700;margin:20px 0 16px}
+.hero h1 em{font-style:normal;color:var(--am)}
+.hero-sub{color:var(--mut);max-width:460px;margin-bottom:28px}
+.hero-cta{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:34px}
+.hero-stats{display:flex;gap:34px;flex-wrap:wrap}
+.stat .num{font-size:24px;font-weight:700;color:var(--am2)}
+.stat small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
+.hero-img{position:relative}
+.hero-img img{border-radius:26px;border:1px solid var(--line);box-shadow:0 50px 100px -40px rgba(0,0,0,.85);animation:floaty 8s ease-in-out infinite alternate}
+@keyframes floaty{from{transform:translateY(-8px)}to{transform:translateY(8px)}}
+.float-card{position:absolute;background:rgba(16,26,46,.92);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:16px;padding:12px 18px;font-size:13px;font-weight:700;box-shadow:0 20px 44px -18px rgba(0,0,0,.7);animation:floaty 6s ease-in-out infinite alternate-reverse}
+.float-card small{display:block;color:var(--mut);font-weight:600;font-size:11.5px}
+.fc1{left:-26px;top:26px}
+.fc2{right:-14px;bottom:34px;animation-delay:-3s}
+.fc1 b{color:#3ddc84}.fc2 b{color:var(--am)}
+.marquee{border-block:1px solid var(--line);padding:16px 0;overflow:hidden;background:var(--panel2)}
+.mq-track{display:flex;gap:44px;width:max-content;animation:mq 26s linear infinite;font-family:Unbounded;font-size:13px;font-weight:600;color:var(--mut);white-space:nowrap}
+.mq-track span{display:flex;align-items:center;gap:44px}
+.mq-track i{font-style:normal;color:var(--am)}
+@keyframes mq{to{transform:translateX(-50%)}}
+section{padding:76px 0}
+.kicker{font-size:11.5px;font-weight:800;letter-spacing:.26em;text-transform:uppercase;color:var(--am)}
+.sec-head{margin-bottom:40px;max-width:640px}
+.sec-head h2{font-size:clamp(24px,3.4vw,38px);font-weight:700;margin-top:12px;line-height:1.2}
+.sec-head p{color:var(--mut);margin-top:12px}
+.srv-tabs{display:flex;gap:10px;margin-bottom:26px;flex-wrap:wrap}
+.srv-tab{padding:11px 22px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mut);font:700 13.5px Manrope;cursor:pointer;transition:.25s}
+.srv-tab.on{background:linear-gradient(120deg,var(--am),#ff8a3d);color:#221302;border-color:transparent}
+.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.price-card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px;transition:transform .3s,border-color .3s,box-shadow .3s;position:relative;overflow:hidden}
+.price-card::before{content:'';position:absolute;inset:0;background:radial-gradient(300px 160px at 80% -20%,rgba(255,176,46,.12),transparent 70%);opacity:0;transition:opacity .3s}
+.price-card:hover{transform:translateY(-5px);border-color:rgba(255,176,46,.45);box-shadow:0 26px 54px -26px rgba(255,176,46,.25)}
+.price-card:hover::before{opacity:1}
+.price-card h3{font-size:16px;font-weight:800;margin-bottom:6px}
+.price-card p{font-size:13px;color:var(--mut);margin-bottom:16px;min-height:44px}
+.price-row{display:flex;align-items:baseline;justify-content:space-between;border-top:1px dashed var(--line);padding-top:14px}
+.price-row b{font-family:Unbounded;font-size:19px;color:var(--am2)}
+.price-row small{color:var(--mut);font-size:11.5px}
+.hide{display:none}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:st}
+.step{background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:26px 22px;position:relative;counter-increment:st}
+.step::before{content:'0' counter(st);font-family:Unbounded;font-size:30px;font-weight:700;color:transparent;-webkit-text-stroke:1px rgba(255,176,46,.6);display:block;margin-bottom:14px}
+.step h3{font-size:15.5px;font-weight:800;margin-bottom:6px}
+.step p{font-size:13px;color:var(--mut)}
+.why-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.why{display:flex;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px}
+.why-ic{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(255,176,46,.12);color:var(--am)}
+.why h3{font-size:15.5px;font-weight:800;margin-bottom:4px}
+.why p{font-size:13.5px;color:var(--mut)}
+.rev-track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:14px;scrollbar-width:thin;scrollbar-color:var(--am) transparent}
+.rev{flex:0 0 340px;scroll-snap-align:start;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px}
+.rev .stars{color:var(--am);letter-spacing:3px;margin-bottom:12px}
+.rev p{font-size:14px;color:#c6d2e6;margin-bottom:18px}
+.rev-who{display:flex;align-items:center;gap:12px}
+.rev-ava{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:linear-gradient(135deg,var(--bl),#7fb1ff);color:#08101f}
+.rev-who b{font-size:13.5px;display:block}
+.rev-who small{color:var(--mut);font-size:12px}
+.faq{max-width:760px}
+.faq-item{border:1px solid var(--line);border-radius:16px;margin-bottom:12px;background:var(--panel2);overflow:hidden}
+.faq-q{width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 22px;background:none;border:0;color:var(--tx);font:700 15px Manrope;cursor:pointer;text-align:left}
+.faq-q i{font-style:normal;color:var(--am);transition:transform .3s;font-size:18px}
+.faq-item.open .faq-q i{transform:rotate(45deg)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .4s ease}
+.faq-a p{padding:0 22px 20px;color:var(--mut);font-size:14px}
+.cta-box{background:linear-gradient(135deg,#131f36,#0e1830);border:1px solid rgba(255,176,46,.3);border-radius:28px;padding:48px;display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:center;position:relative;overflow:hidden}
+.cta-box::before{content:'';position:absolute;width:420px;height:420px;right:-140px;top:-180px;border-radius:50%;background:radial-gradient(circle,rgba(255,176,46,.16),transparent 65%)}
+.cta-box h2{font-size:clamp(22px,3vw,32px);font-weight:700;margin-bottom:12px}
+.cta-box p{color:var(--mut);font-size:14.5px}
+.form{display:grid;gap:12px;position:relative}
+.form input,.form select{width:100%;padding:15px 18px;border-radius:14px;border:1px solid var(--line);background:rgba(8,13,24,.7);color:var(--tx);font:600 14px Manrope;outline:none;transition:border-color .2s}
+.form input:focus,.form select:focus{border-color:var(--am)}
+.form small{color:var(--mut);font-size:11.5px;text-align:center}
+.form-ok{display:none;text-align:center;padding:30px 10px}
+.form-ok b{font-size:17px;color:#3ddc84;display:block;margin-bottom:8px}
+.form-ok p{color:var(--mut);font-size:13.5px}
+footer{border-top:1px solid var(--line);padding:34px 0 76px;color:var(--mut);font-size:13px}
+.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+.call-fab{position:fixed;right:18px;bottom:64px;z-index:55;width:56px;height:56px;border-radius:50%;display:none;place-items:center;background:linear-gradient(120deg,var(--am),#ff8a3d);color:#221302;box-shadow:0 14px 34px -8px rgba(255,176,46,.6);animation:pulse 2.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,176,46,.45)}70%{box-shadow:0 0 0 18px rgba(255,176,46,0)}100%{box-shadow:0 0 0 0 rgba(255,176,46,0)}}
+@media (max-width:960px){
+.hero-grid{grid-template-columns:1fr}
+.hero-img{max-width:560px}
+.price-grid{grid-template-columns:1fr 1fr}
+.steps{grid-template-columns:1fr 1fr}
+.cta-box{grid-template-columns:1fr;padding:34px 26px}
+nav{display:none}
+}
+@media (max-width:620px){
+.price-grid,.why-grid,.steps{grid-template-columns:1fr}
+.fc1{left:8px}.fc2{right:8px}
+.call-fab{display:grid}
+.head-tel small{display:none}
+section{padding:56px 0}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap head">
+    <a class="brand" href="#top">
+      <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="9" fill="#ffb02e" fill-opacity=".14" stroke="#ffb02e" stroke-width="1.6"/><path d="M20.5 9.5a5 5 0 0 0-6.6 6.2L9 20.6a2.3 2.3 0 0 0 3.2 3.2l4.9-4.9a5 5 0 0 0 6.2-6.6l-3 3-2.6-.7-.7-2.6 3.5-2.5z" fill="#ffb02e"/></svg>
+      МАСТЕР<b>ПРО</b>
+    </a>
+    <nav>
+      <a href="#services">Услуги и цены</a>
+      <a href="#steps">Как работаю</a>
+      <a href="#reviews">Отзывы</a>
+      <a href="#faq">Вопросы</a>
+    </nav>
+    <a class="head-tel" href="tel:+79000000000">+7 (900) 000-00-00<small>ежедневно 8:00–22:00</small></a>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="pill"><i></i> Свободные слоты на сегодня — 2</span>
+        <h1>Чиню технику и сантехнику. <em>Приезжаю сегодня.</em></h1>
+        <p class="hero-sub">Частный мастер Алексей Гордеев. 12 лет ремонтирую стиральные и посудомоечные машины, водонагреватели и санузлы. Без посредников и накруток — цена фиксируется до начала работ.</p>
+        <div class="hero-cta">
+          <a class="btn" href="#call">Вызвать мастера</a>
+          <a class="btn ghost" href="#services">Смотреть цены</a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat"><span class="num" data-count="12">0</span><small>лет опыта</small></div>
+          <div class="stat"><span class="num" data-count="4870">0</span><small>ремонтов</small></div>
+          <div class="stat"><span class="num">4.9★</span><small>312 отзывов</small></div>
+        </div>
+      </div>
+      <div class="hero-img reveal">
+        <img src="/uploads/seed/master.jpg" alt="Мастер за ремонтом стиральной машины">
+        <div class="float-card fc1"><b>✓ Гарантия 12 месяцев</b><small>на работу и запчасти</small></div>
+        <div class="float-card fc2"><b>⚡ Приеду за 60 минут</b><small>по городу, бесплатно</small></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="mq-track">
+      <span>BOSCH <i>✦</i> SAMSUNG <i>✦</i> LG <i>✦</i> INDESIT <i>✦</i> ARISTON <i>✦</i> GROHE <i>✦</i> HANSGROHE <i>✦</i> GEBERIT <i>✦</i> ELECTROLUX <i>✦</i> ATLANT <i>✦</i></span>
+      <span>BOSCH <i>✦</i> SAMSUNG <i>✦</i> LG <i>✦</i> INDESIT <i>✦</i> ARISTON <i>✦</i> GROHE <i>✦</i> HANSGROHE <i>✦</i> GEBERIT <i>✦</i> ELECTROLUX <i>✦</i> ATLANT <i>✦</i></span>
+    </div>
+  </div>
+
+  <section id="services">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="kicker">Прайс без сюрпризов</span>
+        <h2>Услуги и честные цены</h2>
+        <p>Диагностика — 0 ₽ при ремонте. Запчасти — по чеку поставщика, без наценки. Цену называю до начала работ и не меняю.</p>
+      </div>
+      <div class="srv-tabs reveal">
+        <button class="srv-tab on" data-tab="tech">Бытовая техника</button>
+        <button class="srv-tab" data-tab="sant">Сантехника</button>
+      </div>
+      <div class="price-grid" id="tab-tech">
+        <div class="price-card reveal"><h3>Стиральная машина</h3><p>Не сливает, шумит, прыгает, не греет, ошибка на дисплее</p><div class="price-row"><b>от 1 490 ₽</b><small>работа · 1–2 часа</small></div></div>
+        <div class="price-card reveal"><h3>Посудомоечная машина</h3><p>Не моет, течёт, не сушит, не набирает воду</p><div class="price-row"><b>от 1 690 ₽</b><small>работа · 1–2 часа</small></div></div>
+        <div class="price-card reveal"><h3>Водонагреватель</h3><p>Замена ТЭНа, анода, чистка бака, устранение течи</p><div class="price-row"><b>от 1 890 ₽</b><small>работа · до 2 часов</small></div></div>
+        <div class="price-card reveal"><h3>Холодильник</h3><p>Не морозит, намерзает лёд, шумит, течёт внутри</p><div class="price-row"><b>от 1 990 ₽</b><small>работа · 1–3 часа</small></div></div>
+        <div class="price-card reveal"><h3>Варочная панель / духовка</h3><p>Не включается, не греет, ошибки, замена конфорок</p><div class="price-row"><b>от 1 590 ₽</b><small>работа · 1–2 часа</small></div></div>
+        <div class="price-card reveal"><h3>Срочный выезд</h3><p>Потоп, искрит, запах гари — приеду вне очереди</p><div class="price-row"><b>+ 900 ₽</b><small>к стоимости работ</small></div></div>
+      </div>
+      <div class="price-grid hide" id="tab-sant">
+        <div class="price-card reveal"><h3>Смесители и краны</h3><p>Замена, устранение течи, установка с подключением</p><div class="price-row"><b>от 990 ₽</b><small>работа · 40–60 мин</small></div></div>
+        <div class="price-card reveal"><h3>Унитаз и инсталляция</h3><p>Замена арматуры бачка, монтаж подвесного унитаза</p><div class="price-row"><b>от 1 490 ₽</b><small>работа · 1–3 часа</small></div></div>
+        <div class="price-card reveal"><h3>Течи и засоры</h3><p>Найду и устраню течь, прочищу засор любой сложности</p><div class="price-row"><b>от 1 190 ₽</b><small>работа · от 40 мин</small></div></div>
+        <div class="price-card reveal"><h3>Раковина / мойка</h3><p>Установка, замена сифона, герметизация столешницы</p><div class="price-row"><b>от 1 290 ₽</b><small>работа · 1–2 часа</small></div></div>
+        <div class="price-card reveal"><h3>Душевая / ванна</h3><p>Обвязка, сифоны, герметизация, замена лейки и шланга</p><div class="price-row"><b>от 1 390 ₽</b><small>работа · 1–2 часа</small></div></div>
+        <div class="price-card reveal"><h3>Разводка труб</h3><p>Полипропилен, сшитый полиэтилен, коллекторные узлы</p><div class="price-row"><b>от 4 900 ₽</b><small>точка · смета заранее</small></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="steps" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="kicker">Просто и прозрачно</span>
+        <h2>Как проходит ремонт</h2>
+      </div>
+      <div class="steps">
+        <div class="step reveal"><h3>Заявка</h3><p>Звоните или оставляйте номер — перезвоню за 5 минут и уточню симптомы.</p></div>
+        <div class="step reveal"><h3>Диагностика</h3><p>Приезжаю в удобное время, нахожу причину. При ремонте — бесплатно.</p></div>
+        <div class="step reveal"><h3>Фикс-цена</h3><p>Озвучиваю стоимость работ и запчастей. Согласовали — цена не меняется.</p></div>
+        <div class="step reveal"><h3>Ремонт и гарантия</h3><p>Чиню на месте, убираю за собой. Чек и гарантия 12 месяцев — на руки.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="kicker">Почему частный мастер</span>
+        <h2>Дорожу репутацией, а не потоком</h2>
+      </div>
+      <div class="why-grid">
+        <div class="why reveal"><div class="why-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div><div><h3>Оригинальные запчасти</h3><p>Вожу с собой ходовые детали, остальное — у проверенных поставщиков с чеком.</p></div></div>
+        <div class="why reveal"><div class="why-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div><div><h3>Приезжаю вовремя</h3><p>Слот в календаре — это обещание. Опоздал больше чем на 15 минут — скидка 20%.</p></div></div>
+        <div class="why reveal"><div class="why-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div><div><h3>Цена до начала работ</h3><p>Никаких «по ходу разберёмся». Смета в сообщении — можно показать супругу.</p></div></div>
+        <div class="why reveal"><div class="why-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21l3-1 12-12-2-2L4 18z"/><path d="M14 6l2 2"/></svg></div><div><h3>Чистота после ремонта</h3><p>Бахилы, пылесос и тряпка — всегда с собой. Ванная будет чище, чем была.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="reviews" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="kicker">312 отзывов · средняя 4.9</span>
+        <h2>Что говорят соседи</h2>
+      </div>
+      <div class="rev-track reveal">
+        <div class="rev"><div class="stars">★★★★★</div><p>Стиралка потекла в субботу вечером. Алексей приехал через час, заменил манжету и патрубок, всё показал. Ванную оставил идеально чистой. Цена — как сказал по телефону.</p><div class="rev-who"><div class="rev-ava">МК</div><div><b>Марина К.</b><small>ЖК «Риверпарк» · стиральная машина</small></div></div></div>
+        <div class="rev"><div class="stars">★★★★★</div><p>Менял инсталляцию и подвесной унитаз. Работал аккуратно, сам предложил, как сэкономить на комплекте. Через месяц всё сухо, ничего не шатается. Рекомендую.</p><div class="rev-who"><div class="rev-ava">ДС</div><div><b>Денис С.</b><small>ул. Лесная · инсталляция</small></div></div></div>
+        <div class="rev"><div class="stars">★★★★★</div><p>Посудомойка выдавала ошибку E15. Две фирмы предлагали «замену модуля» за 15 тысяч. Алексей нашёл поддон с водой и микротечь за 2 400 ₽. Честный мастер.</p><div class="rev-who"><div class="rev-ava">ОВ</div><div><b>Ольга В.</b><small>пр. Мира · посудомоечная машина</small></div></div></div>
+        <div class="rev"><div class="stars">★★★★★</div><p>Водонагреватель перестал греть перед Новым годом. Приехал в тот же день, заменил ТЭН и анод, почистил бак от накиди. Дал чек и гарантию. Спасибо!</p><div class="rev-who"><div class="rev-ava">ИП</div><div><b>Игорь П.</b><small>Садовый квартал · бойлер</small></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="kicker">FAQ</span>
+        <h2>Частые вопросы</h2>
+      </div>
+      <div class="faq">
+        <div class="faq-item reveal"><button class="faq-q">Сколько стоит диагностика? <i>+</i></button><div class="faq-a"><p>При согласии на ремонт — бесплатно. Если решили не чинить — 500 ₽ за выезд и диагностику. Никаких скрытых платежей.</p></div></div>
+        <div class="faq-item reveal"><button class="faq-q">Даёте ли гарантию? <i>+</i></button><div class="faq-a"><p>Да, 12 месяцев на работу и установленные запчасти. Гарантийный талон и чек выдаю на месте. Если что-то пойдёт не так — приеду бесплатно.</p></div></div>
+        <div class="faq-item reveal"><button class="faq-q">В каких районах работаете? <i>+</i></button><div class="faq-a"><p>По всему городу и ближнему пригороду до 15 км. Выезд по городу бесплатный, за город — 30 ₽/км, озвучиваю заранее.</p></div></div>
+        <div class="faq-item reveal"><button class="faq-q">Можно ли со своими запчастями? <i>+</i></button><div class="faq-a"><p>Можно, но гарантия в этом случае только на работу. Подскажу точные артикулы, чтобы вы не купили неподходящую деталь.</p></div></div>
+        <div class="faq-item reveal"><button class="faq-q">Как оплатить? <i>+</i></button><div class="faq-a"><p>Наличные, перевод по СБП или карта. Оплата только после ремонта и проверки — предоплату не беру.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="call" style="padding-top:0">
+    <div class="wrap">
+      <div class="cta-box reveal">
+        <div>
+          <h2>Сломалось? Починим уже сегодня</h2>
+          <p>Оставьте номер — перезвоню в течение 5 минут, подскажу, что можно проверить самому, и назову точную вилку цены ещё до выезда.</p>
+        </div>
+        <form class="form" id="leadForm">
+          <input type="text" name="name" placeholder="Ваше имя" required>
+          <input type="tel" name="phone" placeholder="+7 (___) ___-__-__" required>
+          <select name="what">
+            <option>Стиральная машина</option><option>Посудомоечная машина</option><option>Водонагреватель</option><option>Холодильник</option><option>Сантехника</option><option>Другое</option>
+          </select>
+          <button class="btn" type="submit">Жду звонка мастера</button>
+          <small>Нажимая кнопку, вы соглашаетесь на обработку персональных данных</small>
+        </form>
+        <div class="form-ok" id="formOk"><b>✓ Заявка принята!</b><p>Алексей перезвонит вам в течение 5 минут в рабочее время (8:00–22:00).</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span class="brand" style="font-size:15px">МАСТЕР<b>ПРО</b></span>
+    <span>Алексей Гордеев · частный мастер · © 2026</span>
+    <span>демо-сайт для витрины aura•sites</span>
+  </div>
+</footer>
+
+<a class="call-fab" href="tel:+79000000000" aria-label="Позвонить мастеру">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.6 15.6 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.2.4 2.4.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1l-2.3 2.2z"/></svg>
+</a>
+
+<div class="demo-ribbon">
+  <span>✦ Это живое демо готового сайта</span>
+  <a href="/#catalog">← вернуться в каталог</a>
+</div>
+
+<script>
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+/* счётчики */
+const cio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;cio.unobserve(e.target);
+const el=e.target,end=+el.dataset.count,t0=performance.now();
+(function f(t){const p=Math.min(1,(t-t0)/1400);el.textContent=Math.round(end*(1-Math.pow(1-p,3))).toLocaleString('ru-RU');if(p<1)requestAnimationFrame(f)})(t0);
+}),{threshold:.6});
+document.querySelectorAll('[data-count]').forEach(el=>cio.observe(el));
+/* табы услуг */
+document.querySelectorAll('.srv-tab').forEach(b=>b.addEventListener('click',()=>{
+document.querySelectorAll('.srv-tab').forEach(x=>x.classList.toggle('on',x===b));
+document.querySelectorAll('.price-grid').forEach(g=>g.classList.toggle('hide',g.id!=='tab-'+b.dataset.tab));
+document.querySelectorAll('#tab-'+b.dataset.tab+' .reveal').forEach(el=>el.classList.add('in'));
+}));
+/* FAQ */
+document.querySelectorAll('.faq-q').forEach(q=>q.addEventListener('click',()=>{
+const it=q.parentElement,a=it.querySelector('.faq-a'),open=it.classList.contains('open');
+document.querySelectorAll('.faq-item.open').forEach(x=>{x.classList.remove('open');x.querySelector('.faq-a').style.maxHeight=0});
+if(!open){it.classList.add('open');a.style.maxHeight=a.scrollHeight+'px'}
+}));
+/* форма (демо) */
+document.getElementById('leadForm').addEventListener('submit',e=>{e.preventDefault();e.target.style.display='none';document.getElementById('formOk').style.display='block'});
+</script>
+<script src="/assets/js/aura-demo.js" defer></script>
+</body>
+</html>

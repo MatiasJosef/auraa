@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LUMIÈRE — студия красоты</title>
+<meta name="description" content="Демо-сайт студии красоты: услуги, мастера, онлайн-запись, атмосфера.">
+<link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<style>
+:root{--bg:#faf6f0;--panel:#fffdf9;--line:rgba(90,62,54,.13);--tx:#33261f;--mut:#8d7a6e;--rose:#b76e79;--rose2:#d9a5ad;--gold:#c9a24b}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--tx);font:16px/1.75 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.wrap{width:min(1100px,92%);margin-inline:auto}
+h1,h2,.brand,.serif{font-family:Georgia,'Times New Roman',serif;font-weight:400}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.demo-ribbon{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;justify-content:center;gap:14px;padding:10px 16px;font-size:12.5px;color:var(--mut);background:rgba(250,246,240,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+.demo-ribbon a{color:var(--rose);font-weight:700}
+.demo-ribbon a:hover{text-decoration:underline}
+header{position:sticky;top:0;z-index:50;background:rgba(250,246,240,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.head{display:flex;align-items:center;gap:28px;height:70px}
+.brand{font-size:23px;letter-spacing:.14em}
+.brand b{color:var(--rose);font-weight:400}
+nav{margin-left:auto;display:flex;gap:24px}
+nav a{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--mut);transition:color .2s;text-transform:uppercase}
+nav a:hover{color:var(--tx)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:15px 32px;border-radius:999px;font-weight:700;font-size:13.5px;letter-spacing:.05em;text-transform:uppercase;background:var(--rose);color:#fff;border:0;cursor:pointer;transition:transform .3s,box-shadow .3s,background .3s;box-shadow:0 16px 36px -16px rgba(183,110,121,.65)}
+.btn:hover{transform:translateY(-2px);background:#a55c68;box-shadow:0 22px 46px -16px rgba(183,110,121,.8)}
+.btn.ghost{background:transparent;border:1.5px solid rgba(183,110,121,.5);color:var(--rose);box-shadow:none}
+.btn.sm{padding:11px 22px;font-size:12px}
+.hero{position:relative;padding:84px 0 76px;overflow:hidden}
+.hero::before{content:'';position:absolute;width:560px;height:560px;right:-160px;top:-200px;border-radius:50%;background:radial-gradient(circle,rgba(217,165,173,.28),transparent 65%);pointer-events:none}
+.hero::after{content:'';position:absolute;width:420px;height:420px;left:-180px;bottom:-220px;border-radius:50%;background:radial-gradient(circle,rgba(201,162,75,.14),transparent 65%);pointer-events:none}
+.hero-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:56px;align-items:center;position:relative}
+.eyebrow{font-size:11.5px;font-weight:800;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+.hero h1{font-size:clamp(38px,5.6vw,64px);line-height:1.12;margin:20px 0 18px}
+.hero h1 i{color:var(--rose)}
+.hero-sub{color:var(--mut);max-width:440px;margin-bottom:32px}
+.hero-cta{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:36px}
+.hero-note{display:flex;gap:26px;flex-wrap:wrap;color:var(--mut);font-size:13px}
+.hero-note b{color:var(--tx);font-family:Georgia;font-size:19px;display:block;font-weight:400}
+.hero-img{position:relative}
+.hero-img img{border-radius:200px 200px 26px 26px;border:1px solid var(--line);box-shadow:0 50px 100px -44px rgba(90,62,54,.5);animation:floaty 9s ease-in-out infinite alternate}
+@keyframes floaty{from{transform:translateY(-8px)}to{transform:translateY(8px)}}
+.hero-badge{position:absolute;left:-24px;bottom:40px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:12px 22px;font-size:13px;font-weight:700;box-shadow:0 22px 46px -20px rgba(90,62,54,.35);animation:floaty 7s ease-in-out infinite alternate-reverse}
+.hero-badge i{font-style:normal;color:var(--gold)}
+.petal{position:absolute;top:-30px;font-size:15px;color:var(--rose2);opacity:0;animation:fall linear infinite;pointer-events:none}
+@keyframes fall{0%{opacity:0;transform:translateY(0) rotate(0)}8%{opacity:.7}90%{opacity:.5}100%{opacity:0;transform:translateY(105vh) rotate(300deg)}}
+.marquee{border-block:1px solid var(--line);padding:15px 0;overflow:hidden;background:var(--panel)}
+.mq-track{display:flex;gap:44px;width:max-content;animation:mq 30s linear infinite;font-family:Georgia;font-size:15px;font-style:italic;color:var(--mut);white-space:nowrap}
+.mq-track span{display:flex;align-items:center;gap:44px}
+.mq-track i{font-style:normal;color:var(--gold)}
+@keyframes mq{to{transform:translateX(-50%)}}
+section{padding:80px 0}
+.sec-head{margin-bottom:44px;max-width:620px}
+.sec-head.center{margin-inline:auto;text-align:center}
+.sec-head h2{font-size:clamp(30px,4vw,46px);margin-top:12px;line-height:1.15}
+.sec-head p{color:var(--mut);margin-top:12px}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 34px}
+.menu-item{display:flex;align-items:baseline;gap:14px;padding:18px 4px;border-bottom:1px solid var(--line);transition:padding .3s}
+.menu-item:hover{padding-left:12px}
+.menu-item h3{font-size:16px;font-weight:800}
+.menu-item small{display:block;color:var(--mut);font-size:12.5px;font-weight:400;margin-top:2px}
+.menu-dots{flex:1;border-bottom:2px dotted rgba(183,110,121,.4);transform:translateY(-4px)}
+.menu-price{font-family:Georgia;font-size:19px;color:var(--rose);white-space:nowrap}
+.ba-wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:52px;align-items:center}
+.ba{position:relative;border-radius:26px;overflow:hidden;border:1px solid var(--line);box-shadow:0 40px 84px -40px rgba(90,62,54,.45);aspect-ratio:16/10;user-select:none;touch-action:none}
+.ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ba .before{filter:grayscale(.9) brightness(.82) contrast(.92)}
+.ba .after{clip-path:inset(0 0 0 var(--x,50%))}
+.ba-line{position:absolute;top:0;bottom:0;left:var(--x,50%);width:2px;background:#fff;box-shadow:0 0 18px rgba(0,0,0,.4);pointer-events:none}
+.ba-knob{position:absolute;top:50%;left:var(--x,50%);transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:14px;color:var(--rose);box-shadow:0 10px 26px rgba(0,0,0,.3);pointer-events:none;font-weight:800}
+.ba-tag{position:absolute;top:14px;padding:6px 14px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;background:rgba(255,255,255,.85);color:var(--tx);pointer-events:none}
+.ba-tag.l{left:14px}.ba-tag.r{right:14px;background:var(--rose);color:#fff}
+.team-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.master{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:28px 22px;text-align:center;transition:transform .35s,box-shadow .35s}
+.master:hover{transform:translateY(-6px);box-shadow:0 30px 60px -30px rgba(183,110,121,.4)}
+.master-ava{width:84px;height:84px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;font-family:Georgia;font-size:28px;color:#fff;background:linear-gradient(135deg,var(--rose),var(--rose2));box-shadow:0 14px 30px -12px rgba(183,110,121,.6)}
+.master h3{font-size:16px;font-weight:800}
+.master small{color:var(--gold);font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;display:block;margin:4px 0 10px}
+.master p{font-size:12.5px;color:var(--mut)}
+.rev-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.rev{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:28px}
+.rev .stars{color:var(--gold);letter-spacing:3px;margin-bottom:12px}
+.rev p{font-size:14px;color:#5d4c42;margin-bottom:18px;font-style:italic}
+.rev b{font-size:13.5px;display:block}
+.rev small{color:var(--mut);font-size:12px}
+.book{background:linear-gradient(135deg,#fffdf9,#f6ece4);border:1px solid rgba(183,110,121,.3);border-radius:32px;padding:52px;display:grid;grid-template-columns:1fr 1fr;gap:48px;position:relative;overflow:hidden}
+.book::before{content:'✦';position:absolute;right:34px;top:20px;font-size:60px;color:rgba(201,162,75,.25);animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.book h2{font-size:clamp(26px,3.4vw,40px);margin-bottom:14px}
+.book>div>p{color:var(--mut);font-size:14.5px;margin-bottom:20px}
+.book-info{display:grid;gap:12px;font-size:14px;color:#5d4c42}
+.book-info b{color:var(--rose)}
+.form{display:grid;gap:12px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form input,.form select{width:100%;padding:15px 18px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--tx);font:600 14px Manrope;outline:none;transition:border-color .2s;color-scheme:light}
+.form input:focus,.form select:focus{border-color:var(--rose)}
+.form small{color:var(--mut);font-size:11.5px;text-align:center}
+.form-ok{display:none;text-align:center;padding:34px 10px}
+.form-ok b{font-size:18px;color:var(--rose);display:block;margin-bottom:8px;font-family:Georgia;font-weight:400}
+.form-ok p{color:var(--mut);font-size:13.5px}
+footer{border-top:1px solid var(--line);padding:36px 0 78px;color:var(--mut);font-size:13px}
+.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+@media (max-width:960px){
+.hero-grid,.ba-wrap,.book{grid-template-columns:1fr}
+.hero-img{max-width:520px}
+.team-grid{grid-template-columns:1fr 1fr}
+.rev-grid{grid-template-columns:1fr}
+nav{display:none}
+.hero-badge{left:10px}
+}
+@media (max-width:620px){
+.menu-grid,.form-row{grid-template-columns:1fr}
+.book{padding:34px 22px}
+section{padding:58px 0}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}.petal{display:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap head">
+    <a class="brand" href="#top">LUMI<b>È</b>RE</a>
+    <nav>
+      <a href="#menu">Услуги</a>
+      <a href="#result">Результаты</a>
+      <a href="#team">Мастера</a>
+      <a href="#reviews">Отзывы</a>
+    </nav>
+    <a class="btn sm" href="#book">Записаться</a>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero" id="heroZone">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">Студия красоты · Москва-Сити</span>
+        <h1>Красота в деталях. <i>Забота — в каждом касании.</i></h1>
+        <p class="hero-sub">Маникюр, уход за волосами, брови и косметология в пространстве, где хочется остаться. Стерильность как в клинике, атмосфера как в спа.</p>
+        <div class="hero-cta">
+          <a class="btn" href="#book">Записаться онлайн</a>
+          <a class="btn ghost" href="#menu">Услуги и цены</a>
+        </div>
+        <div class="hero-note">
+          <span><b>7 лет</b>безупречной репутации</span>
+          <span><b>12 000+</b>довольных гостей</span>
+          <span><b>4.98★</b>средняя оценка</span>
+        </div>
+      </div>
+      <div class="hero-img reveal">
+        <img src="/uploads/seed/beauty.jpg" alt="Интерьер студии LUMIÈRE">
+        <div class="hero-badge"><i>✦</i> Свободные окна сегодня: 14:30 · 17:00</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="mq-track">
+      <span>маникюр <i>✦</i> педикюр <i>✦</i> окрашивание <i>✦</i> уход за волосами <i>✦</i> брови и ресницы <i>✦</i> косметология <i>✦</i> макияж <i>✦</i> спа-ритуалы <i>✦</i></span>
+      <span>маникюр <i>✦</i> педикюр <i>✦</i> окрашивание <i>✦</i> уход за волосами <i>✦</i> брови и ресницы <i>✦</i> косметология <i>✦</i> макияж <i>✦</i> спа-ритуалы <i>✦</i></span>
+    </div>
+  </div>
+
+  <section id="menu">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow">Прайс-лист</span>
+        <h2>Услуги студии</h2>
+        <p>Кофе, травяной чай и любимый сериал — включены в каждую процедуру.</p>
+      </div>
+      <div class="menu-grid">
+        <div class="menu-item reveal"><div><h3>Маникюр + покрытие гель-лак</h3><small>аппаратная техника, 90 минут</small></div><span class="menu-dots"></span><span class="menu-price">2 900 ₽</span></div>
+        <div class="menu-item reveal"><div><h3>Педикюр SPA</h3><small>пилинг, массаж, покрытие · 100 минут</small></div><span class="menu-dots"></span><span class="menu-price">3 600 ₽</span></div>
+        <div class="menu-item reveal"><div><h3>Сложное окрашивание</h3><small>airtouch, шатуш, balayage · от 3 часов</small></div><span class="menu-dots"></span><span class="menu-price">от 8 900 ₽</span></div>
+        <div class="menu-item reveal"><div><h3>Уход «Счастье для волос»</h3><small>5 ступеней, холодное восстановление</small></div><span class="menu-dots"></span><span class="menu-price">4 500 ₽</span></div>
+        <div class="menu-item reveal"><div><h3>Архитектура бровей</h3><small>коррекция + окрашивание + ламинирование</small></div><span class="menu-dots"></span><span class="menu-price">2 400 ₽</span></div>
+        <div class="menu-item reveal"><div><h3>Наращивание ресниц</h3><small>классика / 2D / 3D · 2 часа</small></div><span class="menu-dots"></span><span class="menu-price">от 3 200 ₽</span></div>
+        <div class="menu-item reveal"><div><h3>Чистка лица комбинированная</h3><small>ультразвук + мануальная, уход по типу кожи</small></div><span class="menu-dots"></span><span class="menu-price">4 200 ₽</span></div>
+        <div class="menu-item reveal"><div><h3>Макияж вечерний</h3><small>стойкий, с пробой образов · 60 минут</small></div><span class="menu-dots"></span><span class="menu-price">3 800 ₽</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="result" style="padding-top:0">
+    <div class="wrap ba-wrap">
+      <div class="reveal">
+        <span class="eyebrow">До / после</span>
+        <h2 style="font-size:clamp(28px,3.6vw,42px);margin:12px 0 14px;line-height:1.18">Потяните ползунок — почувствуйте разницу</h2>
+        <p style="color:var(--mut);margin-bottom:22px">Так меняется атмосфера «до студии» и «после»: свет, уход и внимание к деталям. С результатами работ наших мастеров — то же самое.</p>
+        <a class="btn ghost" href="#book">Хочу так же</a>
+      </div>
+      <div class="ba reveal" id="ba">
+        <img class="before" src="/uploads/seed/beauty.jpg" alt="До">
+        <img class="after" src="/uploads/seed/beauty.jpg" alt="После">
+        <span class="ba-tag l">до</span><span class="ba-tag r">после</span>
+        <div class="ba-line"></div><div class="ba-knob">⇔</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="team" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head center reveal">
+        <span class="eyebrow">Команда</span>
+        <h2>Мастера, к которым возвращаются</h2>
+      </div>
+      <div class="team-grid">
+        <div class="master reveal"><div class="master-ava">АЛ</div><h3>Анна Левицкая</h3><small>top-мастер ногтей</small><p>9 лет опыта, призёр чемпионатов по nail-art. Запись на 2 недели вперёд.</p></div>
+        <div class="master reveal"><div class="master-ava">КМ</div><h3>Кристина Мороз</h3><small>колорист</small><p>Обучалась в L'Oréal Academy. Сложные окрашивания без вреда для волос.</p></div>
+        <div class="master reveal"><div class="master-ava">СВ</div><h3>София Ветрова</h3><small>brow &amp; lash</small><p>Сертифицированный lashmaker, более 4 000 работ. Идеальная симметрия.</p></div>
+        <div class="master reveal"><div class="master-ava">ДК</div><h3>Дарья Климова</h3><small>косметолог</small><p>Медицинское образование, 7 лет практики. Деликатные протоколы ухода.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="reviews" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head center reveal">
+        <span class="eyebrow">Отзывы</span>
+        <h2>Нас рекомендуют подругам</h2>
+      </div>
+      <div class="rev-grid">
+        <div class="rev reveal"><div class="stars">★★★★★</div><p>«Хожу к Анне два года. Маникюр держится по 4 недели без сколов, а атмосфера — как встреча с подругами. Ни разу не пожалела о записи.»</p><b>Виктория Л.</b><small>маникюр · гостья с 2024 года</small></div>
+        <div class="rev reveal"><div class="stars">★★★★★</div><p>«Кристина сделала airtouch из моего домашнего эксперимента. Волосы живые, цвет дорогой, все спрашивают салон. Это он и есть.»</p><b>Алина Р.</b><small>окрашивание</small></div>
+        <div class="rev reveal"><div class="stars">★★★★★</div><p>«Чистка у Дарьи — первая процедура, после которой кожа не воспалилась. Всё объясняет, не навязывает лишнего. Доверие 100%.»</p><b>Мария Т.</b><small>косметология</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="book" style="padding-top:0">
+    <div class="wrap">
+      <div class="book reveal">
+        <div>
+          <h2>Запись в LUMIÈRE</h2>
+          <p>Оставьте заявку — администратор перезвонит за 10 минут, подберёт мастера и удобное время.</p>
+          <div class="book-info">
+            <span><b>Адрес:</b> Пресненская наб., 8, стр. 1 · 12 этаж</span>
+            <span><b>Часы:</b> ежедневно 10:00–22:00</span>
+            <span><b>Телефон:</b> +7 (900) 000-00-00</span>
+            <span><b>Парковка:</b> 2 часа бесплатно для гостей</span>
+          </div>
+        </div>
+        <form class="form" id="bookForm">
+          <div class="form-row">
+            <input type="text" placeholder="Ваше имя" required>
+            <input type="tel" placeholder="+7 (___) ___-__-__" required>
+          </div>
+          <select>
+            <option>Маникюр / педикюр</option><option>Окрашивание / уход за волосами</option><option>Брови / ресницы</option><option>Косметология</option><option>Макияж</option><option>Подскажите, что мне нужно</option>
+          </select>
+          <div class="form-row">
+            <input type="date" required>
+            <input type="text" placeholder="Пожелания к времени">
+          </div>
+          <button class="btn" type="submit">Записаться</button>
+          <small>Нажимая кнопку, вы соглашаетесь на обработку персональных данных</small>
+        </form>
+        <div class="form-ok" id="bookOk"><b>✦ Заявка принята</b><p>Администратор перезвонит в течение 10 минут. До встречи в LUMIÈRE!</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span class="brand" style="font-size:18px">LUMI<b>È</b>RE</span>
+    <span>© 2026 · студия красоты</span>
+    <span>демо-сайт для витрины aura•sites</span>
+  </div>
+</footer>
+
+<div class="demo-ribbon">
+  <span>✦ Это живое демо готового сайта</span>
+  <a href="/#catalog">← вернуться в каталог</a>
+</div>
+
+<script>
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+/* лепестки в hero */
+const hz=document.getElementById('heroZone');
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+for(let i=0;i<10;i++){const p=document.createElement('span');p.className='petal';p.textContent='✿';
+p.style.left=(4+Math.random()*92)+'%';p.style.fontSize=(10+Math.random()*10)+'px';
+p.style.animationDuration=(9+Math.random()*9)+'s';p.style.animationDelay=(-Math.random()*12)+'s';hz.appendChild(p)}
+}
+/* до/после */
+const ba=document.getElementById('ba');
+const setX=cx=>{const r=ba.getBoundingClientRect();ba.style.setProperty('--x',Math.max(4,Math.min(96,(cx-r.left)/r.width*100))+'%')};
+let drag=false;
+ba.addEventListener('pointerdown',e=>{drag=true;ba.setPointerCapture(e.pointerId);setX(e.clientX)});
+ba.addEventListener('pointermove',e=>{if(drag)setX(e.clientX)});
+ba.addEventListener('pointerup',()=>drag=false);
+document.getElementById('bookForm').addEventListener('submit',e=>{e.preventDefault();e.target.style.display='none';document.getElementById('bookOk').style.display='block'});
+</script>
+<script src="/assets/js/aura-demo.js" defer></script>
+</body>
+</html>

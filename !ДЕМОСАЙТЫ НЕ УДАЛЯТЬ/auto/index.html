@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APEX GARAGE — премиальный автосервис</title>
+<meta name="description" content="Демо-сайт автосервиса: диагностика, ТО, ремонт двигателя и подвески, детейлинг. Запись онлайн.">
+<link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<style>
+:root{--bg:#0a0a0d;--panel:#121216;--panel2:#0e0e12;--line:rgba(255,255,255,.09);--tx:#f4f4f6;--mut:#9b9ba6;--red:#ff3d2e;--org:#ff7a18}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--tx);font:16px/1.7 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.wrap{width:min(1140px,92%);margin-inline:auto}
+h1,h2,.brand,.num,.gauge-val{font-family:Unbounded,Manrope,sans-serif}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.demo-ribbon{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;justify-content:center;gap:14px;padding:10px 16px;font-size:12.5px;color:var(--mut);background:rgba(8,8,10,.92);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+.demo-ribbon a{color:var(--org);font-weight:700}
+.demo-ribbon a:hover{text-decoration:underline}
+header{position:sticky;top:0;z-index:50;background:rgba(10,10,13,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.head{display:flex;align-items:center;gap:26px;height:68px}
+.brand{font-size:18px;font-weight:800;letter-spacing:.06em}
+.brand b{background:linear-gradient(100deg,var(--red),var(--org));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav{margin-left:auto;display:flex;gap:22px}
+nav a{font-size:13.5px;font-weight:600;color:var(--mut);transition:color .2s}
+nav a:hover{color:var(--tx)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:14px 28px;border-radius:12px;font-weight:800;font-size:14px;background:linear-gradient(100deg,var(--red),var(--org));color:#fff;border:0;cursor:pointer;transition:transform .25s,box-shadow .25s;box-shadow:0 14px 34px -14px rgba(255,61,46,.6);text-transform:uppercase;letter-spacing:.04em}
+.btn:hover{transform:translateY(-2px);box-shadow:0 20px 44px -14px rgba(255,61,46,.75)}
+.btn.ghost{background:transparent;border:1.5px solid rgba(255,122,24,.5);color:var(--org);box-shadow:none}
+.btn.sm{padding:11px 20px;font-size:12.5px}
+.hero{position:relative;padding:80px 0 70px;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(720px 460px at 85% 10%,rgba(255,61,46,.13),transparent 65%),radial-gradient(560px 420px at 5% 95%,rgba(255,122,24,.08),transparent 65%);pointer-events:none}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:50px;align-items:center;position:relative}
+.tag{display:inline-flex;align-items:center;gap:9px;font-size:11.5px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--org)}
+.tag::before{content:'';width:26px;height:2px;background:linear-gradient(90deg,var(--red),var(--org))}
+.hero h1{font-size:clamp(34px,5.4vw,62px);line-height:1.06;font-weight:800;margin:18px 0 18px;text-transform:uppercase}
+.hero h1 span{background:linear-gradient(100deg,var(--red),var(--org));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-sub{color:var(--mut);max-width:470px;margin-bottom:30px}
+.hero-cta{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:36px}
+.hero-stats{display:flex;gap:36px;flex-wrap:wrap}
+.stat .num{font-size:25px;font-weight:700}
+.stat .num i{font-style:normal;color:var(--org)}
+.stat small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
+.hero-visual{position:relative}
+.hero-visual img{border-radius:24px;border:1px solid var(--line);box-shadow:0 50px 110px -42px rgba(255,61,46,.25),0 40px 80px -40px rgba(0,0,0,.9)}
+.gauge{position:absolute;left:-30px;bottom:-30px;width:190px;background:rgba(14,14,18,.94);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:22px;padding:18px 18px 14px;box-shadow:0 30px 60px -22px rgba(0,0,0,.85)}
+.gauge svg{width:100%;height:auto;display:block}
+.gauge-arc{stroke:url(#ggrad);stroke-width:10;stroke-linecap:round;fill:none;stroke-dasharray:251;stroke-dashoffset:251;transition:stroke-dashoffset 2.2s cubic-bezier(.3,.8,.3,1)}
+.gauge.in .gauge-arc{stroke-dashoffset:63}
+.gauge-needle{transform-origin:80px 84px;transform:rotate(-90deg);transition:transform 2.2s cubic-bezier(.3,.8,.3,1)}
+.gauge.in .gauge-needle{transform:rotate(45deg)}
+.gauge-val{text-align:center;font-size:20px;font-weight:700;margin-top:2px}
+.gauge-val i{font-style:normal;color:var(--org)}
+.gauge small{display:block;text-align:center;color:var(--mut);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;margin-top:2px}
+.marquee{border-block:1px solid var(--line);padding:15px 0;overflow:hidden;background:var(--panel2)}
+.mq-track{display:flex;gap:48px;width:max-content;animation:mq 24s linear infinite;font-family:Unbounded;font-size:13px;font-weight:600;color:var(--mut);white-space:nowrap}
+.mq-track span{display:flex;align-items:center;gap:48px}
+.mq-track i{font-style:normal;color:var(--red)}
+@keyframes mq{to{transform:translateX(-50%)}}
+section{padding:78px 0}
+.kicker{font-size:11.5px;font-weight:800;letter-spacing:.26em;text-transform:uppercase;color:var(--org)}
+.sec-head{margin-bottom:42px;max-width:660px}
+.sec-head h2{font-size:clamp(24px,3.5vw,40px);font-weight:700;margin-top:12px;line-height:1.18;text-transform:uppercase}
+.sec-head p{color:var(--mut);margin-top:12px}
+.srv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.srv{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px;position:relative;overflow:hidden;transition:transform .3s,border-color .3s,box-shadow .3s}
+.srv::after{content:'';position:absolute;left:0;top:0;height:3px;width:0;background:linear-gradient(90deg,var(--red),var(--org));transition:width .45s ease}
+.srv:hover{transform:translateY(-5px);border-color:rgba(255,122,24,.4);box-shadow:0 28px 56px -26px rgba(255,61,46,.3)}
+.srv:hover::after{width:100%}
+.srv-ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,61,46,.1);color:var(--org);margin-bottom:16px}
+.srv h3{font-size:16.5px;font-weight:800;margin-bottom:6px}
+.srv p{font-size:13.5px;color:var(--mut);margin-bottom:16px;min-height:66px}
+.srv-row{display:flex;align-items:baseline;justify-content:space-between;border-top:1px dashed var(--line);padding-top:14px}
+.srv-row b{font-family:Unbounded;font-size:18px;color:var(--org)}
+.srv-row small{color:var(--mut);font-size:11.5px}
+.diag{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center}
+.diag-panel{background:var(--panel2);border:1px solid var(--line);border-radius:24px;padding:30px}
+.diag-row{margin-bottom:20px}
+.diag-row:last-child{margin-bottom:0}
+.diag-top{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:8px}
+.diag-top span:last-child{color:var(--org);font-family:Unbounded;font-size:12px}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--red),var(--org));transition:width 1.6s cubic-bezier(.2,.7,.2,1)}
+.diag-panel.in .bar i{width:var(--w)}
+.diag-note{margin-top:22px;padding:14px 18px;border-radius:14px;background:rgba(61,220,132,.07);border:1px solid rgba(61,220,132,.25);font-size:13px;color:#9fe8c3}
+.check-list{display:grid;gap:14px;margin-top:24px}
+.check{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;color:#c9c9d4}
+.check svg{flex:none;margin-top:3px;color:var(--org)}
+.rev-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.rev{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px}
+.rev .stars{color:var(--org);letter-spacing:3px;margin-bottom:12px}
+.rev p{font-size:13.5px;color:#c9c9d4;margin-bottom:18px}
+.rev b{font-size:13.5px;display:block}
+.rev small{color:var(--mut);font-size:12px}
+.book{background:linear-gradient(135deg,#15151b,#0f0f14);border:1px solid rgba(255,122,24,.3);border-radius:28px;padding:48px;display:grid;grid-template-columns:1fr 1fr;gap:46px;position:relative;overflow:hidden}
+.book::before{content:'';position:absolute;width:460px;height:460px;right:-160px;top:-200px;border-radius:50%;background:radial-gradient(circle,rgba(255,61,46,.15),transparent 65%)}
+.book h2{font-size:clamp(22px,3vw,34px);font-weight:700;text-transform:uppercase;margin-bottom:14px}
+.book>div>p{color:var(--mut);font-size:14.5px;margin-bottom:22px}
+.book-perks{display:grid;gap:10px;font-size:13.5px;color:#c9c9d4}
+.book-perks span{display:flex;gap:10px;align-items:center}
+.book-perks i{font-style:normal;color:var(--org)}
+.form{display:grid;gap:12px;position:relative}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form input,.form select{width:100%;padding:15px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(8,8,11,.7);color:var(--tx);font:600 14px Manrope;outline:none;transition:border-color .2s;color-scheme:dark}
+.form input:focus,.form select:focus{border-color:var(--org)}
+.form small{color:var(--mut);font-size:11.5px;text-align:center}
+.form-ok{display:none;text-align:center;padding:34px 10px}
+.form-ok b{font-size:17px;color:#3ddc84;display:block;margin-bottom:8px}
+.form-ok p{color:var(--mut);font-size:13.5px}
+footer{border-top:1px solid var(--line);padding:34px 0 76px;color:var(--mut);font-size:13px}
+.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+@media (max-width:960px){
+.hero-grid,.diag,.book{grid-template-columns:1fr}
+.hero-visual{max-width:600px}
+.srv-grid,.rev-grid{grid-template-columns:1fr 1fr}
+nav{display:none}
+.gauge{left:10px;bottom:-20px}
+}
+@media (max-width:620px){
+.srv-grid,.rev-grid,.form-row{grid-template-columns:1fr}
+section{padding:56px 0}
+.book{padding:32px 22px}
+.gauge{width:150px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}.gauge .gauge-arc{stroke-dashoffset:63}.gauge .gauge-needle{transform:rotate(45deg)}.diag-panel .bar i{width:var(--w)}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap head">
+    <a class="brand" href="#top">APEX<b>GARAGE</b></a>
+    <nav>
+      <a href="#services">Услуги</a>
+      <a href="#diag">Диагностика</a>
+      <a href="#reviews">Отзывы</a>
+      <a href="#book">Запись</a>
+    </nav>
+    <a class="btn sm" href="#book">Записаться</a>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="tag">Премиальный автосервис · с 2014 года</span>
+        <h1>Ваш автомобиль заслуживает <span>лучших рук</span></h1>
+        <p class="hero-sub">Диагностика дилерским оборудованием, оригинальные запчасти и прозрачная смета до начала работ. Фотоотчёт каждого этапа — в вашем телефоне.</p>
+        <div class="hero-cta">
+          <a class="btn" href="#book">Записаться на сервис</a>
+          <a class="btn ghost" href="#diag">Как мы проверяем</a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat"><span class="num"><i>12</i> лет</span><small>на рынке</small></div>
+          <div class="stat"><span class="num" data-count="9400">0</span><small>машин обслужено</small></div>
+          <div class="stat"><span class="num">4.9<i>★</i></span><small>рейтинг клиентов</small></div>
+        </div>
+      </div>
+      <div class="hero-visual reveal">
+        <img src="/uploads/seed/auto.jpg" alt="Автомобиль на подъёмнике в APEX GARAGE">
+        <div class="gauge" id="gauge">
+          <svg viewBox="0 0 160 100" aria-hidden="true">
+            <defs><linearGradient id="ggrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff3d2e"/><stop offset="1" stop-color="#ff7a18"/></linearGradient></defs>
+            <path d="M20 84 A60 60 0 0 1 140 84" stroke="rgba(255,255,255,.08)" stroke-width="10" stroke-linecap="round" fill="none"/>
+            <path class="gauge-arc" d="M20 84 A60 60 0 0 1 140 84"/>
+            <g class="gauge-needle"><line x1="80" y1="84" x2="80" y2="34" stroke="#f4f4f6" stroke-width="3" stroke-linecap="round"/><circle cx="80" cy="84" r="6" fill="#ff7a18"/></g>
+          </svg>
+          <div class="gauge-val">100<i>%</i></div>
+          <small>контроль качества</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="mq-track">
+      <span>BMW <i>●</i> MERCEDES-BENZ <i>●</i> AUDI <i>●</i> PORSCHE <i>●</i> TOYOTA <i>●</i> LEXUS <i>●</i> VOLKSWAGEN <i>●</i> ŠKODA <i>●</i> KIA <i>●</i> HYUNDAI <i>●</i></span>
+      <span>BMW <i>●</i> MERCEDES-BENZ <i>●</i> AUDI <i>●</i> PORSCHE <i>●</i> TOYOTA <i>●</i> LEXUS <i>●</i> VOLKSWAGEN <i>●</i> ŠKODA <i>●</i> KIA <i>●</i> HYUNDAI <i>●</i></span>
+    </div>
+  </div>
+
+  <section id="services">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="kicker">Полный цикл</span>
+        <h2>Услуги сервиса</h2>
+        <p>От планового ТО до сложного ремонта двигателя. На все работы — гарантия 12 месяцев или 20 000 км.</p>
+      </div>
+      <div class="srv-grid">
+        <div class="srv reveal"><div class="srv-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></div><h3>Компьютерная диагностика</h3><p>Дилерские сканеры, чтение всех блоков, поиск плавающих ошибок и адаптации.</p><div class="srv-row"><b>от 1 500 ₽</b><small>40–60 минут</small></div></div>
+        <div class="srv reveal"><div class="srv-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h10l2 5H5zM5 8v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/><path d="M9 13h6"/></svg></div><h3>ТО и замена масла</h3><p>Регламент производителя, оригинальные фильтры и масла, отметка в сервисной книжке.</p><div class="srv-row"><b>от 2 900 ₽</b><small>1–2 часа</small></div></div>
+        <div class="srv reveal"><div class="srv-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 17h16M6 17l2-8h8l2 8M9 9V6h6v3"/><circle cx="8" cy="19" r="1.6"/><circle cx="16" cy="19" r="1.6"/></svg></div><h3>Подвеска и рулевое</h3><p>Замена рычагов, амортизаторов, сайлентблоков. Сход-развал на 3D-стенде после ремонта.</p><div class="srv-row"><b>от 2 400 ₽</b><small>2–4 часа</small></div></div>
+        <div class="srv reveal"><div class="srv-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="8" width="16" height="10" rx="2"/><path d="M8 8V5h8v3M12 11v4M10 13h4"/></svg></div><h3>Двигатель и КПП</h3><p>Капитальный и агрегатный ремонт, замена ГРМ, устранение течей, обслуживание АКПП/DSG.</p><div class="srv-row"><b>от 8 900 ₽</b><small>смета заранее</small></div></div>
+        <div class="srv reveal"><div class="srv-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v5M12 16v5"/></svg></div><h3>Тормозная система</h3><p>Колодки, диски, суппорты, замена жидкости с прокачкой ABS. Проверка на стенде.</p><div class="srv-row"><b>от 1 900 ₽</b><small>1–2 часа</small></div></div>
+        <div class="srv reveal"><div class="srv-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.5 5.5L20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5z"/></svg></div><h3>Детейлинг и химчистка</h3><p>Полировка кузова, керамика, глубокая химчистка салона, озонация. Как из салона.</p><div class="srv-row"><b>от 6 900 ₽</b><small>1–2 дня</small></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="diag" style="padding-top:0">
+    <div class="wrap diag">
+      <div class="reveal">
+        <span class="kicker">Прозрачность</span>
+        <h2 style="font-size:clamp(24px,3.4vw,38px);font-weight:700;text-transform:uppercase;margin:12px 0 14px;line-height:1.2">Показываем всё, что видим</h2>
+        <p style="color:var(--mut)">Перед выдачей каждая машина проходит контрольный чек-лист из 47 пунктов. Результаты — в личном кабинете вместе с фото и видео.</p>
+        <div class="check-list">
+          <div class="check"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12l5 5L20 6"/></svg>Смета согласовывается до начала работ — ни рублём больше</div>
+          <div class="check"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12l5 5L20 6"/></svg>Старые запчасти отдаём или утилизируем при вас</div>
+          <div class="check"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12l5 5L20 6"/></svg>Видеотрансляция из ремзоны по запросу</div>
+          <div class="check"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12l5 5L20 6"/></svg>Гарантия 12 месяцев / 20 000 км на всё</div>
+        </div>
+      </div>
+      <div class="diag-panel reveal" id="diagPanel">
+        <div class="diag-row"><div class="diag-top"><span>Двигатель · ошибки и параметры</span><span>OK</span></div><div class="bar"><i style="--w:96%"></i></div></div>
+        <div class="diag-row"><div class="diag-top"><span>Тормозные диски · остаток</span><span>78%</span></div><div class="bar"><i style="--w:78%"></i></div></div>
+        <div class="diag-row"><div class="diag-top"><span>АКБ · пусковой ток</span><span>91%</span></div><div class="bar"><i style="--w:91%"></i></div></div>
+        <div class="diag-row"><div class="diag-top"><span>Подвеска · люфты</span><span>OK</span></div><div class="bar"><i style="--w:100%"></i></div></div>
+        <div class="diag-row"><div class="diag-top"><span>Масло АКПП · ресурс</span><span>64%</span></div><div class="bar"><i style="--w:64%"></i></div></div>
+        <div class="diag-note">✓ Пример отчёта: 47 пунктов проверены, рекомендации отправлены клиенту в 14:32</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="reviews" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="kicker">Отзывы</span>
+        <h2>Нам доверяют свои машины</h2>
+      </div>
+      <div class="rev-grid">
+        <div class="rev reveal"><div class="stars">★★★★★</div><p>Приехал на диагностику перед покупкой X5. Нашли скрученный пробег и следы ДТП, отговорили от покупки. Сэкономил мне миллион. Теперь весь сервис семьи — только здесь.</p><b>Артём Д.</b><small>BMW X5 · диагностика</small></div>
+        <div class="rev reveal"><div class="stars">★★★★★</div><p>Меняли цепь ГРМ на Audi. Смету прислали в мессенджер с фото каждой позиции, по ходу работ ничего не «всплыло». Машина едет как новая, документы и гарантия на руках.</p><b>Елена С.</b><small>Audi A6 · двигатель</small></div>
+        <div class="rev reveal"><div class="stars">★★★★★</div><p>Детейлинг перед продажей: полировка + керамика + химчистка. Машину забрали на второй день, покупатель решил, что пробег 20 тысяч, а не 90. Продал на 150 тысяч дороже.</p><b>Михаил Р.</b><small>Mercedes E · детейлинг</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="book" style="padding-top:0">
+    <div class="wrap">
+      <div class="book reveal">
+        <div>
+          <h2>Запись на сервис</h2>
+          <p>Выберите услугу и удобное время — мастер-приёмщик подтвердит запись звонком в течение 15 минут.</p>
+          <div class="book-perks">
+            <span><i>✓</i> Подменный автомобиль на время ремонта</span>
+            <span><i>✓</i> Кофе и переговорная, пока ждёте</span>
+            <span><i>✓</i> Напоминание о следующем ТО по пробегу</span>
+            <span><i>✓</i> Работаем ежедневно 9:00–21:00</span>
+          </div>
+        </div>
+        <form class="form" id="bookForm">
+          <div class="form-row">
+            <input type="text" placeholder="Ваше имя" required>
+            <input type="tel" placeholder="+7 (___) ___-__-__" required>
+          </div>
+          <div class="form-row">
+            <input type="text" placeholder="Марка и модель" required>
+            <input type="date" required>
+          </div>
+          <select>
+            <option>Компьютерная диагностика</option><option>ТО / замена масла</option><option>Подвеска и рулевое</option><option>Двигатель и КПП</option><option>Тормозная система</option><option>Детейлинг</option><option>Другое</option>
+          </select>
+          <button class="btn" type="submit">Записаться</button>
+          <small>Нажимая кнопку, вы соглашаетесь на обработку персональных данных</small>
+        </form>
+        <div class="form-ok" id="bookOk"><b>✓ Запись создана!</b><p>Мастер-приёмщик позвонит в течение 15 минут и подтвердит время. Ждём вас в APEX GARAGE.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span class="brand" style="font-size:15px">APEX<b>GARAGE</b></span>
+    <span>ул. Моторная, 7 · ежедневно 9:00–21:00 · +7 (900) 000-00-00</span>
+    <span>© 2026 · демо-сайт для витрины aura•sites</span>
+  </div>
+</footer>
+
+<div class="demo-ribbon">
+  <span>✦ Это живое демо готового сайта</span>
+  <a href="/#catalog">← вернуться в каталог</a>
+</div>
+
+<script>
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.reveal,#gauge,#diagPanel').forEach(el=>io.observe(el));
+const cio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;cio.unobserve(e.target);
+const el=e.target,end=+el.dataset.count,t0=performance.now();
+(function f(t){const p=Math.min(1,(t-t0)/1500);el.textContent=Math.round(end*(1-Math.pow(1-p,3))).toLocaleString('ru-RU');if(p<1)requestAnimationFrame(f)})(t0);
+}),{threshold:.6});
+document.querySelectorAll('[data-count]').forEach(el=>cio.observe(el));
+document.getElementById('bookForm').addEventListener('submit',e=>{e.preventDefault();e.target.style.display='none';document.getElementById('bookOk').style.display='block'});
+</script>
+<script src="/assets/js/aura-demo.js" defer></script>
+</body>
+</html>
