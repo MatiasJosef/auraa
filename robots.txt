@@ -1,0 +1,14 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /lib/
+Disallow: /data/
+Disallow: /lead.php
+Disallow: /guard-api.php
+Disallow: /install.php
+Allow: /uploads/
+Allow: /assets/
+Allow: /demo/
+
+Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&yclid&gclid&fbclid /
+
+Sitemap: https://up.aura-assistant.ru/sitemap.php
