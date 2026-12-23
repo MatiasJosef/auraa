@@ -168,16 +168,40 @@ function maintenance_render(?string $error = null): void
 
     <div class="mt-scan" aria-hidden="true"><i></i></div>
 
-    <section class="mt-login<?= $error !== null && $error !== '' ? ' is-error' : '' ?>" id="mtLogin" aria-label="Служебный вход">
-        <form method="post" action="/maintenance.php" class="mt-form" id="mtForm" novalidate>
+</main>
+
+<footer class="mt-foot">
+    <div class="mt-foot-side">
+        <?php if ($vk !== ''): ?><a href="<?= e($vk) ?>" target="_blank" rel="noopener">ВКонтакте</a><?php endif; ?>
+        <?php if ($tg !== ''): ?><a href="<?= e($tg) ?>" target="_blank" rel="noopener">Telegram</a><?php endif; ?>
+    </div>
+    <div class="mt-foot-mid"><span>✦</span> сайт скоро вернётся</div>
+    <div class="mt-foot-side mt-foot-right">
+        <button class="mt-auth-btn" id="mtAuthBtn" type="button" aria-label="Служебный вход" title="Служебный вход">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.6" cy="15.4" r="3.4"/><path d="M10 13L20 3M15.2 3H21v5.8"/></svg>
+        </button>
+        <span>вы с нами <b id="mtTimer">00:00</b></span>
+    </div>
+</footer>
+
+<div class="mt-modal" id="mtModal" aria-hidden="true">
+    <div class="mt-modal-backdrop" data-mt-close></div>
+    <div class="mt-modal-card" role="dialog" aria-modal="true" aria-labelledby="mtAuthTitle">
+        <button class="mt-modal-close" type="button" data-mt-close aria-label="Закрыть">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+        <div class="mt-modal-head">
+            <span class="mt-key" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.6" cy="15.4" r="3.4"/><path d="M10 13L20 3M15.2 3H21v5.8"/></svg>
+            </span>
+            <div>
+                <h2 id="mtAuthTitle">Служебный вход</h2>
+                <p>для разработчика и команды</p>
+            </div>
+        </div>
+        <form method="post" action="/maintenance.php" class="mt-form mt-form--auth" id="mtForm" novalidate>
             <?= csrf_field() ?>
             <input type="hidden" name="next" value="<?= e((string)($_GET['next'] ?? '')) ?>">
-            <div class="mt-form-head">
-                <span class="mt-key" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.6" cy="15.4" r="3.4"/><path d="M10 13L20 3M15.2 3H21v5.8"/></svg>
-                </span>
-                <span class="mt-form-titles"><b>Служебный вход</b><small>для разработчика и команды</small></span>
-            </div>
             <label class="mt-field">
                 <span>Email</span>
                 <input type="email" name="email" placeholder="dev@aura.ru" autocomplete="username" spellcheck="false" required>
@@ -194,17 +218,8 @@ function maintenance_render(?string $error = null): void
         <?php if ($error !== null && $error !== ''): ?>
         <div class="mt-alert" role="alert"><?= e($error) ?></div>
         <?php endif; ?>
-    </section>
-</main>
-
-<footer class="mt-foot">
-    <div class="mt-foot-side">
-        <?php if ($vk !== ''): ?><a href="<?= e($vk) ?>" target="_blank" rel="noopener">ВКонтакте</a><?php endif; ?>
-        <?php if ($tg !== ''): ?><a href="<?= e($tg) ?>" target="_blank" rel="noopener">Telegram</a><?php endif; ?>
     </div>
-    <div class="mt-foot-mid"><span>✦</span> сайт скоро вернётся</div>
-    <div class="mt-foot-side mt-foot-right">вы с нами <b id="mtTimer">00:00</b></div>
-</footer>
+</div>
 
 <script src="<?= e($js) ?>" defer></script>
 </body>

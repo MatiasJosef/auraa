@@ -360,12 +360,33 @@
   }
 
   /* ============================================================
-     6. Ошибка входа — лёгкая тряска формы
+     6. Служебный вход: попап из футера
      ============================================================ */
-  var alertBox = doc.querySelector('.mt-alert');
-  if (alertBox && form) {
-    form.style.transform = '';
-    card.classList.add('is-error');
-    setTimeout(function () { card.classList.remove('is-error'); }, 700);
+  var modal = doc.getElementById('mtModal');
+  var authBtn = doc.getElementById('mtAuthBtn');
+
+  function mtOpen() {
+    if (!modal) return;
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    var f = modal.querySelector('input[name="email"]');
+    if (f) setTimeout(function () { f.focus(); }, 80);
+  }
+  function mtClose() {
+    if (!modal) return;
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+  }
+
+  if (modal && authBtn) {
+    authBtn.addEventListener('click', mtOpen);
+    var closers = modal.querySelectorAll('[data-mt-close]');
+    for (var i = 0; i < closers.length; i++) {
+      closers[i].addEventListener('click', mtClose);
+    }
+    doc.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') mtClose();
+    });
+    if (modal.querySelector('.mt-alert')) mtOpen();
   }
 })();
