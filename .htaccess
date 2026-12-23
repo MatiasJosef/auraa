@@ -70,6 +70,12 @@ RewriteRule ^ https://%{HTTP_HOST}/sitemap.xml [R=301,L]
 # --- Карточка шаблона: /shablon-name -> shablon.php?slug=name ---
 RewriteRule ^shablon-([a-zA-Z0-9-]+)/?$ shablon.php?slug=$1 [L,QSA]
 
+<<<<<<< Updated upstream
+=======
+# --- Выдача материала клиенту: /dist/coffee-lab-<key> -> dist.php ---
+RewriteRule ^dist/(.+)-([a-f0-9]{16})/?$ dist.php?slug=$1&key=$2 [L,QSA]
+
+>>>>>>> Stashed changes
 # --- Внутренняя подмена: /page -> /page.php (без редиректа) ---
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME}\.php -f

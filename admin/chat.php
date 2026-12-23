@@ -5,10 +5,12 @@ declare(strict_types=1);
  * внутренние заметки, карточка заказа, материалы, договор и таскбар.
  */
 require_once __DIR__ . '/partials.php';
+require_once dirname(__DIR__) . '/lib/materials.php';
 require_admin();
 biz_schema();
 ctr_schema();
 chat_schema();
+mat_schema();
 
 $id     = (int)($_GET['id'] ?? $_POST['id'] ?? 0);
 $thread = chat_find_thread($id);
@@ -126,6 +128,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($action === 'del_material') {
         chat_material_delete($id, (int)($_POST['material_id'] ?? 0));
         flash('Материал удалён.');
+        redirect($back . '#materials');
+    }
+
+    /* Готовый материал из библиотеки: ссылка /dist/... + одноразовый код */
+    if ($action === 'attach_library_material') {
+        require_once dirname(__DIR__) . '/lib/materials.php';
+        mat_schema();
+        $matId = (int)($_POST['material_id'] ?? 0);
+        $mat   = mat_find($matId);
+        if (!$mat) {
+            flash('Материал не найден в библиотеке.', 'err');
+        } else {
+            $issue = mat_issue_create($matId, (int)$thread['user_id'], $id, 'Чат #' . $id);
+            if ($issue) {
+                chat_material_add(
+                    $id,
+                    (string)$mat['title'],
+                    mat_issue_url($issue),
+                    'Скачивание по одноразовому коду: ' . $issue['code']
+                );
+                chat_system($id, 'Клиенту выдан материал «' . $mat['title'] . '». Ссылка и код — в карточке материалов.');
+                flash('Материал «' . $mat['title'] . '» прикреплён к чату. Ссылка: ' . mat_issue_url($issue) . ' · Одноразовый код: ' . $issue['code'] . ' — отправьте код клиенту.');
+            } else {
+                flash('Не удалось создать выдачу материала.', 'err');
+            }
+        }
         redirect($back . '#materials');
     }
 
@@ -357,6 +385,25 @@ admin_header('Чат: ' . (string)$thread['title'], 'chats');
                 <textarea name="material_note" rows="2" maxlength="2000" placeholder="Комментарий (необязательно)"></textarea>
                 <button type="submit" class="btn btn-ghost btn-sm">+ Добавить материал</button>
             </form>
+
+            <?php $libMaterials = mat_all(); ?>
+            <?php if ($libMaterials): ?>
+                <form method="post" class="ch-form" style="margin-top:12px">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="action" value="attach_library_material">
+                    <input type="hidden" name="id" value="<?= (int)$thread['id'] ?>">
+                    <div class="ch-panel-label" style="margin-bottom:6px">Готовые материалы из библиотеки</div>
+                    <select name="material_id" required>
+                        <option value="">— выбрать готовый сайт —</option>
+                        <?php foreach ($libMaterials as $lm): ?>
+                            <option value="<?= (int)$lm['id'] ?>"><?= e((string)$lm['title']) ?> · <?= e(mat_size((int)$lm['size'])) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <button type="submit" class="btn btn-ghost btn-sm">Прикрепить к чату (ссылка + код)</button>
+                    <p class="muted" style="font-size:12px;margin:6px 0 0">Клиент получит ссылку вида /dist/…, а код вы отправите ему в чате — по нему он скачает архив.</p>
+                </form>
+            <?php endif; ?>
+
             <div id="chMaterials" style="margin-top:10px"><?= chat_render_materials($thread, true) ?></div>
         </div>
 

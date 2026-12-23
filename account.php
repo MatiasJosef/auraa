@@ -5,9 +5,11 @@ require_once __DIR__ . '/lib/account.php';
 require_once __DIR__ . '/lib/account_ui.php';
 require_once __DIR__ . '/lib/contracts.php';
 require_once __DIR__ . '/lib/chat.php';
+require_once __DIR__ . '/lib/materials.php';
 
 acc_boot();
 ctr_schema();
+mat_schema();
 
 $user     = acc_require_user();
 $isDev    = acc_is_dev($user);
@@ -27,6 +29,7 @@ foreach ($chatThreads as $ct) {
     $chatByPurchase[(int)$ct['purchase_id']] = (int)$ct['id'];
 }
 $notice    = trim(acc_setting('accounts_notice', ''));
+$myMaterials = mat_issue_by_user((int)$user['id']);
 
 acc_page_start([
     'title'  => 'Личный кабинет',
@@ -97,6 +100,36 @@ acc_page_start([
         </div>
     </section>
 
+
+    <?php if ($myMaterials): ?>
+    <section class="acc-chat-sec" id="materials" aria-label="Мои материалы">
+        <div class="acc-sec-head">
+            <h2>Мои материалы</h2>
+            <span class="acc-count"><?= count($myMaterials) ?> шт.</span>
+        </div>
+        <div class="acc-list">
+            <?php foreach ($myMaterials as $mi):
+                $miUsed = (string)$mi['status'] === 'used';
+            ?>
+                <article class="acc-purchase" style="cursor:default">
+                    <div class="acc-p-ico"><?= acc_icon('download', 19) ?></div>
+                    <div class="acc-p-main">
+                        <p class="acc-p-title"><?= acc_h((string)$mi['mat_title']) ?></p>
+                        <div class="acc-p-meta">
+                            <span><?= acc_icon('calendar', 13) ?> <?= acc_h(acc_date((string)$mi['created_at'])) ?></span>
+                            <span><?= acc_h(mat_size((int)$mi['mat_size'])) ?></span>
+                            <span class="acc-badge"><?= $miUsed ? 'скачано' : 'готов к скачиванию' ?></span>
+                        </div>
+                    </div>
+                    <div class="acc-p-actions">
+                        <a class="btn btn-primary btn-sm" href="<?= acc_h(mat_issue_url($mi)) ?>">Открыть</a>
+                    </div>
+                </article>
+            <?php endforeach; ?>
+        </div>
+        <p class="acc-small acc-muted" style="margin-top:12px">На странице материала нужно ввести одноразовый код — его пришлёт менеджер в чате.</p>
+    </section>
+    <?php endif; ?>
 
     <?php if (chat_enabled()): ?>
     <section class="acc-chat-sec" id="chats" aria-label="Чаты по заказам">

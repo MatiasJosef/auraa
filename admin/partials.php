@@ -76,6 +76,7 @@ function admin_header(string $title, string $active): void
             <?php if (admin_can('products')): ?><a href="/admin/products" class="<?= $active === 'products' ? 'active' : '' ?>"><i>▤</i> Товары <b><?= $count ?></b></a><?php endif; ?>
             <?php if (admin_can('orders')): ?><a href="/admin/orders" class="<?= $active === 'orders' ? 'active' : '' ?>"><i>✉</i> Заказы<?php if ($ordersActive): ?> <b><?= $ordersActive ?></b><?php endif; ?></a><?php endif; ?>
             <?php if (admin_can('chats')): ?><a href="/admin/chats" class="<?= $active === 'chats' ? 'active' : '' ?>"><i>◍</i> Чаты<?php if ($chatUnread): ?> <b><?= (int)$chatUnread ?></b><?php endif; ?></a><?php endif; ?>
+            <?php if (admin_can('materials')): ?><a href="/admin/materials" class="<?= $active === 'materials' ? 'active' : '' ?>"><i>⇩</i> Материалы</a><?php endif; ?>
             <?php if (admin_can('contracts')): ?><a href="/admin/contracts" class="<?= $active === 'contracts' ? 'active' : '' ?>"><i>§</i> Договора<?php if ($ctrCount): ?> <b><?= $ctrCount ?></b><?php endif; ?></a><?php endif; ?>
             <?php if (admin_can('users')): ?><a href="/admin/users" class="<?= in_array($active, ['users', 'purchases'], true) ? 'active' : '' ?>"><i>◉</i> Аккаунты <b><?= $accUsers ?></b></a><?php endif; ?>
             <?php if (admin_can('reviews')): ?><a href="/admin/reviews" class="<?= $active === 'reviews' ? 'active' : '' ?>"><i>★</i> Отзывы <b><?= $reviewsCount ?></b></a><?php endif; ?>
