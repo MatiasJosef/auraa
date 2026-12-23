@@ -518,38 +518,47 @@ function sign_mail_wrap(string $title, string $body): string
 
 function sign_mail_code_html(array $c, string $name, string $code, string $email): string
 {
-    $safeName = htmlspecialchars($name !== '' ? $name : 'коллега', ENT_QUOTES, 'UTF-8');
     $num  = htmlspecialchars((string)$c['num'], ENT_QUOTES, 'UTF-8');
     $date = htmlspecialchars(ctr_ru_date((string)$c['doc_date']), ENT_QUOTES, 'UTF-8');
+    $safeName  = htmlspecialchars($name !== '' ? $name : 'коллега', ENT_QUOTES, 'UTF-8');
     $safeEmail = htmlspecialchars($email, ENT_QUOTES, 'UTF-8');
-    $body = '<p style="font-size:14px;line-height:1.65;margin:0 0 16px">Здравствуйте, ' . $safeName . '!</p>'
-        . '<p style="font-size:14px;line-height:1.65;margin:0 0 18px">Вы подписываете договор <b>№ ' . $num . ' от ' . $date . '</b> простой электронной подписью. Код подтверждения:</p>'
-        . '<div style="background:#f1f0ff;border:1px solid #d9d5ff;border-radius:14px;padding:18px;text-align:center;font-size:34px;letter-spacing:.28em;font-weight:700;color:#4c2ecf">' . $code . '</div>'
-        . '<p style="font-size:13px;line-height:1.6;margin:18px 0 0">Код действует <b>15 минут</b> и подходит только для одного подписания. Введите его на сайте в открытой странице подписания.</p>'
-        . '<p style="font-size:13px;line-height:1.6;margin:12px 0 0;color:#8a3b3b"><b>Если вы не запрашивали код</b>, никому его не сообщайте и напишите нам — возможно, кто-то пытается войти в ваш аккаунт.</p>'
-        . '<p style="font-size:12px;color:#7b819b;line-height:1.6;margin:14px 0 0">Адрес получателя: ' . $safeEmail . '</p>';
-    return sign_mail_wrap('Код подписания договора № ' . (string)$c['num'], $body);
+    $link = rtrim((string)(cfg()['site_url'] ?? ''), '/') . '/sign?id=' . (int)$c['id'];
+
+    return brand_mail_html([
+        'title'     => 'Код подписания договора № ' . (string)$c['num'],
+        'heading'   => 'Подтвердите подпись',
+        'lead'      => '<p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:14.5px;line-height:1.65;color:#a3a3bd;">Здравствуйте, <b style="color:#ffffff;">' . $safeName . '</b>! Вы подписываете договор <b style="color:#ffffff;">№ ' . $num . ' от ' . $date . '</b> простой электронной подписью. Введите этот код на странице подписания:</p>',
+        'code'      => $code,
+        'code_note' => 'код действует 15 минут и подходит только для одного подписания',
+        'cta_url'   => $link,
+        'cta_label' => 'Вернуться к подписанию',
+        'fine'      => '<p style="margin:20px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.65;color:#6f6f8a;">Если вы не запрашивали код — никому его не сообщайте и напишите нам: возможно, кто-то пытается войти в ваш аккаунт.</p>'
+            . '<p style="margin:10px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.65;color:#6f6f8a;">Адрес получателя: <b style="color:#a3a3bd;">' . $safeEmail . '</b></p>',
+    ]);
 }
 
 function sign_mail_done_html(array $c, array $sig, bool $forExec): string
 {
     $num  = htmlspecialchars((string)$c['num'], ENT_QUOTES, 'UTF-8');
     $date = htmlspecialchars(ctr_ru_date((string)$c['doc_date']), ENT_QUOTES, 'UTF-8');
-    $who  = htmlspecialchars((string)($sig['signer_name'] ?? ''), ENT_QUOTES, 'UTF-8');
-    $method = sign_method_label((string)($sig['method'] ?? ''));
-    $when = htmlspecialchars(sign_dt((string)($sig['signed_at'] ?? '')));
     $link = rtrim((string)(cfg()['site_url'] ?? ''), '/') . '/contract?id=' . (int)$c['id'] . '&fmt=pdf';
-    $hash = (string)($sig['doc_hash'] ?? '');
-    $body = $forExec
-        ? '<p style="font-size:14px;line-height:1.65;margin:0 0 16px">Клиент подписал договор <b>№ ' . $num . ' от ' . $date . '</b>.</p>'
-        : '<p style="font-size:14px;line-height:1.65;margin:0 0 16px">Договор <b>№ ' . $num . ' от ' . $date . '</b> подписан. Спасибо!</p>';
-    $body .= '<table style="width:100%;border-collapse:collapse;font-size:13px;line-height:1.6">'
-        . '<tr><td style="padding:6px 0;color:#7b819b">Способ</td><td style="padding:6px 0"><b>' . htmlspecialchars($method, ENT_QUOTES, 'UTF-8') . '</b></td></tr>'
-        . '<tr><td style="padding:6px 0;color:#7b819b">Подписант</td><td style="padding:6px 0"><b>' . $who . '</b></td></tr>'
-        . '<tr><td style="padding:6px 0;color:#7b819b">Дата и время</td><td style="padding:6px 0">' . $when . '</td></tr>'
-        . ($hash !== '' ? '<tr><td style="padding:6px 0;color:#7b819b;vertical-align:top">SHA-256</td><td style="padding:6px 0;font-family:monospace;font-size:10px;word-break:break-all">' . htmlspecialchars($hash, ENT_QUOTES, 'UTF-8') . '</td></tr>' : '')
-        . '</table>'
-        . '<p style="margin:20px 0 0"><a href="' . htmlspecialchars($link, ENT_QUOTES, 'UTF-8') . '" style="display:inline-block;background:linear-gradient(135deg,#8b5cf6,#22d3ee);color:#fff;text-decoration:none;padding:12px 22px;border-radius:12px;font-size:14px;font-weight:700">Открыть подписанный договор</a></p>'
-        . '<p style="font-size:12px;color:#7b819b;line-height:1.6;margin:14px 0 0">Ссылка открывается после входа в личный кабинет.</p>';
-    return sign_mail_wrap($forExec ? 'Клиент подписал договор № ' . (string)$c['num'] : 'Договор № ' . (string)$c['num'] . ' подписан', $body);
+
+    $lead = $forExec
+        ? 'Клиент подписал договор <b style="color:#ffffff;">№ ' . $num . ' от ' . $date . '</b>. Подписанный экземпляр уже сформирован и доступен для скачивания.'
+        : 'Договор <b style="color:#ffffff;">№ ' . $num . ' от ' . $date . '</b> подписан. Спасибо! Подписанный экземпляр уже сформирован — скачайте его себе.';
+
+    return brand_mail_html([
+        'title'     => ($forExec ? 'Клиент подписал договор № ' : 'Договор № ') . (string)$c['num'] . ($forExec ? '' : ' подписан'),
+        'heading'   => $forExec ? 'Клиент подписал договор' : 'Договор подписан',
+        'lead'      => '<p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:14.5px;line-height:1.65;color:#a3a3bd;">' . $lead . '</p>',
+        'facts'     => [
+            ['label' => 'Договор', 'value' => '№ ' . (string)$c['num'] . ' от ' . ctr_ru_date((string)$c['doc_date'])],
+            ['label' => 'Способ', 'value' => sign_method_label((string)($sig['method'] ?? ''))],
+            ['label' => 'Подписант', 'value' => (string)($sig['signer_name'] ?? '')],
+            ['label' => 'Дата и время', 'value' => sign_dt((string)($sig['signed_at'] ?? ''))],
+        ],
+        'cta_url'   => $link,
+        'cta_label' => 'Открыть подписанный договор',
+        'fine'      => '<p style="margin:20px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.65;color:#6f6f8a;">Ссылка открывается после входа в личный кабинет.</p>',
+    ]);
 }

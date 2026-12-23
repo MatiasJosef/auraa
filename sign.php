@@ -139,28 +139,59 @@ acc_page_start([
         <?php
         $isPes = (string)$sig['method'] === 'pes';
         ?>
-        <section class="sgn-done">
-            <div class="sgn-done-ico"><?= acc_icon('check', 30) ?></div>
-            <h2>Договор № <?= e((string)$c['num']) ?> подписан</h2>
-            <p class="sgn-done-lead">
-                <?= $isPes
-                    ? 'Подпись проставлена простой электронной подписью. В PDF добавлены отметка о подписании и протокол подписания с контрольной суммой документа.'
-                    : 'Ваш скан включён в договор отдельной страницей «Лист подписания». Скан-копия равнозначна оригиналу (п. 9.2 договора).' ?>
-            </p>
-            <dl class="sgn-facts">
-                <div><dt>Способ</dt><dd><?= e(sign_method_label((string)$sig['method'])) ?></dd></div>
-                <div><dt>Дата и время</dt><dd><?= e(sign_dt((string)$sig['signed_at'])) ?></dd></div>
-                <div><dt>Подписант</dt><dd><?= e((string)$sig['signer_name']) ?></dd></div>
-                <?php if ($isPes): ?><div><dt>E-mail</dt><dd><?= e((string)$sig['signer_email']) ?></dd></div><?php endif; ?>
-                <?php if (!empty($sig['doc_hash'])): ?><div class="sgn-facts-wide"><dt>Отпечаток SHA-256</dt><dd class="sgn-hash"><?= e((string)$sig['doc_hash']) ?></dd></div><?php endif; ?>
-            </dl>
-            <div class="sgn-actions">
-                <a class="btn btn-primary" href="<?= e($pdfUrl) ?>" target="_blank" rel="noopener"><?= acc_icon('download', 15) ?> Открыть PDF с подписью</a>
-                <a class="btn btn-ghost" href="<?= e($docxUrl) ?>" target="_blank" rel="noopener"><?= acc_icon('download', 15) ?> Скачать Word</a>
-                <a class="btn btn-ghost" href="<?= e($backUrl) ?>"><?= $thread ? 'Вернуться в чат' : 'В личный кабинет' ?></a>
-            </div>
-            <p class="sgn-note">Сохраните PDF-файл себе: это ваш экземпляр договора. Протокол подписания и архивная копия версии до подписания хранятся у исполнителя не менее 3 лет.</p>
-        </section>
+        <div class="sgn-done-grid">
+            <section class="sgn-done">
+                <div class="sgn-done-head">
+                    <div class="sgn-done-ico"><?= acc_icon('check', 30) ?></div>
+                    <div>
+                        <span class="sgn-done-kicker">Готово</span>
+                        <h2>Договор № <?= e((string)$c['num']) ?> подписан</h2>
+                        <p class="sgn-done-lead">
+                            <?= $isPes
+                                ? 'Подпись проставлена простой электронной подписью. В PDF добавлены отметка о подписании и протокол подписания с контрольной суммой документа.'
+                                : 'Ваш скан включён в договор отдельной страницей «Лист подписания». Скан-копия равнозначна оригиналу (п. 9.2 договора).' ?>
+                        </p>
+                    </div>
+                </div>
+
+                <dl class="sgn-facts">
+                    <div><dt>Способ</dt><dd><?= e(sign_method_label((string)$sig['method'])) ?></dd></div>
+                    <div><dt>Дата и время</dt><dd><?= e(sign_dt((string)$sig['signed_at'])) ?></dd></div>
+                    <div><dt>Подписант</dt><dd><?= e((string)$sig['signer_name']) ?></dd></div>
+                    <?php if ($isPes): ?><div><dt>E-mail</dt><dd><?= e((string)$sig['signer_email']) ?></dd></div><?php endif; ?>
+                </dl>
+
+                <?php if (!empty($sig['doc_hash'])): ?>
+                    <div class="sgn-hashbox">
+                        <span class="sgn-hashbox-l">Отпечаток документа SHA-256</span>
+                        <code><?= e((string)$sig['doc_hash']) ?></code>
+                    </div>
+                <?php endif; ?>
+
+                <div class="sgn-actions">
+                    <a class="btn btn-primary" href="<?= e($pdfUrl) ?>" target="_blank" rel="noopener"><?= acc_icon('download', 15) ?> Открыть PDF с подписью</a>
+                    <a class="btn btn-ghost" href="<?= e($docxUrl) ?>" target="_blank" rel="noopener"><?= acc_icon('download', 15) ?> Скачать Word</a>
+                    <a class="btn btn-ghost" href="<?= e($backUrl) ?>"><?= $thread ? 'Вернуться в чат' : 'В личный кабинет' ?></a>
+                </div>
+                <p class="sgn-note">Сохраните PDF-файл себе: это ваш экземпляр договора. Протокол подписания и архивная копия версии до подписания хранятся у исполнителя не менее 3 лет.</p>
+            </section>
+
+            <aside class="sgn-done-side">
+                <div class="sgn-side-card sgn-side-card--ok">
+                    <div class="sgn-side-h"><?= acc_icon('check', 15) ?> Экземпляр готов</div>
+                    <ul>
+                        <li>PDF уже обновлён — с отметкой и протоколом подписания.</li>
+                        <li>Копия доступна в любой момент в чате и личном кабинете.</li>
+                        <li>Протокол хранится у исполнителя не менее 3 лет.</li>
+                    </ul>
+                </div>
+                <div class="sgn-side-card sgn-side-card--help">
+                    <div class="sgn-side-h"><?= acc_icon('chat', 15) ?> Нужна помощь?</div>
+                    <p>Нужен оригинал на бумаге или что-то не открывается — напишите в чат по заказу.</p>
+                    <a class="btn btn-ghost btn-sm" href="<?= e($backUrl) ?>">Открыть чат</a>
+                </div>
+            </aside>
+        </div>
 
     <?php else: ?>
 
