@@ -21,11 +21,12 @@
     var sendBtn  = document.getElementById('chSend');
     var locked   = document.getElementById('chLocked');
     var closed   = document.getElementById('chClosed');
-    var statusEl = document.getElementById('chStatus');
     var tasksPanel = document.getElementById('chTasksPanel');
     var tabBtns  = document.querySelectorAll('[data-ch-tab]');
     var internalInput = document.getElementById('chInternal');
-    var busy = false;
+
+    var busy      = false; // идёт отправка
+    var pollBusy  = false; // идёт опрос — не запускаем второй параллельно
 
     function nearBottom() {
         if (!msgs) return true;
@@ -37,13 +38,31 @@
         msgs.scrollTop = msgs.scrollHeight;
     }
 
+    function hasMessage(id) {
+        if (!msgs || !id) return false;
+        return !!msgs.querySelector('[data-id="' + String(id).replace(/"/g, '') + '"]');
+    }
+
+    /* Добавляет HTML сообщений, пропуская те, что уже есть на экране.
+       Это убирает «двойников» при гонке опроса и отправки. */
     function append(html) {
-        if (!html || !msgs) return;
+        if (!html || !msgs) return 0;
         var wrap = document.createElement('div');
         wrap.innerHTML = html;
         var frag = document.createDocumentFragment();
-        while (wrap.firstChild) frag.appendChild(wrap.firstChild);
-        msgs.appendChild(frag);
+        var added = 0;
+        while (wrap.firstChild) {
+            var node = wrap.firstChild;
+            wrap.removeChild(node);
+            if (node.nodeType === 1) {
+                var id = node.getAttribute('data-id');
+                if (id && hasMessage(id)) continue;
+            }
+            frag.appendChild(node);
+            added++;
+        }
+        if (added) msgs.appendChild(frag);
+        return added;
     }
 
     function setPanels(d) {
@@ -52,13 +71,14 @@
         if (d.tasks_html && taskBox) taskBox.innerHTML = d.tasks_html;
         if (d.contract_html && ctrBox) ctrBox.innerHTML = d.contract_html;
         if (d.info_html && infoBox) infoBox.innerHTML = d.info_html;
-        if (typeof d.archived === 'boolean') {
-            if (closed) closed.hidden = !d.archived;
-            if (form) form.hidden = d.archived || d.locked;
-            if (locked) locked.hidden = !d.locked || d.archived;
+
+        if (typeof d.archived === 'boolean' && closed) {
+            closed.hidden = !d.archived;
         }
-        if (typeof d.can_write === 'boolean' && form) {
-            form.hidden = !d.can_write || d.archived;
+        if (typeof d.can_write === 'boolean') {
+            var canWrite = !!d.can_write && !d.archived;
+            if (form) form.hidden = !canWrite;
+            if (locked) locked.hidden = canWrite || !!d.archived;
         }
         if (tasksPanel && typeof d.task_public === 'boolean') {
             tasksPanel.hidden = !d.task_public;
@@ -66,7 +86,8 @@
     }
 
     function poll() {
-        if (document.hidden) return;
+        if (document.hidden || pollBusy) return;
+        pollBusy = true;
         fetch('/chat-api.php?thread=' + encodeURIComponent(threadId) + '&since=' + since, {
             headers: { 'X-Requested-With': 'fetch' },
             credentials: 'same-origin'
@@ -75,16 +96,27 @@
             return r.json();
         }).then(function (d) {
             if (!d || !d.ok) return;
-            var had = d.messages_html && d.messages_html.length > 0;
             var stick = nearBottom();
-            if (had) append(d.messages_html);
+            var added = d.messages_html ? append(d.messages_html) : 0;
             since = Math.max(since, parseInt(d.last_id || '0', 10) || 0);
             setPanels(d);
-            if (had && stick) {
+            if (added && stick) {
                 requestAnimationFrame(function () { toBottom(); });
             }
-            if (had && document.hidden) return;
-        }).catch(function () { /* сеть — попробуем ещё раз */ });
+        }).catch(function () {
+            /* сеть — попробуем ещё раз */
+        }).then(function () {
+            pollBusy = false;
+        });
+    }
+
+    function makeCid() {
+        var s = '';
+        var abc = 'abcdef0123456789';
+        for (var i = 0; i < 20; i++) {
+            s += abc.charAt(Math.floor(Math.random() * abc.length));
+        }
+        return s;
     }
 
     function send(e) {
@@ -99,6 +131,7 @@
         fd.append('thread', threadId);
         fd.append('action', 'send');
         fd.append('csrf', csrf);
+        fd.append('cid', makeCid());
         if (internalInput && internalInput.value === '1') fd.append('internal', '1');
 
         fetch('/chat-api.php', {

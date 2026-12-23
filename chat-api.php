@@ -69,18 +69,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         chat_json(['ok' => false, 'error' => 'Сообщение — от 1 до 4000 символов.'], 422);
     }
 
+    /* Ключ отправки: защита от двойного клика / двойного запроса.
+       Если такое же сообщение уже сохранено — просто отдаём его обратно. */
+    $cid = strtolower(trim((string)($_POST['cid'] ?? '')));
+    if ($cid !== '' && !preg_match('/^[a-z0-9]{8,40}$/', $cid)) {
+        $cid = '';
+    }
+    if ($cid !== '') {
+        $st = db()->prepare('SELECT * FROM chat_messages WHERE thread_id = ? AND sender = ? AND meta LIKE ? ORDER BY id DESC LIMIT 1');
+        $st->execute([(int)$thread['id'], $viewer, '%"cid":"' . $cid . '"%']);
+        $dup = $st->fetch();
+        if ($dup) {
+            chat_json([
+                'ok'           => true,
+                'duplicate'    => true,
+                'id'           => (int)$dup['id'],
+                'last_id'      => (int)$dup['id'],
+                'message_html' => chat_render_message($dup, $viewer),
+            ]);
+        }
+    }
+
     if ($viewer === 'client'
         && (!chat_enabled() || !chat_client_write() || (int)$thread['archived'] === 1 || (int)$thread['chat_open'] !== 1)) {
         chat_json(['ok' => false, 'error' => 'Разработчик временно закрыл возможность писать в этот чат.'], 403);
     }
 
+    $meta     = $cid !== '' ? ['cid' => $cid] : [];
     $internal = $viewer === 'staff' && (string)($_POST['internal'] ?? '') === '1';
     if ($viewer === 'client') {
         $clientName = trim((string)($user['name'] ?? '')) !== '' ? (string)$user['name'] : (string)$user['email'];
-        $id = chat_add_message((int)$thread['id'], 'client', 'text', $body, [], false, $clientName, '');
+        $id = chat_add_message((int)$thread['id'], 'client', 'text', $body, $meta, false, $clientName, '', (int)$user['id']);
     } else {
         $su = acc_user();
-        $id = chat_add_message((int)$thread['id'], 'staff', 'text', $body, [], $internal, null, null, $su ? (int)$su['id'] : 0);
+        $id = chat_add_message((int)$thread['id'], 'staff', 'text', $body, $meta, $internal, null, null, $su ? (int)$su['id'] : 0);
     }
 
     $st = db()->prepare('SELECT * FROM chat_messages WHERE id = ?');
@@ -117,7 +139,7 @@ chat_json([
     'tasks_html'     => chat_render_tasks($thread, $viewer === 'staff'),
     'contract_html'  => chat_render_contract($thread, $viewer === 'staff'),
     'info_html'      => chat_render_info_cards($thread, $viewer === 'staff'),
-    'locked'         => (int)$thread['chat_open'] !== 1,
+    'locked'         => $viewer === 'client' && !$canWrite && (int)$thread['archived'] !== 1,
     'archived'       => (int)$thread['archived'] === 1,
     'task_public'    => (int)$thread['task_public'] === 1,
     'can_write'      => $canWrite,

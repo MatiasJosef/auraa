@@ -281,6 +281,14 @@ function chat_add_message(
         $name = $who['name'];
         $role = $who['role'];
     }
+    // Автор из команды: запоминаем профиль, чтобы в чате был его аватар.
+    // Материалы, договоры и системные события тоже приходят «от разработчика».
+    if ($sender === 'staff' && $senderUserId <= 0 && $kind !== 'system' && is_admin()) {
+        $su = acc_user();
+        if ($su) {
+            $senderUserId = (int)$su['id'];
+        }
+    }
     $now = date('Y-m-d H:i:s');
     db()->prepare('INSERT INTO chat_messages (thread_id, sender, sender_user_id, sender_name, sender_role, kind, body, meta, is_internal, created_at)
         VALUES (?,?,?,?,?,?,?,?,?,?)')
@@ -511,13 +519,88 @@ function chat_is_late(array $thread): bool
         && !in_array((string)$thread['status'], ['done', 'cancel'], true);
 }
 
+/**
+ * Кружок автора сообщения: фото из профиля, иначе инициалы.
+ * У старых сообщений sender_user_id пустой — тогда ищем сотрудника
+ * по имени, а для клиента берём владельца чата. Так аватар виден
+ * и у сообщений «задним числом».
+ */
+function chat_message_avatar(array $m): string
+{
+    static $byName  = [];
+    static $byThread = [];
+    static $devUser = false;
+
+    $sender = (string)($m['sender'] ?? '');
+    $uid    = (int)($m['sender_user_id'] ?? 0);
+    $name   = trim((string)($m['sender_name'] ?? ''));
+    $user   = $uid > 0 ? acc_user_by_id($uid) : null;
+
+    // 1) сотрудник по имени (сообщения, отправленные до привязки профиля)
+    if (!$user && $name !== '') {
+        if (!array_key_exists($name, $byName)) {
+            try {
+                $st = db()->prepare("SELECT * FROM account_users
+                    WHERE name = ? AND avatar IS NOT NULL AND avatar <> '' ORDER BY id ASC LIMIT 1");
+                $st->execute([$name]);
+                $byName[$name] = $st->fetch() ?: null;
+            } catch (Throwable $e) {
+                $byName[$name] = null;
+            }
+        }
+        $user = $byName[$name];
+    }
+
+    // 2) клиент — владелец чата
+    if (!$user && $sender === 'client') {
+        $tid = (int)($m['thread_id'] ?? 0);
+        if ($tid > 0) {
+            if (!array_key_exists($tid, $byThread)) {
+                try {
+                    $st = db()->prepare('SELECT u.* FROM chat_threads t
+                        JOIN account_users u ON u.id = t.user_id WHERE t.id = ? LIMIT 1');
+                    $st->execute([$tid]);
+                    $byThread[$tid] = $st->fetch() ?: null;
+                } catch (Throwable $e) {
+                    $byThread[$tid] = null;
+                }
+            }
+            $user = $byThread[$tid];
+        }
+    }
+
+    // 3) последний шанс для команды — профиль разработчика
+    if (!$user && $sender === 'staff' && $devUser === false) {
+        try {
+            $st = db()->query("SELECT * FROM account_users
+                WHERE role = 'dev' AND avatar IS NOT NULL AND avatar <> '' ORDER BY id ASC LIMIT 1");
+            $devUser = $st->fetch() ?: null;
+        } catch (Throwable $e) {
+            $devUser = null;
+        }
+        $user = $devUser ?: null;
+    } elseif (!$user && $sender === 'staff') {
+        $user = $devUser ?: null;
+    }
+
+    $url = $user ? acc_avatar_url($user) : '';
+    if ($url !== '') {
+        return '<img class="ch-msg-ava" src="' . e($url) . '" alt="" loading="lazy" decoding="async">';
+    }
+
+    if ($name === '') {
+        $name = $sender === 'staff' ? seller_full() : 'Клиент';
+    }
+    return '<span class="ch-msg-ava">' . e(acc_initials($name)) . '</span>';
+}
+
 function chat_render_message(array $m, string $viewer): string
 {
     $kind     = (string)$m['kind'];
     $internal = (int)$m['is_internal'] === 1;
 
     if ($kind === 'system') {
-        return '<div class="ch-sys"><span>' . nl2br(e((string)$m['body'])) . '</span></div>';
+        return '<div class="ch-sys" data-id="' . (int)$m['id'] . '"><span>' . nl2br(e((string)$m['body'])) . '</span></div>';
     }
 
     $mine = ($viewer === 'staff' && (string)$m['sender'] === 'staff')
@@ -529,13 +612,8 @@ function chat_render_message(array $m, string $viewer): string
     $time = ru_date((string)$m['created_at'], true);
 
     $avatar = '';
-    if (!$mine && (string)$m['sender'] === 'staff') {
-        $su = (int)($m['sender_user_id'] ?? 0) > 0 ? acc_user_by_id((int)$m['sender_user_id']) : null;
-        if ($su && acc_avatar_url($su) !== '') {
-            $avatar = '<img class="ch-msg-ava" src="' . e(acc_avatar_url($su)) . '" alt="">';
-        } else {
-            $avatar = '<span class="ch-msg-ava">' . e(mb_substr(trim((string)$m['sender_name']) !== '' ? (string)$m['sender_name'] : 'A', 0, 1, 'UTF-8')) . '</span>';
-        }
+    if (!$mine) {
+        $avatar = chat_message_avatar($m);
     }
 
     $body = '';

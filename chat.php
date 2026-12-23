@@ -193,7 +193,7 @@ acc_page_start([
                             <span>Сообщения видит только команда проекта</span>
                         </div>
                     </form>
-                    <div class="ch-locked" id="chLocked" <?= (int)$thread['chat_open'] === 1 ? 'hidden' : '' ?>>
+                    <div class="ch-locked" id="chLocked" <?= $canWrite ? 'hidden' : '' ?>>
                         <?= acc_icon('lock', 16) ?>
                         <span>Разработчик временно закрыл возможность писать в этот чат. Вы по-прежнему видите статус заказа, материалы и задачи.</span>
                     </div>
