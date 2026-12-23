@@ -8,6 +8,7 @@ require_once dirname(__DIR__) . '/lib/account.php';
 require_once dirname(__DIR__) . '/lib/contracts.php';
 require_once dirname(__DIR__) . '/lib/chat.php';
 require_once dirname(__DIR__) . '/lib/guard.php';
+require_once dirname(__DIR__) . '/lib/dist.php';
 
 if (!is_installed()) redirect('/install.php');
 
@@ -74,6 +75,7 @@ function admin_header(string $title, string $active): void
         <nav class="adm-nav">
             <?php if (admin_can('dash')): ?><a href="/admin/" class="<?= $active === 'dash' ? 'active' : '' ?>"><i>◧</i> Обзор</a><?php endif; ?>
             <?php if (admin_can('products')): ?><a href="/admin/products" class="<?= $active === 'products' ? 'active' : '' ?>"><i>▤</i> Товары <b><?= $count ?></b></a><?php endif; ?>
+            <?php if (admin_can('downloads')): ?><a href="/admin/downloads" class="<?= $active === 'downloads' ? 'active' : '' ?>"><i>⤓</i> Выдача сайтов</a><?php endif; ?>
             <?php if (admin_can('orders')): ?><a href="/admin/orders" class="<?= $active === 'orders' ? 'active' : '' ?>"><i>✉</i> Заказы<?php if ($ordersActive): ?> <b><?= $ordersActive ?></b><?php endif; ?></a><?php endif; ?>
             <?php if (admin_can('chats')): ?><a href="/admin/chats" class="<?= $active === 'chats' ? 'active' : '' ?>"><i>◍</i> Чаты<?php if ($chatUnread): ?> <b><?= (int)$chatUnread ?></b><?php endif; ?></a><?php endif; ?>
             <?php if (admin_can('contracts')): ?><a href="/admin/contracts" class="<?= $active === 'contracts' ? 'active' : '' ?>"><i>§</i> Договора<?php if ($ctrCount): ?> <b><?= $ctrCount ?></b><?php endif; ?></a><?php endif; ?>

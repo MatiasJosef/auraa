@@ -188,10 +188,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $result = acc_purchase_add($_POST);
         if ($result['ok']) {
             $createdFor = acc_find_user((string)($_POST['user'] ?? ''));
+
+            // Материал из /dist: выпускаем одноразовый ключ и кладём ссылку в покупку
+            $distNote = '';
+            $distSlug = trim((string)($_POST['dist_slug'] ?? ''));
+            if ($distSlug !== '') {
+                $purchase = acc_purchase_find((int)$result['id']);
+                $issue = dist_issue([
+                    'slug'        => $distSlug,
+                    'user_id'     => $createdFor ? (int)$createdFor['id'] : 0,
+                    'purchase_id' => (int)$result['id'],
+                    'days'        => (int)($_POST['dist_days'] ?? 30),
+                    'max_uses'    => 1,
+                    'note'        => 'Покупка #' . (int)$result['id'],
+                    'created_by'  => chat_staff_identity()['name'],
+                ]);
+                if ($issue['ok'] && $purchase) {
+                    $access  = trim((string)$purchase['access_url']) !== '' ? (string)$purchase['access_url'] : $issue['link'];
+                    $install = trim((string)($purchase['install_note'] ?? ''));
+                    if ($install === '') {
+                        $install = dist_default_install_note();
+                    }
+                    db()->prepare('UPDATE account_purchases SET access_url = ?, install_note = ? WHERE id = ?')
+                        ->execute([$access, $install, (int)$result['id']]);
+                    $distNote = ' Ключ выдачи: ' . $issue['link'];
+                } elseif (!$issue['ok']) {
+                    $distNote = ' Сайт не выдан: ' . $issue['error'];
+                }
+            }
+
             if (!empty($result['warning'])) {
-                flash($result['warning'], 'warn');
+                flash($result['warning'] . $distNote, 'warn');
             } else {
-                flash('Покупка добавлена в личный кабинет' . ($createdFor ? ' пользователя ' . $createdFor['email'] : '') . ' ✦');
+                flash('Покупка добавлена в личный кабинет' . ($createdFor ? ' пользователя ' . $createdFor['email'] : '') . ' ✦' . $distNote);
             }
             if (($_POST['return_tab'] ?? '') === 'user' && $createdFor) {
                 acc_admin_back('user', ['id' => (int)$createdFor['id']]);
@@ -381,6 +410,30 @@ function acc_admin_purchase_form(?array $presetUser = null, array $old = [], arr
             </label>
             <?php endif; ?>
         </div>
+
+        <?php if (!$edit): $distPkgs = dist_packages(); ?>
+        <div class="fld-row">
+            <label class="fld">
+                <span>Исходники сайта из /dist (необязательно)</span>
+                <select name="dist_slug" class="acc-adm-select">
+                    <option value="">— не выдавать —</option>
+                    <?php foreach ($distPkgs as $dp): ?>
+                        <option value="<?= e((string)$dp['slug']) ?>"><?= e((string)$dp['title']) ?> · <?= (int)$dp['files'] ?> файлов</option>
+                    <?php endforeach; ?>
+                </select>
+                <small class="hint" style="display:block;margin-top:6px">При сохранении покупки выпустится одноразовый ключ и подставится в «Ссылку на материалы». Управление ключами — раздел <a href="/admin/downloads" target="_blank">«Выдача сайтов»</a>.</small>
+            </label>
+            <label class="fld">
+                <span>Срок действия ключа</span>
+                <select name="dist_days" class="acc-adm-select">
+                    <option value="7">7 дней</option>
+                    <option value="30" selected>30 дней</option>
+                    <option value="90">90 дней</option>
+                    <option value="0">бессрочно</option>
+                </select>
+            </label>
+        </div>
+        <?php endif; ?>
 
         <div class="fld-row">
             <label class="fld">

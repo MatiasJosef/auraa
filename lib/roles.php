@@ -68,6 +68,7 @@ function admin_sections(): array
     return [
         'dash'     => ['icon' => '◧', 'label' => 'Обзор',       'hint' => 'Сводка и переключатель продаж',        'file' => '/admin/'],
         'products' => ['icon' => '▤', 'label' => 'Товары',      'hint' => 'Каталог готовых сайтов',               'file' => '/admin/products.php'],
+        'downloads'=> ['icon' => '⤓', 'label' => 'Выдача сайтов','hint' => 'Одноразовые ключи и архивы из /dist',   'file' => '/admin/downloads.php'],
         'orders'   => ['icon' => '✉', 'label' => 'Заказы',      'hint' => 'Заявки и заказы клиентов',             'file' => '/admin/orders.php'],
         'chats'    => ['icon' => '◍', 'label' => 'Чаты',        'hint' => 'Переписка с клиентами по заказам',       'file' => '/admin/chats.php'],
         'contracts'=> ['icon' => '§', 'label' => 'Договора',    'hint' => 'Конструктор договоров продажи/разработки сайтов', 'file' => '/admin/contracts.php'],
@@ -88,6 +89,7 @@ function admin_section_scripts(): array
         'index.php'    => 'dash',
         'products.php' => 'products',
         'product.php'  => 'products',
+        'downloads.php' => 'downloads',
         'orders.php'   => 'orders',
         'order.php'    => 'orders',
         'chats.php'    => 'chats',

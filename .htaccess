@@ -61,6 +61,12 @@ RewriteRule ^data/ - [F,L]
 RewriteRule ^lib/ - [F,L]
 RewriteRule ^uploads/.*\.(php|phtml|phar|php[0-9]|cgi|pl|sh)$ - [F,L,NC]
 
+# --- Выдача готовых сайтов: /dist/<slug>-<key> -> download.php ---
+RewriteRule ^dist/([a-z0-9][a-z0-9-]*)-([A-Za-z0-9]{12})/?$ download.php?slug=$1&key=$2 [L,QSA]
+RewriteRule ^dist/?([a-z0-9][a-z0-9-]*)?/?$ download.php?slug=$1 [L,QSA]
+# всё остальное в /dist (исходники, zip) — напрямую недоступно
+RewriteRule ^dist/ - [F,L]
+
 # --- sitemap.xml ---
 RewriteRule ^sitemap\.xml$ sitemap.php [L]
 RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$ [NC]

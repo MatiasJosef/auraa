@@ -107,9 +107,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($action === 'add_material') {
-        $title = trim((string)($_POST['material_title'] ?? ''));
-        $url   = acc_safe_link((string)($_POST['material_url'] ?? ''));
-        $note  = trim((string)($_POST['material_note'] ?? ''));
+        $title    = trim((string)($_POST['material_title'] ?? ''));
+        $url      = acc_safe_link((string)($_POST['material_url'] ?? ''));
+        $note     = trim((string)($_POST['material_note'] ?? ''));
+        $distSlug = trim((string)($_POST['dist_slug'] ?? ''));
+
+        if ($distSlug !== '') {
+            // Выдача готового сайта из /dist: ключ создаётся сам и привязывается к чату
+            $pkg = dist_package($distSlug);
+            if (!$pkg) {
+                flash('Сайт не найден в /dist. Обновите список и попробуйте снова.', 'err');
+                redirect($back . '#materials');
+            }
+            $issue = dist_issue([
+                'slug'      => $distSlug,
+                'user_id'   => (int)$thread['user_id'],
+                'purchase_id' => (int)$thread['purchase_id'],
+                'thread_id' => $id,
+                'days'      => (int)($_POST['dist_days'] ?? 30),
+                'max_uses'  => 1,
+                'note'      => 'Выдано в чате #' . $id,
+                'created_by'=> chat_staff_identity()['name'],
+            ]);
+            if (!$issue['ok']) {
+                flash($issue['error'], 'err');
+                redirect($back . '#materials');
+            }
+            $autoTitle = 'Исходники сайта «' . (string)$pkg['title'] . '»';
+            $autoNote  = $note !== ''
+                ? $note
+                : 'Одноразовая ссылка на архив. Внутри — HTML, CSS, JS, картинки и шрифты. Установка: 1) распакуйте архив; 2) загрузите файлы в public_html; 3) откройте домен.';
+            chat_material_add($id, $autoTitle, $issue['link'], $autoNote);
+            flash('✦ Сайт «' . (string)$pkg['title'] . '» выдан: ключ создан, материал появился у клиента.', 'ok');
+            redirect($back . '#materials');
+        }
+
         if ($title === '' || mb_strlen($title, 'UTF-8') > 190) {
             flash('Название материала — от 1 до 190 символов.', 'err');
         } elseif ($url === '') {
@@ -348,16 +380,44 @@ admin_header('Чат: ' . (string)$thread['title'], 'chats');
         <!-- Материалы -->
         <div class="ch-panel" id="materials">
             <div class="ch-panel-label"><?= acc_icon('download', 13) ?> Материалы</div>
-            <form method="post" class="ch-form">
+            <form method="post" class="ch-form" id="chMaterialForm">
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="add_material">
                 <input type="hidden" name="id" value="<?= (int)$thread['id'] ?>">
-                <input type="text" name="material_title" maxlength="190" required placeholder="Название, например «Файлы сайта»">
-                <input type="text" name="material_url" maxlength="500" required placeholder="https://… или /uploads/…">
+                <select name="dist_slug" class="acc-adm-select" style="width:100%">
+                    <option value="">— выдать сайт из /dist (ключ создастся сам) —</option>
+                    <?php foreach (dist_packages() as $dp): ?>
+                        <option value="<?= e((string)$dp['slug']) ?>"><?= e((string)$dp['title']) ?> · <?= (int)$dp['files'] ?> файлов · <?= e(dist_format_size((int)$dp['zip_size'])) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <select name="dist_days" class="acc-adm-select" style="width:100%;margin-top:6px">
+                    <option value="7">ключ на 7 дней</option>
+                    <option value="30" selected>ключ на 30 дней</option>
+                    <option value="90">ключ на 90 дней</option>
+                    <option value="0">ключ бессрочный</option>
+                </select>
+                <input type="text" name="material_title" maxlength="190" placeholder="Название (только для ручной ссылки)">
+                <input type="text" name="material_url" maxlength="500" placeholder="Ссылка (только для ручной ссылки)">
                 <textarea name="material_note" rows="2" maxlength="2000" placeholder="Комментарий (необязательно)"></textarea>
-                <button type="submit" class="btn btn-ghost btn-sm">+ Добавить материал</button>
+                <button type="submit" class="btn btn-ghost btn-sm">+ Добавить материал / выдать сайт</button>
+                <small class="hint" style="display:block;margin-top:6px">Выберите сайт — ключ выпустится автоматически, материал сразу появится у клиента. Ссылку также можно скопировать в разделе «Выдача сайтов».</small>
             </form>
             <div id="chMaterials" style="margin-top:10px"><?= chat_render_materials($thread, true) ?></div>
+            <?php $threadDistKeys = dist_keys_for_thread((int)$thread['id']); if ($threadDistKeys): ?>
+            <div class="ch-panel-label" style="margin-top:14px"><?= acc_icon('download', 13) ?> Ключи выдачи</div>
+            <div class="ch-panel-list">
+                <?php foreach ($threadDistKeys as $dk): $dv = dist_status_view($dk); ?>
+                <div class="ch-file">
+                    <span class="ch-file-ico">⤓</span>
+                    <div class="ch-file-main">
+                        <b><?= e((string)$dk['title']) ?></b>
+                        <span><code><?= e((string)$dk['key_code']) ?></code> · <?= (int)$dk['uses'] ?>/<?= (int)$dk['max_uses'] ?> · <?= e($dv['label']) ?><?= (string)$dk['expires_at'] !== '' ? ' до ' . e(ru_date(substr((string)$dk['expires_at'], 0, 10))) : '' ?></span>
+                    </div>
+                    <a class="ch-file-link" href="<?= e(dist_key_link($dk)) ?>" target="_blank" rel="noopener" title="Открыть страницу скачивания">↗</a>
+                </div>
+                <?php endforeach; ?>
+            </div>
+            <?php endif; ?>
         </div>
 
         <!-- Договор -->
