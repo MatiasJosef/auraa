@@ -50,6 +50,10 @@ if ($viewer === 'client' && !chat_enabled()) {
     chat_json(['ok' => false, 'error' => 'Чаты временно отключены.'], 403);
 }
 
+/* Сессия прочитана — отпускаем её блокировку. Иначе опрос раз в 4 секунды
+   и отправка сообщения выстраиваются в очередь друг за другом. */
+chat_session_release();
+
 /* ---------------------------- POST ---------------------------- */
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $csrfOk = $viewer === 'staff'
@@ -130,17 +134,28 @@ $lastId = chat_last_message_id((int)$thread['id']);
 $canWrite = $viewer === 'staff'
     || (chat_enabled() && chat_client_write() && (int)$thread['chat_open'] === 1 && (int)$thread['archived'] !== 1);
 
-chat_json([
-    'ok'             => true,
-    'last_id'        => $lastId,
-    'messages_html'  => $html,
-    'head_html'      => chat_render_head_meta($thread),
-    'materials_html' => chat_render_materials($thread, $viewer === 'staff'),
-    'tasks_html'     => chat_render_tasks($thread, $viewer === 'staff'),
-    'contract_html'  => chat_render_contract($thread, $viewer === 'staff'),
-    'info_html'      => chat_render_info_cards($thread, $viewer === 'staff'),
-    'locked'         => $viewer === 'client' && !$canWrite && (int)$thread['archived'] !== 1,
-    'archived'       => (int)$thread['archived'] === 1,
-    'task_public'    => (int)$thread['task_public'] === 1,
-    'can_write'      => $canWrite,
-]);
+$rev = chat_ui_rev($thread);
+
+$out = [
+    'ok'            => true,
+    'rev'           => $rev,
+    'last_id'       => $lastId,
+    'messages_html' => $html,
+    'locked'        => $viewer === 'client' && !$canWrite && (int)$thread['archived'] !== 1,
+    'archived'      => (int)$thread['archived'] === 1,
+    'task_public'   => (int)$thread['task_public'] === 1,
+    'can_write'     => $canWrite,
+];
+
+/* Правая панель (материалы, договор, задачи, карточка заказа) пересобирается
+   только когда что-то реально изменилось. На холостом опросе — ноль лишних
+   запросов и маленький ответ. */
+if ((string)($_GET['rev'] ?? '') !== $rev) {
+    $out['head_html']      = chat_render_head_meta($thread);
+    $out['materials_html'] = chat_render_materials($thread, $viewer === 'staff');
+    $out['tasks_html']     = chat_render_tasks($thread, $viewer === 'staff');
+    $out['contract_html']  = chat_render_contract($thread, $viewer === 'staff');
+    $out['info_html']      = chat_render_info_cards($thread, $viewer === 'staff');
+}
+
+chat_json($out);

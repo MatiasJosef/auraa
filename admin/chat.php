@@ -244,6 +244,9 @@ admin_header('Чат: ' . (string)$thread['title'], 'chats');
         <?php if ((string)$thread['contact'] !== ''): ?> · <?= e((string)$thread['contact']) ?><?php endif; ?>
         · вы: <?= e((string)$staffWho['name']) ?> (<?= e((string)$staffWho['role']) ?>)
     </span>
+    <div class="tq-top-actions">
+        <a class="tq-viewbtn" href="/admin/tasks?id=<?= (int)$thread['id'] ?>">Таскбар ↗</a>
+    </div>
 </div>
 
 <div class="ch-shell ch-shell--admin"
@@ -441,19 +444,20 @@ admin_header('Чат: ' . (string)$thread['title'], 'chats');
             <?php endif; ?>
         </div>
 
-        <!-- Задачи -->
+        <!-- Таскбар -->
         <div class="ch-panel" id="tasks">
-            <div class="ch-panel-label"><?= acc_icon('spark', 13) ?> Задачи</div>
-            <form method="post" class="ch-form">
+            <div class="ch-panel-label"><?= acc_icon('spark', 13) ?> Таскбар</div>
+            <form method="post" class="inline" style="margin-bottom:10px">
                 <?= csrf_field() ?>
-                <input type="hidden" name="action" value="add_task">
+                <input type="hidden" name="action" value="toggle_tasks">
                 <input type="hidden" name="id" value="<?= (int)$thread['id'] ?>">
-                <div style="display:flex;gap:8px">
-                    <input type="text" name="task_title" maxlength="255" required placeholder="Новая задача…" style="flex:1">
-                    <button type="submit" class="btn btn-ghost btn-sm">+</button>
-                </div>
+                <button type="submit" class="tq-pub<?= (int)$thread['task_public'] === 1 ? ' is-on' : '' ?>"
+                        aria-pressed="<?= (int)$thread['task_public'] === 1 ? 'true' : 'false' ?>">
+                    <i></i><span><?= (int)$thread['task_public'] === 1 ? 'Таскбар виден клиенту' : 'Таскбар скрыт от клиента' ?></span>
+                </button>
             </form>
-            <div id="chTasks" style="margin-top:8px"><?= chat_render_tasks($thread, true) ?></div>
+            <div id="chTasks"><?= chat_render_tasks($thread, true) ?></div>
+            <a class="tq-mini-link" style="margin-top:10px" href="/admin/tasks?id=<?= (int)$thread['id'] ?>">Открыть таскбар целиком ↗</a>
         </div>
     </aside>
 </div>

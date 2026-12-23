@@ -8,6 +8,7 @@
     var role     = app.getAttribute('data-role') || 'client';
     var csrf     = app.getAttribute('data-csrf') || '';
     var pollMs   = Math.max(2500, parseInt(app.getAttribute('data-poll') || '4000', 10) || 4000);
+    var maxPoll  = Math.max(pollMs, 15000);
     var since    = parseInt(app.getAttribute('data-since') || '0', 10) || 0;
 
     var msgs     = document.getElementById('chMsgs');
@@ -25,8 +26,13 @@
     var tabBtns  = document.querySelectorAll('[data-ch-tab]');
     var internalInput = document.getElementById('chInternal');
 
-    var busy      = false; // идёт отправка
-    var pollBusy  = false; // идёт опрос — не запускаем второй параллельно
+    var pollBusy  = false;
+    var pollTimer = null;
+    var pollDelay = pollMs;
+    var panelRev  = '';
+    var lastActivity = Date.now();
+    var queue = [];
+    var pumping = false;
 
     function nearBottom() {
         if (!msgs) return true;
@@ -85,10 +91,18 @@
         }
     }
 
+    function schedulePoll() {
+        if (pollTimer) clearTimeout(pollTimer);
+        pollTimer = setTimeout(poll, pollDelay);
+    }
+
     function poll() {
-        if (document.hidden || pollBusy) return;
+        if (document.hidden || pollBusy) {
+            schedulePoll();
+            return;
+        }
         pollBusy = true;
-        fetch('/chat-api.php?thread=' + encodeURIComponent(threadId) + '&since=' + since, {
+        fetch('/chat-api.php?thread=' + encodeURIComponent(threadId) + '&since=' + since + '&rev=' + encodeURIComponent(panelRev), {
             headers: { 'X-Requested-With': 'fetch' },
             credentials: 'same-origin'
         }).then(function (r) {
@@ -99,14 +113,21 @@
             var stick = nearBottom();
             var added = d.messages_html ? append(d.messages_html) : 0;
             since = Math.max(since, parseInt(d.last_id || '0', 10) || 0);
+            if (d.rev) panelRev = d.rev;
             setPanels(d);
-            if (added && stick) {
-                requestAnimationFrame(function () { toBottom(); });
+            if (added) {
+                if (stick) requestAnimationFrame(function () { toBottom(); });
+                lastActivity = Date.now();
+                pollDelay = pollMs;
+            } else if (Date.now() - lastActivity > 45000) {
+                /* тишина — опрашиваем реже, чтобы не грузить хостинг */
+                pollDelay = Math.min(maxPoll, pollDelay + 1500);
             }
         }).catch(function () {
             /* сеть — попробуем ещё раз */
         }).then(function () {
             pollBusy = false;
+            schedulePoll();
         });
     }
 
@@ -119,20 +140,62 @@
         return s;
     }
 
-    function send(e) {
-        if (e) e.preventDefault();
-        if (!form || busy) return;
-        var text = (input ? input.value : '').trim();
-        if (!text) return;
-        busy = true;
-        if (sendBtn) sendBtn.disabled = true;
+    /* ---------- оптимистичная отправка: сообщение видно сразу ---------- */
 
-        var fd = new FormData(form);
+    function pendingNode(text) {
+        var node = document.createElement('div');
+        node.className = 'ch-msg ch-msg--mine ch-msg--pending';
+        node.setAttribute('data-pending', '1');
+
+        var top = document.createElement('div');
+        top.className = 'ch-msg-top';
+
+        var name = document.createElement('span');
+        name.className = 'ch-msg-name';
+        name.textContent = 'Вы';
+
+        var time = document.createElement('span');
+        time.className = 'ch-msg-time';
+        time.textContent = 'отправляется…';
+
+        top.appendChild(name);
+        top.appendChild(time);
+
+        var bubble = document.createElement('div');
+        bubble.className = 'ch-msg-bubble';
+        bubble.textContent = text;
+
+        node.appendChild(top);
+        node.appendChild(bubble);
+        return node;
+    }
+
+    function enqueue(text) {
+        if (!text) return;
+        var node = pendingNode(text);
+        if (msgs) {
+            msgs.appendChild(node);
+            toBottom();
+        }
+        queue.push({ text: text, node: node });
+        pump();
+    }
+
+    function pump() {
+        if (pumping) return;
+        var item = queue[0];
+        if (!item) return;
+        pumping = true;
+
+        var fd = new FormData();
         fd.append('thread', threadId);
         fd.append('action', 'send');
         fd.append('csrf', csrf);
+        fd.append('body', item.text);
         fd.append('cid', makeCid());
-        if (internalInput && internalInput.value === '1') fd.append('internal', '1');
+        if (internalInput && internalInput.value === '1') {
+            fd.append('internal', '1');
+        }
 
         fetch('/chat-api.php', {
             method: 'POST',
@@ -141,32 +204,66 @@
             credentials: 'same-origin'
         }).then(function (r) { return r.json(); }).then(function (d) {
             if (!d || !d.ok) {
-                alert((d && d.error) ? d.error : 'Не удалось отправить сообщение.');
+                failItem(item, (d && d.error) ? d.error : 'Не удалось отправить сообщение.');
                 return;
             }
+            if (item.node && item.node.parentNode) item.node.parentNode.removeChild(item.node);
             if (d.message_html) append(d.message_html);
             if (d.last_id) since = Math.max(since, parseInt(d.last_id, 10) || 0);
-            if (input) {
-                input.value = '';
-                input.style.height = 'auto';
-            }
+            lastActivity = Date.now();
+            pollDelay = pollMs;
             toBottom();
         }).catch(function () {
-            alert('Не удалось отправить сообщение. Проверьте интернет и попробуйте ещё раз.');
+            failItem(item, 'Нет связи с сервером.');
         }).then(function () {
-            busy = false;
-            if (sendBtn) sendBtn.disabled = false;
-            if (input) input.focus();
+            queue.shift();
+            pumping = false;
+            pump();
         });
     }
 
-    if (form) form.addEventListener('submit', send);
+    function failItem(item, errorText) {
+        var node = item.node;
+        if (!node) {
+            alert(errorText + ' Попробуйте ещё раз.');
+            return;
+        }
+        node.classList.remove('ch-msg--pending');
+        node.classList.add('ch-msg--failed');
+        var time = node.querySelector('.ch-msg-time');
+        if (time) {
+            time.textContent = 'не отправлено · нажмите, чтобы повторить';
+            time.title = errorText;
+        }
+        node.addEventListener('click', function retry() {
+            node.removeEventListener('click', retry);
+            if (node.parentNode) node.parentNode.removeChild(node);
+            var i = queue.indexOf(item);
+            if (i >= 0) queue.splice(i, 1);
+            enqueue(item.text);
+        });
+    }
+
+    function submitText() {
+        if (!input) return;
+        var text = String(input.value || '').trim();
+        if (!text) return;
+        input.value = '';
+        input.style.height = 'auto';
+        enqueue(text);
+        input.focus();
+    }
+
+    if (form) form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        submitText();
+    });
 
     if (input) {
         input.addEventListener('keydown', function (e) {
             if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
-                send(e);
+                submitText();
             }
         });
         input.addEventListener('input', function () {
@@ -196,10 +293,15 @@
         }
     }, true);
 
-    setInterval(poll, pollMs);
     document.addEventListener('visibilitychange', function () {
-        if (!document.hidden) poll();
+        if (!document.hidden) {
+            pollDelay = pollMs;
+            schedulePoll();
+            poll();
+        }
     });
+
     toBottom();
-    setTimeout(poll, 600);
+    pollDelay = pollMs;
+    pollTimer = setTimeout(poll, 600);
 })();

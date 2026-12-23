@@ -109,7 +109,12 @@ acc_page_start([
             <a class="ch-back" href="/account"><?= acc_icon('arrow-left', 14) ?> Личный кабинет</a>
             <h1>Чат по заказу</h1>
         </div>
-        <span class="ch-topbar-note">Обновляется автоматически · <?= count($activeChats) ?> <?= count($activeChats) === 1 ? 'активный чат' : 'активных чатов' ?></span>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <?php if ((int)$thread['task_public'] === 1): ?>
+                <a class="tq-viewbtn" href="/tasks?id=<?= (int)$thread['id'] ?>">Таскбар ↗</a>
+            <?php endif; ?>
+            <span class="ch-topbar-note">Обновляется автоматически · <?= count($activeChats) ?> <?= count($activeChats) === 1 ? 'активный чат' : 'активных чатов' ?></span>
+        </div>
     </div>
 </div>
 

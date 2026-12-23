@@ -335,6 +335,9 @@ function home_blocks(): array
 function admin_session(): void
 {
     if (session_status() === PHP_SESSION_ACTIVE) return;
+    // Сессию уже закрыли (chat_session_release) — заново не открываем,
+    // иначе снова возьмём блокировку на файле сессии и вернём задержки.
+    if (!empty($GLOBALS['aura_session_closed'])) return;
     session_name('aura_admin');
     session_set_cookie_params([
         'lifetime' => 0,

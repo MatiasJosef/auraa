@@ -17,6 +17,7 @@ require_once __DIR__ . '/account.php';
 require_once __DIR__ . '/business.php';
 require_once __DIR__ . '/contracts.php';
 require_once __DIR__ . '/account_ui.php';
+require_once __DIR__ . '/tasks.php';
 
 /* =====================================================================
    1. СХЕМА
@@ -29,6 +30,7 @@ function chat_schema(): void
         return;
     }
     $done = true;
+    tasks_schema(); // поля и таблицы таскбара (запускается один раз)
     if (setting('chat_schema_v1', '0') === '1') {
         return;
     }
@@ -377,11 +379,64 @@ function chat_preview(int $threadId, string $viewer = 'staff'): string
 
 /* ---------- прочтение ---------- */
 
+/**
+ * Отметка о прочтении. Раньше писала в базу на КАЖДОМ опросе (раз в 4 сек),
+ * теперь — только когда действительно появилось новое сообщение собеседника.
+ */
 function chat_touch(int $threadId, string $viewer): void
 {
     $col = $viewer === 'staff' ? 'staff_read_at' : 'client_read_at';
-    db()->prepare('UPDATE chat_threads SET ' . $col . ' = ? WHERE id = ?')
-        ->execute([date('Y-m-d H:i:s'), $threadId]);
+    $other = $viewer === 'staff' ? 'client' : 'staff';
+    $extra = $viewer === 'client' ? ' AND m.is_internal = 0' : '';
+    try {
+        $st = db()->prepare('UPDATE chat_threads SET ' . $col . ' = ?
+            WHERE id = ? AND ' . $col . ' < (
+                SELECT COALESCE(MAX(m.created_at), \'\') FROM chat_messages m
+                WHERE m.thread_id = ? AND m.sender = ?' . $extra . '
+            )');
+        $st->execute([date('Y-m-d H:i:s'), $threadId, $threadId, $other]);
+    } catch (Throwable $e) {
+        /* отметка о прочтении не критична */
+    }
+}
+
+/** Отпускаем блокировку сессии: опрос и отправка больше не ждут друг друга. */
+function chat_session_release(): void
+{
+    $GLOBALS['aura_session_closed'] = true;
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_write_close();
+    }
+}
+
+/**
+ * Отпечаток правой панели (материалы, договор, задачи, карточка заказа).
+ * Пока он не изменился — панели на каждом опросе не пересобираем.
+ */
+function chat_ui_rev(array $thread): string
+{
+    $tid = (int)$thread['id'];
+    $parts = [
+        (string)$thread['status'], (string)$thread['deadline'], (int)$thread['price'], (int)$thread['prepay'],
+        (int)$thread['chat_open'], (int)$thread['archived'], (int)$thread['task_public'],
+        (int)$thread['contract_id'], (string)$thread['contract_status'], (string)$thread['order_no'],
+        md5((string)($thread['tz'] ?? '')),
+    ];
+    foreach ([
+        'SELECT COUNT(*), COALESCE(MAX(id), 0) FROM chat_materials WHERE thread_id = ?',
+        'SELECT COUNT(*), COALESCE(MAX(updated_at), \'\') FROM chat_tasks WHERE thread_id = ?',
+        'SELECT COUNT(*), COALESCE(MAX(id), 0) FROM chat_task_checks WHERE thread_id = ?',
+    ] as $sql) {
+        try {
+            $st = db()->prepare($sql);
+            $st->execute([$tid]);
+            $row = $st->fetch(PDO::FETCH_NUM) ?: [0, 0];
+            $parts[] = (string)$row[0] . ':' . (string)$row[1];
+        } catch (Throwable $e) {
+            $parts[] = '0:0';
+        }
+    }
+    return substr(md5(implode('|', $parts)), 0, 16);
 }
 
 function chat_unread_client(int $threadId): int
@@ -460,31 +515,17 @@ function chat_tasks(int $threadId): array
 
 function chat_task_add(int $threadId, string $title, int $public = 1): int
 {
-    $now = date('Y-m-d H:i:s');
-    db()->prepare('INSERT INTO chat_tasks (thread_id, title, done, is_public, created_at, updated_at) VALUES (?,?,?,?,?,?)')
-        ->execute([$threadId, mb_substr(trim($title), 0, 255), 0, $public, $now, $now]);
-    $id = (int)db()->lastInsertId();
-    $thread = chat_find_thread($threadId);
-    if ($public && $thread && (int)$thread['task_public'] === 1) {
-        chat_system($threadId, 'Новая задача: ' . trim($title));
-    }
-    return $id;
+    // Делегируем в таскбар: задача создаётся со всеми полями трекера.
+    return task_create($threadId, ['title' => trim($title), 'is_public' => $public]);
 }
 
 function chat_task_toggle(int $taskId, int $threadId): void
 {
-    $st = db()->prepare('SELECT * FROM chat_tasks WHERE id = ? AND thread_id = ?');
-    $st->execute([$taskId, $threadId]);
-    $task = $st->fetch();
+    $task = task_find($taskId, $threadId);
     if (!$task) {
         return;
     }
-    $done = (int)$task['done'] === 1 ? 0 : 1;
-    db()->prepare('UPDATE chat_tasks SET done = ?, updated_at = ? WHERE id = ?')->execute([$done, date('Y-m-d H:i:s'), $taskId]);
-    $thread = chat_find_thread($threadId);
-    if ((int)$task['is_public'] === 1 && $thread && (int)$thread['task_public'] === 1) {
-        chat_system($threadId, ($done ? 'Задача выполнена: ' : 'Задача возвращена в работу: ') . (string)$task['title']);
-    }
+    task_set_status($taskId, $threadId, (string)$task['status'] === 'done' ? 'progress' : 'done');
 }
 
 /* =====================================================================
@@ -697,52 +738,9 @@ function chat_render_materials(array $thread, bool $staff): string
 
 function chat_render_tasks(array $thread, bool $staff): string
 {
-    $tasks = chat_tasks((int)$thread['id']);
-    if (!$staff && (int)$thread['task_public'] !== 1) {
-        return '<p class="ch-empty">Задачи пока скрыты.</p>';
-    }
-    $out = '<div class="ch-panel-list">';
-    $any = false;
-    foreach ($tasks as $t) {
-        if (!$staff && (int)$t['is_public'] !== 1) {
-            continue;
-        }
-        $any = true;
-        $done = (int)$t['done'] === 1;
-        $row = '<div class="ch-task' . ($done ? ' is-done' : '') . '">';
-        if ($staff) {
-            $row .= '<form method="post" class="ch-task-check">'
-                . csrf_field()
-                . '<input type="hidden" name="action" value="task_toggle">'
-                . '<input type="hidden" name="id" value="' . (int)$thread['id'] . '">'
-                . '<input type="hidden" name="task_id" value="' . (int)$t['id'] . '">'
-                . '<button type="submit" title="' . ($done ? 'Вернуть в работу' : 'Отметить выполненной') . '">'
-                . ($done ? acc_icon('check', 13) : '') . '</button></form>';
-        } else {
-            $row .= '<span class="ch-task-check is-static' . ($done ? ' is-on' : '') . '">' . ($done ? acc_icon('check', 13) : '') . '</span>';
-        }
-        $row .= '<span class="ch-task-title">' . e((string)$t['title']) . '</span>';
-        if ($staff) {
-            $row .= '<form method="post" class="ch-x" title="' . ((int)$t['is_public'] === 1 ? 'Скрыть от клиента' : 'Показать клиенту') . '">'
-                . csrf_field()
-                . '<input type="hidden" name="action" value="task_public">'
-                . '<input type="hidden" name="id" value="' . (int)$thread['id'] . '">'
-                . '<input type="hidden" name="task_id" value="' . (int)$t['id'] . '">'
-                . '<button type="submit" class="ch-eye' . ((int)$t['is_public'] === 1 ? ' is-on' : '') . '">' . ((int)$t['is_public'] === 1 ? '◉' : '○') . '</button></form>'
-                . '<form method="post" class="ch-x" data-confirm="Удалить задачу?">'
-                . csrf_field()
-                . '<input type="hidden" name="action" value="del_task">'
-                . '<input type="hidden" name="id" value="' . (int)$thread['id'] . '">'
-                . '<input type="hidden" name="task_id" value="' . (int)$t['id'] . '">'
-                . '<button type="submit" aria-label="Удалить">×</button></form>';
-        }
-        $row .= '</div>';
-        $out .= $row;
-    }
-    if (!$any) {
-        $out .= '<p class="ch-empty">Задач пока нет.</p>';
-    }
-    return $out . '</div>';
+    // Таскбар переехал в отдельный модуль (lib/tasks.php) и отдельную страницу:
+    // здесь — компактный блок для сайдбара чата.
+    return tasks_render_compact($thread, $staff);
 }
 
 function chat_render_contract(array $thread, bool $staff): string
