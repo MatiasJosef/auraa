@@ -312,20 +312,23 @@ html[data-theme="light"] .ch-form input,html[data-theme="light"] .ch-form select
 
 /* ---------- список чатов в ЛК ---------- */
 .acc-chat-sec{margin:26px 0 30px}
-.ch-list{display:flex;flex-direction:column;gap:9px}
+.ch-list{display:flex;flex-direction:column;gap:9px;min-width:0;max-width:100%}
 .ch-row{
   display:flex;align-items:center;gap:13px;padding:13px 16px;border-radius:16px;
   border:1px solid var(--line);background:var(--panel);
   transition:transform .2s,border-color .2s,box-shadow .2s;
+  min-width:0;max-width:100%;overflow:hidden;
 }
 .ch-row:hover{transform:translateY(-2px);border-color:rgba(139,92,246,.45);box-shadow:0 18px 40px -28px rgba(139,92,246,.6)}
 .ch-row-ava{
   width:40px;height:40px;flex:none;border-radius:13px;display:grid;place-items:center;
   background:rgba(139,92,246,.13);color:#c4b5fd;
 }
-.ch-row-main{flex:1;min-width:0}
-.ch-row-title{font-size:14px;font-weight:800;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ch-row-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:3px;font-size:11.5px;color:var(--mut)}
+.ch-row-main{flex:1 1 0%;min-width:0;max-width:100%;overflow:hidden}
+.ch-row-title{display:block;width:100%;max-width:100%;font-size:14px;font-weight:800;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch-row-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:3px;font-size:11.5px;color:var(--mut);min-width:0;max-width:100%}
+.ch-row-meta>span{min-width:0;max-width:100%}
+.ch-row-meta>span:not(.ch-pill){flex:1 1 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ch-row-meta .ch-pill{font-size:9.5px;padding:2px 8px}
 .ch-row-last{font-size:11.5px;color:var(--mut);max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ch-row-go{flex:none;font-size:20px;font-weight:700;color:var(--mut);transition:color .2s,transform .2s}
@@ -640,8 +643,8 @@ html[data-theme="light"] .tq-mini-row{background:rgba(20,24,50,.035)}
 .ch-side-meta{align-items:center;gap:6px;min-width:0;margin-top:0}
 .ch-side-meta>span:not(.ch-pill){flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
 .ch-side-meta .ch-pill{flex:none;margin:0}
-.ch-row-main{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
-.ch-row-title{display:block;max-width:100%}
+.ch-row-main{display:flex;flex-direction:column;gap:3px;min-width:0;max-width:100%;flex:1 1 0%;overflow:hidden}
+.ch-row-title{display:block;width:100%;max-width:100%}
 
 /* ---------- выпадающие списки: аккуратное тёмное контекстное меню ---------- */
 .select-reset,.tq-f select,.tq-new select,.ch-form select,.tq-edit select{

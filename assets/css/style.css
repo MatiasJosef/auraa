@@ -312,11 +312,14 @@ section{padding:104px 0}
   font-size:13.5px;color:var(--mut);line-height:1.55;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
 }
-.card-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:18px}
-.price{display:flex;flex-direction:column;line-height:1.25}
+.card-foot{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 12px;margin-top:18px}
+.price{display:flex;flex-direction:column;line-height:1.25;flex:none;white-space:nowrap}
 .price-old{font-size:12.5px;color:var(--mut);text-decoration:line-through;text-decoration-color:rgba(251,113,133,.7)}
 .price-now{font-size:19px;font-weight:700}
-.card-actions{display:flex;gap:9px;align-items:center}
+/* кнопки карточки: компактнее, чтобы «Купить» не вылезала за рамку */
+.card-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto;min-width:0}
+.card-actions .btn{padding:9px 13px;font-size:13px;border-radius:12px}
+.card-actions .btn-icon{width:34px;height:34px;border-radius:11px}
 
 .empty{
   border:1px dashed var(--line2);border-radius:24px;padding:64px 24px;text-align:center;color:var(--mut);
@@ -759,7 +762,7 @@ html[data-theme="light"] .review-card:hover{box-shadow:0 20px 44px -22px rgba(12
 }
 .works-grid.is-drag{cursor:grabbing;scroll-snap-type:none}
 @media (max-width:680px){
-.works-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding:4px 4px 14px;overscroll-behavior:contain;touch-action:pan-x pinch-zoom;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.works-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding:4px 4px 14px;overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .works-grid::-webkit-scrollbar{display:none}
 .works-grid .card{flex:0 0 86%;scroll-snap-align:center}
 .works-nav{display:flex}
@@ -775,10 +778,17 @@ html[data-theme="light"] .review-card:hover{box-shadow:0 20px 44px -22px rgba(12
 }
 .cards-grid.is-drag{cursor:grabbing;scroll-snap-type:none}
 @media (max-width:680px){
-.cards-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding:4px 4px 14px;overscroll-behavior:contain;touch-action:pan-x pinch-zoom;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.cards-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding:4px 4px 14px;overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .cards-grid::-webkit-scrollbar{display:none}
 .cards-grid .card{flex:0 0 86%;scroll-snap-align:center}
 .catalog-nav{display:flex}
+/* мобильная карточка: цена отдельной строкой, кнопки больше не вылезают за рамку */
+.card-body{padding:18px 16px 20px}
+.card-foot{gap:10px;margin-top:14px;align-items:center}
+.card-foot .price{flex:1 1 100%}
+.card-actions{width:100%;gap:8px}
+.card-actions .btn{flex:1 1 0;min-width:0;padding:10px 8px;font-size:13px}
+.card-actions .btn-icon{flex:none;width:36px;height:36px;border-radius:11px}
 }
 .lead{padding:0 0 96px}
 .lead-box{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);padding:44px 40px;position:relative;overflow:hidden}

@@ -11,7 +11,7 @@
 html[data-theme="light"] .sgn-stamp{color:#047857}
 html[data-theme="light"] .sgn-stamp--wait{color:#b45309}
 
-.sgn-alert{display:flex;align-items:flex-start;gap:10px;padding:14px 17px;border-radius:15px;font-size:13.5px;line-height:1.6;margin-bottom:16px}
+.sgn-alert{display:flex;align-items:flex-start;gap:10px;padding:15px 18px;border-radius:16px;font-size:13.5px;line-height:1.6;margin-bottom:18px}
 .sgn-alert ul{margin:7px 0 0 18px;display:flex;flex-direction:column;gap:3px}
 .sgn-alert--err{color:#fecdd3;background:rgba(251,113,133,.09);border:1px solid rgba(251,113,133,.4)}
 .sgn-alert--ok{color:#a7f3d0;background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.35)}
@@ -22,8 +22,10 @@ html[data-theme="light"] .sgn-alert--warn{color:#92400e}
 
 /* ---- сетка ---- */
 .sgn-grid{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:22px;align-items:start}
-.sgn-main{display:flex;flex-direction:column;gap:22px;min-width:0}
-.sgn-card{position:relative;border:1px solid var(--line);background:var(--panel);border-radius:22px;padding:30px 34px}
+.sgn-main{display:flex;flex-direction:column;gap:24px;min-width:0}
+/* body .* — чтобы правило .acc-body section{padding:0} из account.css не съедало отступы (работает и для section, и для div) */
+body .sgn-card{position:relative;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0) 150px),var(--panel);border-radius:24px;padding:32px 36px;box-shadow:0 24px 64px -52px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.05);overflow:hidden}
+html[data-theme="light"] body .sgn-card{background:linear-gradient(180deg,rgba(124,58,237,.04),rgba(255,255,255,0) 150px),var(--panel);box-shadow:0 20px 50px -44px rgba(23,26,46,.4),inset 0 1px 0 rgba(255,255,255,.8)}
 .sgn-card-h{display:flex;gap:18px;align-items:flex-start;margin-bottom:28px}
 .sgn-card-h>div{min-width:0;flex:1}
 .sgn-num{flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:12.5px;font-weight:700;color:#d3c8ff;background:rgba(139,92,246,.11);border:1px solid rgba(139,92,246,.3)}
@@ -107,7 +109,7 @@ html[data-theme="light"] .sgn-prev{background:rgba(20,24,50,.03)}
 
 /* ---- сайдбар ---- */
 .sgn-side{display:flex;flex-direction:column;gap:14px;min-width:0}
-.sgn-side-card{border:1px solid var(--line);background:var(--panel);border-radius:18px;padding:20px 22px}
+.sgn-side-card{border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:22px 24px}
 .sgn-side-h{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin-bottom:12px}
 .sgn-side-h svg{color:#67e8f9;flex:none}
 .sgn-side-card ul{list-style:none;display:flex;flex-direction:column;gap:9px}
@@ -121,7 +123,7 @@ html[data-theme="light"] .sgn-prev{background:rgba(20,24,50,.03)}
 
 /* ---- экран «подписано» ---- */
 .sgn-done-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start}
-.sgn-done{position:relative;border:1px solid rgba(52,211,153,.32);background:linear-gradient(180deg,rgba(52,211,153,.075),rgba(52,211,153,.012) 55%,rgba(52,211,153,0)),var(--panel);border-radius:24px;padding:34px 36px}
+body .sgn-done{position:relative;border:1px solid rgba(52,211,153,.28);background:linear-gradient(180deg,rgba(52,211,153,.075),rgba(52,211,153,.012) 55%,rgba(52,211,153,0)),var(--panel);border-radius:26px;padding:36px 40px;box-shadow:0 30px 80px -60px rgba(52,211,153,.45),inset 0 1px 0 rgba(255,255,255,.05);overflow:hidden}
 .sgn-done-head{display:flex;gap:18px;align-items:flex-start}
 .sgn-done-ico{flex:none;width:62px;height:62px;border-radius:20px;display:grid;place-items:center;color:#6ee7b7;background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.4)}
 .sgn-done-kicker{display:block;font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#6ee7b7}
@@ -154,7 +156,7 @@ html[data-theme="light"] .sgn-hashbox{background:rgba(20,24,50,.03)}
 }
 @media(max-width:1040px){
   .sgn-grid{grid-template-columns:minmax(0,1fr) 300px;gap:18px}
-  .sgn-card{padding:26px 24px}
+  body .sgn-card{padding:26px 24px}
 }
 @media(max-width:900px){
   .sgn-grid,.sgn-done-grid{grid-template-columns:minmax(0,1fr)}
@@ -163,13 +165,13 @@ html[data-theme="light"] .sgn-hashbox{background:rgba(20,24,50,.03)}
   .sgn-done-side{flex-direction:row;flex-wrap:wrap}
 }
 @media(max-width:560px){
-  .sgn-card{padding:22px 18px;border-radius:18px}
+  body .sgn-card{padding:22px 18px;border-radius:18px}
   .sgn-card-h{gap:12px}
   .sgn-num{width:34px;height:34px;border-radius:11px;font-size:12px}
   .sgn-card-h h2{font-size:16px}
   .sgn-facts{grid-template-columns:minmax(0,1fr)}
   .sgn-doc-actions{grid-template-columns:minmax(0,1fr)}
-  .sgn-done{padding:26px 20px;border-radius:20px}
+  body .sgn-done{padding:26px 20px;border-radius:20px}
   .sgn-done-head{flex-direction:column;gap:14px}
   .sgn-actions .btn{width:100%}
   .sgn-input--code{font-size:22px;letter-spacing:.3em}

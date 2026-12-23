@@ -438,6 +438,9 @@ html[data-theme="light"] .acc-modal-x{background:rgba(20,24,50,.04)}
 @media (max-width:680px){
   .acc-main{overflow-x:hidden}
   .acc-wrap{width:92%}
+  .acc-chat-sec,.acc-purchases-wide{min-width:0;max-width:100%}
+  .acc-sec-head{flex-wrap:wrap;gap:4px 12px}
+  .acc-count{white-space:normal}
   .acc-purchase,.acc-card,.acc-stat,.acc-profile{min-width:0;max-width:100%}
   .acc-p-title,.acc-p-details,.acc-p-meta{overflow-wrap:anywhere}
   .acc-p-amount{white-space:normal}
