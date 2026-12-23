@@ -96,6 +96,15 @@ $bodyClass = trim(($salesOpen ? '' : 'has-pause') . ' ' . ($ny ? 'ny' : ''));
 <script>
 (function(){try{var t=localStorage.getItem('aura_theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();
 </script>
+<script>
+(function(){try{
+  if(sessionStorage.getItem('aura_intro')==='1')return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.documentElement.classList.add('aura-boot');
+  setTimeout(function(){var h=document.documentElement;if(h.classList.contains('aura-boot')&&!h.classList.contains('aura-done')){h.classList.remove('aura-boot');var l=document.getElementById('auraLoader');if(l)l.remove();}},9000);
+}catch(e){}})();
+</script>
+<link rel="stylesheet" href="/assets/css/aura-loader.css?v=<?= @filemtime(__DIR__ . '/assets/css/aura-loader.css') ?: 1 ?>">
 <title><?= e($brand) ?> — <?= te('meta_title') ?></title>
 <meta name="description" content="<?= te('meta_desc') ?>">
 <link rel="canonical" href="<?= e($siteUrl) ?>/">
@@ -112,6 +121,19 @@ $bodyClass = trim(($salesOpen ? '' : 'has-pause') . ' ' . ($ny ? 'ny' : ''));
 <?php metrika_snippet(); ?>
 </head>
 <body class="<?= e($bodyClass) ?>">
+<div id="auraLoader" aria-hidden="true">
+    <div class="al-aurora"></div>
+    <canvas id="alCanvas"></canvas>
+    <div class="al-flash"></div>
+    <div class="al-tag"><b>aura</b> · загрузка</div>
+    <div class="al-skip">нажмите, чтобы пропустить</div>
+    <div class="al-bottom">
+        <div class="al-pct"><b>0</b><i>%</i></div>
+        <div class="al-status">зажигаем ауру</div>
+    </div>
+    <div class="al-bar"><b></b></div>
+</div>
+<script src="/assets/js/aura-loader.js?v=<?= @filemtime(__DIR__ . '/assets/js/aura-loader.js') ?: 1 ?>" defer></script>
 <?php if ($ny): ?><script>try{if(localStorage.getItem('aura_ny')==='0')document.body.classList.remove('ny')}catch(e){}</script><?php endif; ?>
 
 <?php if (!$salesOpen): ?>
