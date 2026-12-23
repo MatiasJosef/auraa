@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>КОФЕЙНЯ АУРЫ — золотой стандарт кофе</title>
+<meta name="description" content="КОФЕЙНЯ АУРЫ — авторская кофейня. Зерно спешелти-класса, десерты ручной работы и золото в каждой чашке.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☕</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#f5c518;--gold2:#ffde59;--amber:#c98f0a;--dark:#14100a;--dark2:#1e1810;--cream:#fff6dd;--mut:#b3a276;--line:rgba(245,197,24,.18);--ease:cubic-bezier(.22,1,.36,1)}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--dark);color:var(--cream);font:16px/1.7 Manrope,system-ui,sans-serif;overflow-x:hidden}
+img{display:block;max-width:100%}
+h1,h2,h3,.unb{font-family:Unbounded,Manrope,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+a{color:inherit}
+::selection{background:var(--gold);color:var(--dark)}
+/* прелоадер */
+#loader{position:fixed;inset:0;background:var(--dark);z-index:99;display:grid;place-items:center;transition:opacity .7s,visibility .7s}
+#loader.off{opacity:0;visibility:hidden}
+#loader .cup{font-size:56px;animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.18) rotate(-6deg)}}
+/* шапка */
+header{position:fixed;top:0;left:0;right:0;z-index:50;transition:.4s;padding:18px 0}
+header.scrolled{background:rgba(20,16,10,.88);backdrop-filter:blur(14px);padding:10px 0;border-bottom:1px solid var(--line)}
+.head-in{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.logo{font-family:Unbounded;font-weight:800;font-size:17px;letter-spacing:.06em;text-decoration:none;color:var(--gold)}
+.logo em{font-style:normal;color:var(--cream)}
+nav{display:flex;gap:26px}
+nav a{text-decoration:none;font-size:14px;font-weight:600;color:var(--cream);opacity:.85;position:relative}
+nav a::after{content:"";position:absolute;left:0;bottom:-5px;width:0;height:2px;background:var(--gold);transition:width .3s var(--ease)}
+nav a:hover{opacity:1}nav a:hover::after{width:100%}
+.btn{display:inline-block;padding:14px 30px;border-radius:999px;background:linear-gradient(135deg,var(--gold2),var(--gold) 55%,var(--amber));color:#231a02;font-weight:800;text-decoration:none;font-size:15px;box-shadow:0 12px 34px -10px rgba(245,197,24,.55);transition:transform .3s var(--ease),box-shadow .3s;position:relative;overflow:hidden}
+.btn:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 20px 44px -10px rgba(245,197,24,.7)}
+.btn::before{content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:shine 3.4s infinite}
+@keyframes shine{0%,60%{left:-80%}100%{left:130%}}
+.btn.ghost{background:transparent;color:var(--gold);border:1.5px solid var(--gold);box-shadow:none}
+.btn.sm{padding:10px 22px;font-size:13px}
+/* hero */
+.hero{min-height:100svh;display:grid;align-items:center;position:relative;padding:130px 0 80px;background:radial-gradient(900px 500px at 85% 10%,rgba(245,197,24,.16),transparent 60%),radial-gradient(700px 500px at 5% 90%,rgba(201,143,10,.14),transparent 60%),var(--dark)}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:10px;padding:8px 18px;border:1px solid var(--line);border-radius:999px;color:var(--gold);font-size:12.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;background:rgba(245,197,24,.06)}
+.hero h1{font-size:clamp(38px,5.6vw,72px);line-height:1.06;font-weight:800;margin:26px 0 22px}
+.hero h1 .gold{background:linear-gradient(120deg,var(--gold2),var(--gold),var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);font-size:17.5px;max-width:520px;margin-bottom:34px}
+.hero-cta{display:flex;gap:16px;flex-wrap:wrap}
+.hero-img{position:relative}
+.hero-img .main{border-radius:230px 230px 28px 28px;border:2px solid var(--line);box-shadow:0 60px 120px -50px rgba(245,197,24,.4);animation:floaty 8s ease-in-out infinite alternate;aspect-ratio:4/5;object-fit:cover;width:100%}
+@keyframes floaty{to{transform:translateY(-18px)}}
+.hero-badge{position:absolute;background:rgba(30,24,16,.9);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:18px;padding:12px 18px;font-size:13.5px;font-weight:700;box-shadow:0 20px 50px -20px rgba(0,0,0,.7);animation:floaty 6s ease-in-out infinite alternate}
+.hero-badge b{color:var(--gold);display:block;font-size:19px;font-family:Unbounded}
+.hb1{left:-38px;top:16%}.hb2{right:-24px;bottom:12%;animation-delay:1.2s}
+.steam{position:absolute;top:-34px;left:50%;display:flex;gap:10px}
+.steam i{width:7px;height:34px;border-radius:8px;background:linear-gradient(to top,rgba(245,197,24,.5),transparent);animation:steam 2.6s ease-in-out infinite}
+.steam i:nth-child(2){animation-delay:.5s;height:44px}.steam i:nth-child(3){animation-delay:1s}
+@keyframes steam{0%{transform:translateY(8px) scaleY(.6);opacity:0}45%{opacity:1}100%{transform:translateY(-20px) scaleY(1.15);opacity:0}}
+.scroll-hint{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);color:var(--mut);font-size:12px;letter-spacing:.2em;text-transform:uppercase;animation:hint 2s infinite}
+@keyframes hint{50%{transform:translate(-50%,8px)}}
+/* бегущая строка */
+.marquee{border-block:1px solid var(--line);padding:16px 0;overflow:hidden;background:var(--dark2)}
+.marquee-in{display:flex;gap:44px;width:max-content;animation:mq 26s linear infinite;font-family:Unbounded;font-size:15px;color:var(--gold);white-space:nowrap}
+.marquee-in span{display:flex;align-items:center;gap:44px}
+@keyframes mq{to{transform:translateX(-50%)}}
+/* секции */
+section{padding:100px 0}
+.sec-head{max-width:640px;margin-bottom:54px}
+.sec-head.center{margin-inline:auto;text-align:center}
+.sec-head h2{font-size:clamp(28px,3.6vw,44px);line-height:1.15;margin:18px 0 14px}
+.sec-head p{color:var(--mut)}
+.reveal{opacity:0;transform:translateY(34px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:var(--d,0s)}
+.reveal.on{opacity:1;transform:none}
+/* о нас */
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.about-imgs{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.about-imgs img{border-radius:20px;border:1px solid var(--line);aspect-ratio:3/4;object-fit:cover;width:100%;transition:transform .5s var(--ease)}
+.about-imgs img:hover{transform:scale(1.04) rotate(-1deg)}
+.about-imgs img:nth-child(2){margin-top:36px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:36px}
+.stat{border:1px solid var(--line);border-radius:18px;padding:18px;text-align:center;background:rgba(245,197,24,.05)}
+.stat b{font-family:Unbounded;font-size:26px;color:var(--gold);display:block}
+.stat span{font-size:12.5px;color:var(--mut)}
+/* меню */
+.menu{background:var(--dark2);border-block:1px solid var(--line)}
+.menu-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.drink{background:var(--dark);border:1px solid var(--line);border-radius:22px;overflow:hidden;transition:transform .45s var(--ease),box-shadow .45s,border-color .45s;position:relative}
+.drink:hover{transform:translateY(-8px);border-color:rgba(245,197,24,.55);box-shadow:0 34px 60px -28px rgba(245,197,24,.4)}
+.drink .ph{aspect-ratio:1/1;overflow:hidden}
+.drink img{width:100%;height:100%;object-fit:cover;transition:transform .7s var(--ease)}
+.drink:hover img{transform:scale(1.1) rotate(1deg)}
+.drink-body{padding:18px 20px 22px}
+.drink-body h3{font-size:15.5px;margin-bottom:6px}
+.drink-body p{font-size:13px;color:var(--mut);margin-bottom:12px;min-height:42px}
+.price{display:flex;justify-content:space-between;align-items:center}
+.price b{font-family:Unbounded;color:var(--gold);font-size:17px}
+.price span{font-size:12px;border:1px solid var(--line);padding:4px 10px;border-radius:999px;color:var(--mut)}
+.hit{position:absolute;top:12px;left:12px;z-index:2;background:linear-gradient(135deg,var(--gold2),var(--amber));color:#231a02;font-size:11px;font-weight:800;padding:5px 12px;border-radius:999px;letter-spacing:.08em}
+/* галерея */
+.gallery-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:220px;gap:16px}
+.gallery-grid a{border-radius:20px;overflow:hidden;position:relative;border:1px solid var(--line)}
+.gallery-grid a:nth-child(1){grid-column:span 2;grid-row:span 2}
+.gallery-grid a:nth-child(6){grid-column:span 2}
+.gallery-grid img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease),filter .8s}
+.gallery-grid a:hover img{transform:scale(1.08);filter:saturate(1.2)}
+.gallery-grid a::after{content:"✦";position:absolute;inset:0;display:grid;place-items:center;font-size:30px;color:var(--gold);background:rgba(20,16,10,.45);opacity:0;transition:opacity .4s}
+.gallery-grid a:hover::after{opacity:1}
+/* цитата */
+.quote{background:linear-gradient(135deg,rgba(245,197,24,.12),transparent),var(--dark2);border-block:1px solid var(--line);text-align:center}
+.quote blockquote{font-family:Unbounded;font-size:clamp(20px,3vw,32px);line-height:1.5;max-width:820px;margin:0 auto 20px}
+.quote cite{color:var(--gold);font-style:normal;font-weight:700}
+/* отзывы */
+.reviews-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.rev{border:1px solid var(--line);border-radius:22px;padding:26px;background:var(--dark2);transition:transform .4s var(--ease)}
+.rev:hover{transform:translateY(-6px)}
+.rev .stars{color:var(--gold);letter-spacing:3px;margin-bottom:12px}
+.rev p{font-size:14.5px;color:var(--cream);margin-bottom:16px}
+.rev b{color:var(--gold);font-size:14px}
+/* визит */
+.visit-grid{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center}
+.visit-card{border:1px solid var(--line);border-radius:26px;padding:38px;background:radial-gradient(400px 240px at 90% 0%,rgba(245,197,24,.14),transparent),var(--dark2)}
+.visit-card h3{color:var(--gold);font-size:20px;margin-bottom:18px}
+.visit-row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.visit-row span{color:var(--mut)}
+.visit-img{border-radius:26px;border:1px solid var(--line);aspect-ratio:4/3;object-fit:cover;width:100%}
+footer{border-top:1px solid var(--line);padding:40px 0;background:var(--dark2)}
+.foot-in{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;color:var(--mut);font-size:13.5px}
+.foot-in a{color:var(--gold);text-decoration:none}
+.up{position:fixed;right:22px;bottom:22px;width:48px;height:48px;border-radius:50%;background:var(--gold);color:#231a02;display:grid;place-items:center;font-size:20px;text-decoration:none;opacity:0;visibility:hidden;transition:.4s;box-shadow:0 14px 30px -10px rgba(245,197,24,.6);z-index:40}
+.up.show{opacity:1;visibility:visible}
+@media(max-width:1000px){.hero-grid,.about-grid,.visit-grid{grid-template-columns:1fr}.menu-grid{grid-template-columns:repeat(2,1fr)}.gallery-grid{grid-template-columns:repeat(2,1fr)}.reviews-grid{grid-template-columns:1fr}nav{display:none}.hb1{left:6px}.hb2{right:6px}}
+@media(max-width:560px){.menu-grid{grid-template-columns:1fr}.gallery-grid{grid-auto-rows:170px}section{padding:64px 0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+.demo-ribbon{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;justify-content:center;gap:14px;padding:10px 16px;font-size:12.5px;color:var(--mut);background:rgba(20,16,10,.92);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+.demo-ribbon a{color:var(--gold);font-weight:700}
+.demo-ribbon a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div id="loader"><div class="cup">☕</div></div>
+
+<header id="head">
+  <div class="wrap head-in">
+    <a class="logo" href="#top">КОФЕЙНЯ <em>АУРЫ</em></a>
+    <nav>
+      <a href="#about">О нас</a><a href="#menu">Меню</a><a href="#gallery">Атмосфера</a><a href="#reviews">Отзывы</a><a href="#visit">Контакты</a>
+    </nav>
+    <a class="btn sm" href="#menu">Выбрать кофе</a>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="kicker reveal">✦ спешелти-кофейня</span>
+      <h1 class="reveal" style="--d:.1s">Золото<br>в каждой <span class="gold">чашке</span></h1>
+      <p class="reveal" style="--d:.2s">КОФЕЙНЯ АУРЫ — место, где зерно обжаривают с любовью, молоко взбивают до шёлка, а гостей встречают как семью. Дорого. Богато. Вкусно.</p>
+      <div class="hero-cta reveal" style="--d:.3s">
+        <a class="btn" href="#menu">Смотреть меню</a>
+        <a class="btn ghost" href="#visit">Как нас найти</a>
+      </div>
+    </div>
+    <div class="hero-img reveal" style="--d:.25s">
+      <div class="steam"><i></i><i></i><i></i></div>
+      <img class="main" src="img/1541167760496-1628856ab772.jpg" alt="Латте-арт в золотой чашке">
+      <div class="hero-badge hb1"><b>4.9 ★</b>1 200+ отзывов</div>
+      <div class="hero-badge hb2"><b>12 лет</b>варим для вас</div>
+    </div>
+  </div>
+  <div class="scroll-hint">листайте вниз ↓</div>
+</section>
+
+<div class="marquee"><div class="marquee-in">
+  <span>✦ ЗЕРНО SPECIALTY 86+ ✦ СВЕЖАЯ ОБЖАРКА КАЖДУЮ НЕДЕЛЮ ✦ ДЕСЕРТЫ РУЧНОЙ РАБОТЫ ✦ ЗОЛОТОЙ ЛАТТЕ ✦ УЮТ И АУРА ✦</span>
+  <span>✦ ЗЕРНО SPECIALTY 86+ ✦ СВЕЖАЯ ОБЖАРКА КАЖДУЮ НЕДЕЛЮ ✦ ДЕСЕРТЫ РУЧНОЙ РАБОТЫ ✦ ЗОЛОТОЙ ЛАТТЕ ✦ УЮТ И АУРА ✦</span>
+</div></div>
+
+<section id="about">
+  <div class="wrap about-grid">
+    <div class="about-imgs">
+      <img class="reveal" src="img/1442512595331-e89e73853f31.jpg" alt="Бариста за работой" loading="lazy">
+      <img class="reveal" style="--d:.15s" src="img/1554118811-1e0d58224f24.jpg" alt="Интерьер кофейни" loading="lazy">
+    </div>
+    <div>
+      <div class="sec-head reveal" style="margin-bottom:20px">
+        <span class="kicker">✦ о кофейне</span>
+        <h2>Место, где время замедляется</h2>
+        <p>Мы начали с маленькой стойки и большой мечты. Сегодня АУРА — это собственная обжарка, витрина авторских десертов и залитый золотом света зал. Каждую чашку готовит чемпион региона по латте-арту.</p>
+      </div>
+      <div class="stats">
+        <div class="stat reveal"><b data-n="12">0</b><span>лет с вами</span></div>
+        <div class="stat reveal" style="--d:.1s"><b data-n="38">0</b><span>напитков в меню</span></div>
+        <div class="stat reveal" style="--d:.2s"><b data-n="250">0</b><span>чашек в день</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="menu" id="menu">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="kicker">✦ меню</span>
+      <h2>Напитки, ради которых возвращаются</h2>
+      <p>Классика на спешелти-зерне и авторские хиты с золотым характером.</p>
+    </div>
+    <div class="menu-grid">
+      <article class="drink reveal"><span class="hit">ХИТ</span><div class="ph"><img src="img/1541167760496-1628856ab772.jpg" alt="Золотой латте" loading="lazy"></div><div class="drink-body"><h3>Золотой латте АУРЫ</h3><p>Куркума, мёд, ваниль и шёлковое молоко</p><div class="price"><b>390 ₽</b><span>300 мл</span></div></div></article>
+      <article class="drink reveal" style="--d:.08s"><div class="ph"><img src="img/1509042239860-f550ce710b93.jpg" alt="Капучино" loading="lazy"></div><div class="drink-body"><h3>Капучино «Классика»</h3><p>Плотная пенка и карамельная сладость зерна</p><div class="price"><b>290 ₽</b><span>250 мл</span></div></div></article>
+      <article class="drink reveal" style="--d:.16s"><div class="ph"><img src="img/1517701550927-30cf4ba1dba5.jpg" alt="Эспрессо" loading="lazy"></div><div class="drink-body"><h3>Эспрессо «Тёмное золото»</h3><p>Обжарка недели, шоколад и специи в финише</p><div class="price"><b>190 ₽</b><span>60 мл</span></div></div></article>
+      <article class="drink reveal" style="--d:.24s"><span class="hit">NEW</span><div class="ph"><img src="img/1461023058943-07fcbe16d735.jpg" alt="Раф" loading="lazy"></div><div class="drink-body"><h3>Медовый раф</h3><p>Сливки, гречишный мёд и морская соль</p><div class="price"><b>370 ₽</b><span>300 мл</span></div></div></article>
+      <article class="drink reveal"><div class="ph"><img src="img/1495474472287-4d71bcdd2085.jpg" alt="Флэт уайт" loading="lazy"></div><div class="drink-body"><h3>Флэт уайт</h3><p>Двойной эспрессо и бархатное молоко</p><div class="price"><b>320 ₽</b><span>200 мл</span></div></div></article>
+      <article class="drink reveal" style="--d:.08s"><div class="ph"><img src="img/1507133750040-4a8f57021571.jpg" alt="Фильтр-кофе" loading="lazy"></div><div class="drink-body"><h3>Фильтр «Эфиопия»</h3><p>Ягодная кислотность и цветочный аромат</p><div class="price"><b>260 ₽</b><span>250 мл</span></div></div></article>
+      <article class="drink reveal" style="--d:.16s"><div class="ph"><img src="img/1512568400610-62da28bc8a13.jpg" alt="Какао" loading="lazy"></div><div class="drink-body"><h3>Какао «Бархат»</h3><p>Бельгийский шоколад и маршмеллоу</p><div class="price"><b>330 ₽</b><span>300 мл</span></div></div></article>
+      <article class="drink reveal" style="--d:.24s"><span class="hit">ХИТ</span><div class="ph"><img src="img/1447933601403-0c6688de566e.jpg" alt="Айс-латте" loading="lazy"></div><div class="drink-body"><h3>Карамельный айс-латте</h3><p>Домашняя карамель и хрустящий лёд</p><div class="price"><b>340 ₽</b><span>400 мл</span></div></div></article>
+    </div>
+  </div>
+</section>
+
+<section id="gallery">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="kicker">✦ атмосфера</span>
+      <h2>Загляните внутрь</h2>
+      <p>Тёплый свет, аромат свежей обжарки и золото деталей.</p>
+    </div>
+    <div class="gallery-grid">
+      <a class="reveal" href="#visit"><img src="img/1521017432531-fbd92d768814.jpg" alt="Зал кофейни" loading="lazy"></a>
+      <a class="reveal" style="--d:.08s" href="#visit"><img src="img/1453614512568-c4024d13c247.jpg" alt="У окна" loading="lazy"></a>
+      <a class="reveal" style="--d:.16s" href="#visit"><img src="img/1514432324607-a09d9b4aefdd.jpg" alt="Чашка кофе" loading="lazy"></a>
+      <a class="reveal" style="--d:.24s" href="#visit"><img src="img/1497935586351-b67a49e012bf.jpg" alt="Кофе и работа" loading="lazy"></a>
+      <a class="reveal" style="--d:.32s" href="#visit"><img src="img/1559925393-8be0ec4767c8.jpg" alt="Интерьер" loading="lazy"></a>
+      <a class="reveal" style="--d:.4s" href="#visit"><img src="img/1442512595331-e89e73853f31.jpg" alt="Бариста" loading="lazy"></a>
+    </div>
+  </div>
+</section>
+
+<section class="quote">
+  <div class="wrap reveal">
+    <blockquote>«Кофе — это жидкое золото утра. Мы просто доводим его до идеала.»</blockquote>
+    <cite>— основатель КОФЕЙНИ АУРЫ</cite>
+  </div>
+</section>
+
+<section id="reviews">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="kicker">✦ отзывы</span>
+      <h2>Гости о нас</h2>
+    </div>
+    <div class="reviews-grid">
+      <div class="rev reveal"><div class="stars">★★★★★</div><p>Золотой латте — это что-то невероятное. Интерьер как в дорогой столице, а цены человеческие. Моё место силы.</p><b>Алина В.</b></div>
+      <div class="rev reveal" style="--d:.1s"><div class="stars">★★★★★</div><p>Прихожу каждое утро перед работой. Бариста уже знает мой заказ — флэт уайт без сахара. Сервис уровня отеля 5★.</p><b>Дмитрий К.</b></div>
+      <div class="rev reveal" style="--d:.2s"><div class="stars">★★★★★</div><p>Отмечали здесь день рождения подруги. Десерты — произведение искусства, фотографии получились шикарные!</p><b>Мария С.</b></div>
+    </div>
+  </div>
+</section>
+
+<section id="visit">
+  <div class="wrap visit-grid">
+    <div class="visit-card reveal">
+      <h3>Ждём вас в гости ✦</h3>
+      <div class="visit-row"><span>Адрес</span><b>ул. Солнечная, 7</b></div>
+      <div class="visit-row"><span>Будни</span><b>07:30 — 22:00</b></div>
+      <div class="visit-row"><span>Выходные</span><b>09:00 — 23:00</b></div>
+      <div class="visit-row"><span>Телефон</span><b>+7 (900) 000-00-00</b></div>
+      <div style="margin-top:26px"><a class="btn" href="tel:+79000000000">Забронировать столик</a></div>
+    </div>
+    <img class="visit-img reveal" style="--d:.15s" src="img/1554118811-1e0d58224f24.jpg" alt="Кофейня АУРЫ вечером" loading="lazy">
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-in">
+    <span>© 2026 КОФЕЙНЯ АУРЫ. Золото в каждой чашке.</span>
+    <span>Демо-сайт разработан <a href="/">aura•sites</a></span>
+  </div>
+</footer>
+
+<div class="demo-ribbon">
+  <span>✦ Это живое демо готового сайта</span>
+  <a href="/#catalog">← вернуться в каталог</a>
+</div>
+
+
+<a class="up" id="up" href="#top" aria-label="Наверх">↑</a>
+
+<script>
+addEventListener('load',()=>setTimeout(()=>document.getElementById('loader').classList.add('off'),450));
+const head=document.getElementById('head'),up=document.getElementById('up');
+addEventListener('scroll',()=>{head.classList.toggle('scrolled',scrollY>40);up.classList.toggle('show',scrollY>700)},{passive:true});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+const co=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;co.unobserve(e.target);
+  const n=+e.target.dataset.n,t0=performance.now();
+  (function tick(t){const p=Math.min((t-t0)/1400,1);e.target.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(tick)})(t0);
+}),{threshold:.6});
+document.querySelectorAll('[data-n]').forEach(el=>co.observe(el));
+</script>
+<script src="/assets/js/aura-demo.js" defer></script>
+</body>
+</html>
