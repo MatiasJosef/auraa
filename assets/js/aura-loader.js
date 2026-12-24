@@ -22,9 +22,20 @@
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     R = Math.min(W, H) * 0.30;
     CX = W / 2; CY = H * 0.46;
+    fitTop();
   }
   resize();
   addEventListener('resize', resize);
+
+  /* ---------- top hints: never let them overlap on narrow screens ---------- */
+  function fitTop() {
+    var tagEl = box.querySelector('.al-tag'), skipEl = box.querySelector('.al-skip');
+    if (!tagEl || !skipEl) return;
+    box.classList.remove('al-skip-short', 'al-skip-off');
+    var gap = 14, a = tagEl.getBoundingClientRect(), b = skipEl.getBoundingClientRect();
+    if (a.right + gap > b.left) { box.classList.add('al-skip-short'); b = skipEl.getBoundingClientRect(); }
+    if (a.right + gap > b.left) box.classList.add('al-skip-off');
+  }
 
   /* ---------- targets ---------- */
   var sphere = [], star = [], text = [], parts = [];
@@ -62,12 +73,12 @@
     }
   }
   sampleText();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!done) sampleText(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!done) sampleText(); fitTop(); });
 
   /* ---------- progress ---------- */
   var p = 0, target = 0, loaded = false, done = false, skipping = false;
   var t0 = performance.now();
-  addEventListener('load', function () { loaded = true; });
+  addEventListener('load', function () { loaded = true; fitTop(); });
   if (document.readyState === 'complete') loaded = true;
   var msgs = [[0, 'зажигаем ауру'], [0.34, 'собираем частицы'], [0.62, 'придаём форму'], [0.86, 'почти готово']];
   var mi = -1;

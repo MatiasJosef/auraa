@@ -126,7 +126,7 @@ $bodyClass = trim(($salesOpen ? '' : 'has-pause') . ' ' . ($ny ? 'ny' : ''));
     <canvas id="alCanvas"></canvas>
     <div class="al-flash"></div>
     <div class="al-tag"><b>aura</b> · загрузка</div>
-    <div class="al-skip">нажмите, чтобы пропустить</div>
+    <div class="al-skip"><span class="al-skip-more">нажмите, чтобы </span>пропустить</div>
     <div class="al-bottom">
         <div class="al-pct"><b>0</b><i>%</i></div>
         <div class="al-status">зажигаем ауру</div>
