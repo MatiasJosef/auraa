@@ -52,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             );
         } else {
             acc_login_user($attempt['user']);
-            acc_flash('ok', 'С возвращением, ' . ($attempt['user']['name'] !== '' ? $attempt['user']['name'] : 'друг') . ' ✦');
+            acc_flash('ok', 'С возвращением' . ($attempt['user']['name'] !== '' ? ', ' . $attempt['user']['name'] : '') . ' ✦');
             redirect($next !== '' ? $next : '/account');
         }
     }

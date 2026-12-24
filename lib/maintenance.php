@@ -122,7 +122,7 @@ function maintenance_render(?string $error = null): void
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Технические работы — <?= e($brand) ?></title>
-<meta name="description" content="Сайт временно закрыт на технические работы. Совсем скоро он вернётся — ещё лучше.">
+<meta name="description" content="Сайт временно закрыт на технические работы. Скоро он снова будет доступен.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#08080f">
 <script>
@@ -157,7 +157,7 @@ function maintenance_render(?string $error = null): void
     <div class="al-skip"><span class="al-skip-more">нажмите, чтобы </span>пропустить</div>
     <div class="al-bottom">
         <div class="al-pct"><b>0</b><i>%</i></div>
-        <div class="al-status">зажигаем ауру</div>
+        <div class="al-status">загружаем сайт</div>
     </div>
     <div class="al-bar"><b></b></div>
 </div>
@@ -191,11 +191,11 @@ function maintenance_render(?string $error = null): void
         <span class="mt-line">Технические</span>
         <span class="mt-line mt-line--grad">работы</span>
     </h1>
-    <p class="mt-sub">Мы приводим сайт в порядок и добавляем немного магии.<br>Совсем скоро всё вернётся — ещё лучше.</p>
+    <p class="mt-sub">Мы обновляем сайт и проверяем, что всё работает.<br>Совсем скоро он снова будет доступен.</p>
 
     <div class="mt-console" role="status" aria-live="polite">
         <span class="mt-prompt">✦</span>
-        <span class="mt-typing" id="mtTyping">поднимаем ауру</span><span class="mt-caret"></span>
+        <span class="mt-typing" id="mtTyping">обновляем сайт</span><span class="mt-caret"></span>
     </div>
 
     <div class="mt-scan" aria-hidden="true"><i></i></div>

@@ -147,7 +147,7 @@ if ($faqLd): ?>
     <div class="al-skip"><span class="al-skip-more">нажмите, чтобы </span>пропустить</div>
     <div class="al-bottom">
         <div class="al-pct"><b>0</b><i>%</i></div>
-        <div class="al-status">зажигаем ауру</div>
+        <div class="al-status">загружаем сайт</div>
     </div>
     <div class="al-bar"><b></b></div>
 </div>

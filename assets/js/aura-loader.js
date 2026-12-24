@@ -80,7 +80,7 @@
   var t0 = performance.now();
   addEventListener('load', function () { loaded = true; fitTop(); });
   if (document.readyState === 'complete') loaded = true;
-  var msgs = [[0, 'зажигаем ауру'], [0.34, 'собираем частицы'], [0.62, 'придаём форму'], [0.86, 'почти готово']];
+  var msgs = [[0, 'загружаем сайт'], [0.34, 'готовим витрину'], [0.62, 'собираем страницы'], [0.86, 'почти готово']];
   var mi = -1;
 
   function finish() {

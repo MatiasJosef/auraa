@@ -252,7 +252,7 @@ $dataJson = json_encode([
                     </div>
                 </div>
                 <div class="float-chip err-fc1">✦ 404</div>
-                <div class="float-chip err-fc2">✦ аура на месте</div>
+                <div class="float-chip err-fc2">✦ каталог открыт</div>
             </div>
         </div>
     </section>
