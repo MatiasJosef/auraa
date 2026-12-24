@@ -1096,3 +1096,11 @@ body.lightbox-open{overflow:hidden}
   .faq-list{grid-template-columns:1fr}
   .faq-q{padding:16px 18px;font-size:15px}
 }
+
+/* FAQ — одинаковые по высоте карточки в сетке */
+.faq-list{align-items:stretch;grid-auto-rows:1fr}
+.faq-item{display:flex;flex-direction:column}
+.faq-q{flex:1}
+@media (max-width:640px){
+  .faq-list{grid-auto-rows:auto}
+}
