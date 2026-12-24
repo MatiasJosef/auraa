@@ -1119,3 +1119,7 @@ body.lightbox-open{overflow:hidden}
 /* FAQ — при раскрытии растёт только нажатая карточка; остальные одинаковые */
 .faq-list{grid-auto-rows:minmax(100px,auto)}
 .faq-q{line-height:1.35}
+
+/* FAQ — растёт только нажатая карточка, соседи по ряду не тянутся */
+.faq-list{align-items:start;grid-auto-rows:auto}
+.faq-item{min-height:100px}

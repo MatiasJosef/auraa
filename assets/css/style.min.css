@@ -3,3 +3,4 @@
 .faq-list{align-items:stretch;grid-auto-rows:1fr}.faq-item{display:flex;flex-direction:column}.faq-q{flex:1}@media (max-width:640px){.faq-list{grid-auto-rows:auto}}
 @media (min-width:1021px){.faq-item:last-child:nth-child(3n+1),.faq-item:nth-last-child(2):nth-child(3n+1){translate:calc(50% + 7px) 0}.faq-item:last-child:nth-child(3n+2){translate:calc(50% + 7px) 0}.faq-item:last-child:nth-child(3n+1){translate:calc(100% + 14px) 0}}@media (max-width:1020px) and (min-width:641px){.faq-item:last-child:nth-child(odd){translate:calc(50% + 7px) 0}}
 .faq-list{grid-auto-rows:minmax(100px,auto)}.faq-q{line-height:1.35}
+.faq-list{align-items:start;grid-auto-rows:auto}.faq-item{min-height:100px}
