@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/partials.php';
 require_once dirname(__DIR__) . '/lib/notify.php';
+require_once dirname(__DIR__) . '/lib/ai.php';
 require_admin();
 
 $errors = [];
@@ -55,6 +56,48 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             flash('Интеграции сохранены ✦');
             redirect('/admin/settings#integrations');
         }
+    } elseif ($action === 'ai_bot') {
+        $prov = (string)($_POST['ai_provider'] ?? 'auto');
+        if (!in_array($prov, ['auto', 'gigachat', 'yandexgpt', 'openrouter', 'gemini', 'pollinations'], true)) $prov = 'auto';
+        $vkTok = trim((string)($_POST['vk_bot_token'] ?? ''));
+        if ($vkTok !== '' && !preg_match('/^[A-Za-z0-9._-]{40,300}$/', $vkTok)) $errors[] = 'Ключ доступа ВК выглядит некорректно — скопируйте его целиком (Управление → Работа с API → Ключи доступа).';
+        $gbase = trim((string)($_POST['ai_gemini_base'] ?? ''));
+        if ($gbase !== '' && !preg_match('#^https://\S+$#i', $gbase)) $errors[] = 'Базовый URL Gemini должен начинаться с https:// (или оставьте пустым).';
+        if (!$errors) {
+            set_setting('vk_bot_enabled', isset($_POST['vk_bot_enabled']) ? '1' : '0');
+            set_setting('vk_bot_token', $vkTok);
+            set_setting('vk_bot_confirm', trim((string)($_POST['vk_bot_confirm'] ?? '')));
+            set_setting('vk_bot_secret', trim((string)($_POST['vk_bot_secret'] ?? '')));
+            set_setting('ai_provider', $prov);
+            set_setting('ai_gigachat_key', trim((string)($_POST['ai_gigachat_key'] ?? '')));
+            set_setting('ai_gigachat_token', ''); // сброс кэша токена при смене ключа
+            set_setting('ai_yandex_key', trim((string)($_POST['ai_yandex_key'] ?? '')));
+            set_setting('ai_yandex_folder', trim((string)($_POST['ai_yandex_folder'] ?? '')));
+            set_setting('ai_openrouter_key', trim((string)($_POST['ai_openrouter_key'] ?? '')));
+            set_setting('ai_gemini_key', trim((string)($_POST['ai_gemini_key'] ?? '')));
+            set_setting('ai_gemini_base', rtrim($gbase, '/'));
+            set_setting('ai_site_chat', isset($_POST['ai_site_chat']) ? '1' : '0');
+            set_setting('ai_site_analysis', isset($_POST['ai_site_analysis']) ? '1' : '0');
+            set_setting('ai_prompt', trim((string)($_POST['ai_prompt'] ?? '')));
+            require_once dirname(__DIR__) . '/lib/ai.php';
+            ai_kb_save(trim((string)($_POST['ai_kb'] ?? '')));
+            flash('ИИ и VK-бот сохранены ✦');
+            redirect('/admin/settings#ai');
+        }
+    } elseif ($action === 'ai_site_refresh') {
+        require_once dirname(__DIR__) . '/lib/ai.php';
+        $txt = ai_site_context(true);
+        flash($txt !== '' ? 'Кэш сайта обновлён ✦ (' . mb_strlen($txt) . ' символов текста главной страницы)' : 'Не удалось получить текст сайта — проверьте, что главная страница открывается. Бот пока отвечает по базе знаний.', $txt !== '' ? 'ok' : 'err');
+        redirect('/admin/settings#ai');
+    } elseif ($action === 'ai_test') {
+        require_once dirname(__DIR__) . '/lib/ai.php';
+        $r = ai_test();
+        if ($r['ok']) {
+            flash('ИИ ответил (' . $r['provider'] . '): ' . mb_substr($r['text'], 0, 300), 'ok');
+        } else {
+            flash('ИИ не ответил. ' . mb_substr(implode(' | ', $r['errors']), 0, 400), 'err');
+        }
+        redirect('/admin/settings#ai');
     } elseif ($action === 'smtp_save') {
         $h  = trim((string)($_POST['smtp_host'] ?? ''));
         $p  = (int)($_POST['smtp_port'] ?? 465);
@@ -290,6 +333,82 @@ admin_header('Настройки', 'settings');
         <input type="hidden" name="action" value="tg_test">
         <button type="submit" class="btn btn-ghost">Отправить тестовое сообщение в Telegram</button>
     </form>
+</div>
+
+<div class="panel" id="ai">
+    <div class="panel-head"><h3>ИИ и VK-бот</h3><span class="muted">бот в сообщениях сообщества ВК + автоответы в чатах сайта</span></div>
+    <form method="post">
+        <?= csrf_field() ?>
+        <input type="hidden" name="action" value="ai_bot">
+        <label class="fld" style="display:flex;align-items:center;gap:8px">
+            <input type="checkbox" name="vk_bot_enabled" value="1" <?= setting('vk_bot_enabled', '0') === '1' ? 'checked' : '' ?>>
+            <span>VK-бот включён (Callback API → <b>https://up.aura-assistant.ru/vk-bot.php</b>)</span>
+        </label>
+        <div class="fld-row">
+            <label class="fld"><span>Ключ доступа ВК (сообщения сообщества)</span>
+                <input type="text" name="vk_bot_token" value="<?= e((string)setting('vk_bot_token', '')) ?>" placeholder="vk1.a.…"></label>
+            <label class="fld"><span>Строка подтверждения (из Callback API)</span>
+                <input type="text" name="vk_bot_confirm" value="<?= e((string)setting('vk_bot_confirm', '')) ?>" placeholder="a1b2c3d4"></label>
+        </div>
+        <label class="fld"><span>Секретный ключ (придумайте сами и вставьте в Callback API)</span>
+            <input type="text" name="vk_bot_secret" value="<?= e((string)setting('vk_bot_secret', '')) ?>" placeholder="например aura-secret-2026"></label>
+        <p class="hint">В группе <b>vk.ru/aursites</b>: Управление → Сообщения → включить; Настройки → Работа с API → Callback API: адрес выше, ваш секретный ключ, типы событий <b>message_new, message_allow, message_deny</b>, версия <b>5.199</b>. Ключ доступа — там же, вкладка «Ключи доступа», право «сообщения сообщества». Команды в диалоге: «оператор» — позвать вас (бот замолчит), «бот» — вернуть ИИ.</p>
+        <label class="fld"><span>Основной ИИ-провайдер</span>
+            <select name="ai_provider">
+                <?php $cur = (string)setting('ai_provider', 'auto');
+                $opts = ['auto' => 'Авто: по очереди всё настроенное + безключевой резерв',
+                         'gigachat' => 'GigaChat (Сбер) — бесплатно, работает в РФ ✦ рекомендую',
+                         'yandexgpt' => 'YandexGPT Lite — работает в РФ',
+                         'openrouter' => 'OpenRouter — бесплатные модели, доступен из РФ',
+                         'gemini' => 'Google Gemini — из РФ только через прокси!',
+                         'pollinations' => 'Pollinations — без ключа (резерв)'];
+                foreach ($opts as $k => $label): ?>
+                <option value="<?= e($k) ?>" <?= $cur === $k ? 'selected' : '' ?>><?= e($label) ?></option>
+                <?php endforeach; ?>
+            </select></label>
+        <label class="fld"><span>GigaChat — Authorization key (developers.sber.ru → GigaChat API → «для физических лиц», бесплатно)</span>
+            <input type="text" name="ai_gigachat_key" value="<?= e((string)setting('ai_gigachat_key', '')) ?>" placeholder="Basic-ключ (длинная строка)"></label>
+        <div class="fld-row">
+            <label class="fld"><span>YandexGPT — Api-ключ (Yandex Cloud)</span>
+                <input type="text" name="ai_yandex_key" value="<?= e((string)setting('ai_yandex_key', '')) ?>" placeholder="AQVN…"></label>
+            <label class="fld"><span>YandexGPT — Folder ID (каталог)</span>
+                <input type="text" name="ai_yandex_folder" value="<?= e((string)setting('ai_yandex_folder', '')) ?>" placeholder="b1g…"></label>
+        </div>
+        <label class="fld"><span>OpenRouter — API key (openrouter.ai → Keys, бесплатно)</span>
+            <input type="text" name="ai_openrouter_key" value="<?= e((string)setting('ai_openrouter_key', '')) ?>" placeholder="sk-or-v1-…"></label>
+        <div class="fld-row">
+            <label class="fld"><span>Gemini — API key (aistudio.google.com/apikey)</span>
+                <input type="text" name="ai_gemini_key" value="<?= e((string)setting('ai_gemini_key', '')) ?>" placeholder="AIza…"></label>
+            <label class="fld"><span>Gemini — базовый URL / прокси (пусто = напрямую, из РФ не работает)</span>
+                <input type="text" name="ai_gemini_base" value="<?= e((string)setting('ai_gemini_base', '')) ?>" placeholder="https://ваш-прокси…"></label>
+        </div>
+        <label class="fld" style="display:flex;align-items:center;gap:8px">
+            <input type="checkbox" name="ai_site_chat" value="1" <?= setting('ai_site_chat', '0') === '1' ? 'checked' : '' ?>>
+            <span>ИИ автоответы в чатах сайта (от имени «Аура • ИИ», пока вы не ответили лично)</span>
+        </label>
+        <label class="fld"><span>Системный промпт (пусто = встроенный: услуги, цены от 990/1990/2990 ₽, ссылки)</span>
+            <textarea name="ai_prompt" rows="4" placeholder="Ты — Аура, помощник студии aura•sites…"><?= e((string)setting('ai_prompt', '')) ?></textarea></label>
+        <label class="fld"><span>База знаний бота: «В: вопрос» → «О: мини-ответ». Бот подберёт подходящие пары и развернёт мини-ответ в подробный</span>
+            <textarea name="ai_kb" rows="10" placeholder="В: Сколько стоит сайт с нуля?&#10;О: От 2 990 ₽, 1–3 дня."><?= e(ai_kb_get()) ?></textarea></label>
+        <p class="hint">Формат: строка «В: вопрос», с новой строки «О: короткий ответ», между парами — пустая строка. Сохраняется также в файл <b>data/ai-kb.txt</b> — можно править прямо по FTP. Пустое поле = встроенная база (цены, сроки, заказ, демо, хостинг…).</p>
+        <label class="fld" style="display:flex;align-items:center;gap:8px">
+            <input type="checkbox" name="ai_site_analysis" value="1" <?= setting('ai_site_analysis', '1') === '1' ? 'checked' : '' ?>>
+            <span>Анализировать сайт: бот читает главную страницу (витрина, работы, цены) и отвечает по ней. Кэш обновляется каждые 6 часов</span>
+        </label>
+        <button type="submit" class="btn btn-primary">Сохранить ИИ и VK-бот</button>
+    </form>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+        <form method="post">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="ai_test">
+            <button type="submit" class="btn btn-ghost">Проверить ИИ (тестовый запрос)</button>
+        </form>
+        <form method="post">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="ai_site_refresh">
+            <button type="submit" class="btn btn-ghost">Обновить кэш сайта сейчас</button>
+        </form>
+    </div>
 </div>
 
 <div class="panel" id="smtp">

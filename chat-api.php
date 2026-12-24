@@ -113,12 +113,64 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $st->execute([$id]);
     $msg = $st->fetch() ?: null;
 
-    chat_json([
+    $out = [
         'ok'           => true,
         'id'           => $id,
         'last_id'      => $id,
         'message_html' => $msg ? chat_render_message($msg, $viewer) : '',
-    ]);
+    ];
+
+    /* ИИ-автоответ в чате сайта (включается в Настройки → ИИ и VK-бот).
+       Сначала отдаём клиенту его сообщение, потом спокойно думаем. */
+    if ($viewer === 'client' && setting('ai_site_chat', '0') === '1') {
+        echo json_encode($out, JSON_UNESCAPED_UNICODE);
+        ignore_user_abort(true);
+        if (function_exists('fastcgi_finish_request')) {
+            fastcgi_finish_request();
+        } else {
+            if (ob_get_level() > 0) @ob_end_flush();
+            flush();
+        }
+        ai_site_autoreply((int)$thread['id']);
+        exit;
+    }
+
+    chat_json($out);
+}
+
+function ai_site_autoreply(int $threadId): void
+{
+    try {
+        require_once __DIR__ . '/lib/ai.php';
+        $all = chat_messages_all($threadId, 'staff');
+        $lastClientTs = '';
+        $lastHumanStaffTs = '';
+        $lastAiTs = '';
+        foreach ($all as $m) {
+            if ($m['kind'] !== 'text' || (int)$m['is_internal'] === 1) continue;
+            if ($m['sender'] === 'client') $lastClientTs = (string)$m['created_at'];
+            elseif ((string)$m['sender_name'] === 'Аура • ИИ') $lastAiTs = (string)$m['created_at'];
+            else $lastHumanStaffTs = (string)$m['created_at'];
+        }
+        if ($lastClientTs === '') return;
+        if ($lastHumanStaffTs > $lastClientTs) return;            // мастер уже отвечает лично
+        if ($lastAiTs !== '' && time() - strtotime($lastAiTs) < 15) return; // антиспам
+        $messages = [];
+        foreach (array_slice($all, -12) as $m) {
+            if ($m['kind'] !== 'text' || (int)$m['is_internal'] === 1) continue;
+            $role = $m['sender'] === 'client' ? 'user' : 'assistant';
+            $n = count($messages);
+            if ($n && $messages[$n - 1]['role'] === $role) $messages[$n - 1]['text'] .= "\n" . $m['body'];
+            else $messages[] = ['role' => $role, 'text' => (string)$m['body']];
+        }
+        if (!$messages || end($messages)['role'] !== 'user') return;
+        $res = ai_reply($messages);
+        if ($res['ok']) {
+            chat_add_message($threadId, 'staff', 'text', $res['text'], ['ai' => 1], false, 'Аура • ИИ', 'ИИ-помощник', 0);
+        }
+    } catch (Throwable $e) {
+        error_log('ai_site_autoreply: ' . $e->getMessage());
+    }
 }
 
 /* ----------------------------- GET ----------------------------- */
