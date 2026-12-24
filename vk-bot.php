@@ -360,7 +360,16 @@ try {
     if ($res['ok']) {
         if (vkb_send($peerId, $res['text'])) {
             vkb_log($peerId, 'assistant', $res['text']);
-            vkb_debug('reply ok peer=' . $peerId . ' provider=' . $res['provider']);
+            vkb_debug('reply ok peer=' . $peerId . ' provider=' . $res['provider'] . (!empty($res['lead']) ? ' LEAD' : ''));
+            /* Клиент готов к заказу — уведомляем мастера (не чаще раза в 6 ч на диалог). */
+            if (!empty($res['lead'])) {
+                ai_lead_notify('vk_' . $peerId,
+                    "🔥 <b>VK-бот: клиент готов к заказу</b>\n"
+                    . "Клиент: https://vk.ru/id" . $fromId . "\n"
+                    . "Диалог: " . $dialogUrl . "\n\n"
+                    . "Клиент: " . htmlspecialchars(mb_substr($text, 0, 300)) . "\n"
+                    . "Аура: " . htmlspecialchars(mb_substr($res['text'], 0, 400)));
+            }
         } else {
             vkb_notify_master("⚠️ <b>VK-бот: не удалось отправить ответ ВК</b>\nДиалог: " . $dialogUrl . "\nПодробности в data/vk-bot.log");
         }

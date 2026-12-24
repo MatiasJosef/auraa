@@ -167,6 +167,28 @@ function ai_site_autoreply(int $threadId): void
         $res = ai_reply($messages);
         if ($res['ok']) {
             chat_add_message($threadId, 'staff', 'text', $res['text'], ['ai' => 1], false, 'Аура • ИИ', 'ИИ-помощник', 0);
+            /* Клиент готов к заказу: внутренняя заметка в чате + Telegram мастеру
+               (не чаще раза в 6 часов на чат). */
+            if (!empty($res['lead'])) {
+                $lastClient = '';
+                $clientName = '';
+                foreach (array_reverse($all) as $m) {
+                    if ($m['sender'] === 'client' && $m['kind'] === 'text') {
+                        if ($lastClient === '') $lastClient = (string)$m['body'];
+                        if (trim((string)$m['sender_name']) !== '') { $clientName = (string)$m['sender_name']; break; }
+                    }
+                }
+                chat_add_message($threadId, 'staff', 'text',
+                    '🔥 Похоже, клиент готов к заказу — ответьте лично, чтобы оформить заказ.',
+                    ['ai' => 1], true, 'Аура • ИИ', 'ИИ-помощник', 0);
+                $site = rtrim((string)(cfg()['site_url'] ?? ''), '/');
+                ai_lead_notify('chat_' . $threadId,
+                    "🔥 <b>Чат сайта: клиент готов к заказу</b>\n"
+                    . "Чат: " . $site . "/admin/chat?id=" . $threadId . "\n"
+                    . ($clientName !== '' ? "Клиент: " . htmlspecialchars($clientName) . "\n" : '')
+                    . "\nКлиент: " . htmlspecialchars(mb_substr($lastClient, 0, 300)) . "\n"
+                    . "Аура: " . htmlspecialchars(mb_substr($res['text'], 0, 400)));
+            }
         }
     } catch (Throwable $e) {
         error_log('ai_site_autoreply: ' . $e->getMessage());
