@@ -67,7 +67,9 @@ function image_url(?string $img): string
 
 function setting(string $key, ?string $default = null): ?string
 {
-    static $cache = [];
+    /* кэш в $GLOBALS, чтобы set_setting() мог его обновлять в рамках запроса */
+    if (!isset($GLOBALS['__settings_cache'])) $GLOBALS['__settings_cache'] = [];
+    $cache = &$GLOBALS['__settings_cache'];
     if (array_key_exists($key, $cache)) return $cache[$key];
     $st = db()->prepare('SELECT v FROM settings WHERE k = ?');
     $st->execute([$key]);
@@ -85,6 +87,7 @@ function set_setting(string $key, string $value): void
         $st = db()->prepare('INSERT INTO settings (k, v) VALUES (?, ?) ON DUPLICATE KEY UPDATE v = VALUES(v)');
         $st->execute([$key, $value]);
     }
+    $GLOBALS['__settings_cache'][$key] = $value; // сразу видно в этом же запросе
 }
 
 function sales_open(): bool

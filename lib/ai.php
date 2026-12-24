@@ -163,7 +163,7 @@ function ai_site_context(bool $force = false): string
         return (string)($cache['text'] ?? '');
     }
     $url = rtrim((string)(cfg()['site_url'] ?? 'https://up.aura-assistant.ru'), '/') . '/';
-    [$code, $html] = ai_http($url, 'GET', ['User-Agent: aura-ai-bot'], null, false, 20);
+    [$code, $html] = ai_http($url, 'GET', ['User-Agent: aura-ai-bot'], null, false, 10);
     $text = '';
     if ($code === 200 && $html !== '') {
         $html = preg_replace('#<(script|style|noscript|svg|head)\b[^>]*>.*?</\1>#is', ' ', $html) ?? $html;
@@ -192,6 +192,7 @@ function ai_http(string $url, string $method, array $headers, ?string $body, boo
         CURLOPT_CONNECTTIMEOUT => 12,
         CURLOPT_FOLLOWLOCATION => true,
         CURLOPT_MAXREDIRS      => 3,
+        CURLOPT_NOSIGNAL       => true, // корректные таймауты DNS на shared-хостингах
     ];
     if ($body !== null) $opt[CURLOPT_POSTFIELDS] = $body;
     if ($insecure) { // серверы Сбера подписаны российским CA, которого нет в бандлах хостингов
@@ -231,7 +232,7 @@ function ai_gigachat_token(string $authKey): ?string
         ['Authorization: Basic ' . $authKey, 'RqUID: ' . $rq, 'Content-Type: application/x-www-form-urlencoded', 'Accept: application/json'],
         'scope=GIGACHAT_API_PERS',
         true,
-        25
+        15
     );
     $d = json_decode($body, true);
     if ($code === 200 && !empty($d['access_token'])) {
@@ -256,7 +257,8 @@ function ai_call_gigachat(array $messages, string $system): array
         'POST',
         ['Authorization: Bearer ' . $token, 'Content-Type: application/json', 'Accept: application/json'],
         json_encode(['model' => 'GigaChat', 'messages' => $msgs, 'temperature' => 0.7, 'max_tokens' => 900], JSON_UNESCAPED_UNICODE),
-        true
+        true,
+        30
     );
     if ($code === 401) { // токен протух раньше времени — сбрасываем кэш
         set_setting('ai_gigachat_token', '');
@@ -279,7 +281,9 @@ function ai_call_yandexgpt(array $messages, string $system): array
             'modelUri' => 'gpt://' . $folder . '/yandexgpt-lite/latest',
             'completionOptions' => ['stream' => false, 'temperature' => 0.6, 'maxTokens' => '900'],
             'messages' => $msgs,
-        ], JSON_UNESCAPED_UNICODE)
+        ], JSON_UNESCAPED_UNICODE),
+        false,
+        25
     );
     $d = json_decode($body, true);
     $text = trim((string)($d['result']['alternatives'][0]['message']['text'] ?? ''));
@@ -296,7 +300,7 @@ function ai_call_pollinations(array $messages, string $system): array
         ['Content-Type: application/json'],
         json_encode(['model' => 'openai', 'messages' => $msgs, 'temperature' => 0.7], JSON_UNESCAPED_UNICODE),
         false,
-        45
+        35
     );
     $text = ai_openai_extract($body);
     if ($text === '') $text = trim($body); // иногда отдаёт просто текст
