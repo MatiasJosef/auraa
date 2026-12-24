@@ -9,10 +9,43 @@
   var reduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   /* ============================================================
+     0. Связка с загрузочным экраном (intro)
+     На странице тех. работ ВАУ-заставка проигрывается всегда.
+     Тяжёлые анимации (3D-звезда, печатающийся статус, игра)
+     ждут её финала и стартуют ровно в момент «оживания»
+     страницы. Без интро (reduced-motion) — запускаются сразу.
+     ============================================================ */
+  var mtRoot = doc.documentElement;
+  var introReady = !(mtRoot && mtRoot.classList && mtRoot.classList.contains('aura-boot'));
+  var introQueue = [];
+  function whenIntroReady(fn) {
+    if (introReady) { fn(); return; }
+    introQueue.push(fn);
+  }
+  (function () {
+    if (introReady) return;
+    var fired = false;
+    function go() {
+      if (fired) return;
+      fired = true;
+      introReady = true;
+      try { window.removeEventListener('aura:intro-done', go); } catch (e) {}
+      var q = introQueue; introQueue = [];
+      for (var i = 0; i < q.length; i++) { try { q[i](); } catch (e) {} }
+    }
+    window.addEventListener('aura:intro-done', go);
+    /* страховка: если событие не пришло — следим за классом на <html> */
+    var iv = setInterval(function () {
+      if (!mtRoot.classList.contains('aura-boot')) { clearInterval(iv); go(); }
+    }, 120);
+  })();
+
+  /* ============================================================
      1. Canvas: 3D-звезда + орбиты + пыль
      ============================================================ */
   var cv = doc.getElementById('mtCanvas');
   if (cv && cv.getContext) {
+    whenIntroReady(function () {
     (function () {
       var ctx = cv.getContext('2d', { alpha: true });
       if (!ctx) return;
@@ -245,6 +278,7 @@
         requestAnimationFrame(frame);
       }
     })();
+    });
   }
 
   /* ============================================================
@@ -280,6 +314,7 @@
     ];
     var mi = 0, ci = 0, removing = false;
 
+    whenIntroReady(function () {
     (function type() {
       var msg = msgs[mi];
       if (!removing) {
@@ -303,6 +338,7 @@
         setTimeout(type, 26);
       }
     })();
+    });
   }
 
   /* ============================================================
@@ -464,7 +500,7 @@
         if (raf) { cancelAnimationFrame(raf); raf = 0; }
       }
       function syncLoop() {
-        if (hidden || !onScreen || (state === 'idle' && reduced)) { stopLoop(); return; }
+        if (!introReady || hidden || !onScreen || (state === 'idle' && reduced)) { stopLoop(); return; }
         ensureLoop();
       }
 
@@ -906,14 +942,16 @@
       }
       window.addEventListener('resize', function () {
         resize();
-        syncLoop();
+        if (introReady) syncLoop();
       }, { passive: true });
       if (doc.fonts && doc.fonts.ready) {
-        doc.fonts.ready.then(function () { if (state === 'idle') draw(); });
+        doc.fonts.ready.then(function () { if (introReady && state === 'idle') draw(); });
       }
 
-      resize();
-      syncLoop();
+      whenIntroReady(function () {
+        resize();
+        syncLoop();
+      });
     })();
   }
 })();

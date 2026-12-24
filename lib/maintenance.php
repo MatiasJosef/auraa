@@ -113,6 +113,8 @@ function maintenance_render(?string $error = null): void
 
     $css = '/assets/css/maintenance.css?v=' . (@filemtime(__DIR__ . '/../assets/css/maintenance.css') ?: 1);
     $js  = '/assets/js/maintenance.js?v=' . (@filemtime(__DIR__ . '/../assets/js/maintenance.js') ?: 1);
+    $alCss = '/assets/css/aura-loader.css?v=' . (@filemtime(__DIR__ . '/../assets/css/aura-loader.css') ?: 1);
+    $alJs  = '/assets/js/aura-loader.js?v=' . (@filemtime(__DIR__ . '/../assets/js/aura-loader.js') ?: 1);
     ?>
 <!DOCTYPE html>
 <html lang="ru" data-theme="dark">
@@ -123,6 +125,23 @@ function maintenance_render(?string $error = null): void
 <meta name="description" content="Сайт временно закрыт на технические работы. Совсем скоро он вернётся — ещё лучше.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#08080f">
+<script>
+/* Тех. работы: ВАУ-заставка проигрывается ВСЕГДА, даже при повторном заходе
+   (sessionStorage не проверяем). Страница ждёт финала интро и затем «оживает». */
+(function(){try{
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var h=document.documentElement;
+  h.classList.add('aura-boot');
+  setTimeout(function(){
+    if(h.classList.contains('aura-boot')&&!h.classList.contains('aura-done')){
+      h.classList.remove('aura-boot');
+      var l=document.getElementById('auraLoader');if(l)l.remove();
+      try{var ev;try{ev=new Event('aura:intro-done');}catch(e1){ev=document.createEvent('Event');ev.initEvent('aura:intro-done',true,true);}window.dispatchEvent(ev);}catch(e2){}
+    }
+  },9000);
+}catch(e){}})();
+</script>
+<link rel="stylesheet" href="<?= e($alCss) ?>">
 <?= icons_head() ?>
 <link rel="preload" href="/assets/fonts/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
@@ -130,6 +149,19 @@ function maintenance_render(?string $error = null): void
 <link rel="stylesheet" href="<?= e($css) ?>">
 </head>
 <body class="mt">
+<div id="auraLoader" aria-hidden="true">
+    <div class="al-aurora"></div>
+    <canvas id="alCanvas"></canvas>
+    <div class="al-flash"></div>
+    <div class="al-tag"><b>aura</b> · загрузка</div>
+    <div class="al-skip"><span class="al-skip-more">нажмите, чтобы </span>пропустить</div>
+    <div class="al-bottom">
+        <div class="al-pct"><b>0</b><i>%</i></div>
+        <div class="al-status">зажигаем ауру</div>
+    </div>
+    <div class="al-bar"><b></b></div>
+</div>
+<script src="<?= e($alJs) ?>" defer></script>
 <div class="mt-bg" aria-hidden="true">
     <div class="mt-aurora mt-aurora--1"></div>
     <div class="mt-aurora mt-aurora--2"></div>

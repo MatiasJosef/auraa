@@ -97,6 +97,13 @@
         root.classList.remove('aura-boot');
         box.remove();
         removeEventListener('resize', resize);
+        /* Сообщаем странице: интро полностью завершено — можно «оживать». */
+        try {
+          var ev;
+          try { ev = new Event('aura:intro-done'); }
+          catch (e1) { ev = document.createEvent('Event'); ev.initEvent('aura:intro-done', true, true); }
+          window.dispatchEvent(ev);
+        } catch (e2) {}
       }, 1000);
     }, 420);
   }
