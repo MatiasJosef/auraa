@@ -7,11 +7,6 @@ declare(strict_types=1);
  * Провайдеры (все работают из России или не требуют ключа):
  *  - gigachat    — Сбер GigaChat, бесплатный тариф «для физических лиц», работает в РФ без VPN;
  *  - yandexgpt   — YandexGPT Lite (Yandex Cloud), работает в РФ, нужен Api-ключ + folder id;
- *  - openrouter  — OpenRouter, бесплатные модели (:free). С 2026 года ограничения для РФ:
- *                  регистрация часто только через VPN, американские модели недоступны,
- *                  возможен отказ по IP — используйте как запасной, не основной;
- *  - gemini      — Google Gemini (ВАЖНО: из РФ напрямую НЕ работает — нужен зарубежный
- *                  прокси-адрес в поле «Базовый URL», либо хостинг вне РФ);
  *  - pollinations— Pollinations.ai, вообще без ключа, резервный вариант.
  *
  * Режим «auto»: пробуем по очереди всё, что настроено, затем безключевой резерв.
@@ -49,7 +44,7 @@ function ai_prompt(): string
 /** Список провайдеров в порядке попытки. @return string[] */
 function ai_provider_order(): array
 {
-    $all = ['gigachat', 'yandexgpt', 'openrouter', 'gemini', 'pollinations'];
+    $all = ['gigachat', 'yandexgpt', 'pollinations'];
     $sel = (string)setting('ai_provider', 'auto');
     if ($sel !== 'auto' && in_array($sel, $all, true)) {
         $rest = array_values(array_diff($all, [$sel]));
@@ -63,8 +58,6 @@ function ai_provider_ready(string $p): bool
     switch ($p) {
         case 'gigachat':   return trim((string)setting('ai_gigachat_key', '')) !== '';
         case 'yandexgpt':  return trim((string)setting('ai_yandex_key', '')) !== '' && trim((string)setting('ai_yandex_folder', '')) !== '';
-        case 'openrouter': return trim((string)setting('ai_openrouter_key', '')) !== '';
-        case 'gemini':     return trim((string)setting('ai_gemini_key', '')) !== '';
         case 'pollinations': return true; // без ключа
     }
     return false;
@@ -291,62 +284,6 @@ function ai_call_yandexgpt(array $messages, string $system): array
     $d = json_decode($body, true);
     $text = trim((string)($d['result']['alternatives'][0]['message']['text'] ?? ''));
     return $code === 200 && $text !== '' ? [true, $text] : [false, 'YandexGPT HTTP ' . $code . ' ' . mb_substr($body, 0, 200)];
-}
-
-function ai_call_openrouter(array $messages, string $system): array
-{
-    $key = trim((string)setting('ai_openrouter_key', ''));
-    $models = [
-        'meta-llama/llama-3.3-70b-instruct:free',
-        'deepseek/deepseek-chat-v3-0324:free',
-        'google/gemini-2.0-flash-exp:free',
-        'mistralai/mistral-small-3.1-24b-instruct:free',
-    ];
-    $msgs = [['role' => 'system', 'content' => $system]];
-    foreach ($messages as $m) $msgs[] = ['role' => $m['role'] === 'assistant' ? 'assistant' : 'user', 'content' => $m['text']];
-    $last = '';
-    foreach ($models as $model) { // бесплатные модели часто заняты — пробуем несколько
-        [$code, $body] = ai_http(
-            'https://openrouter.ai/api/v1/chat/completions',
-            'POST',
-            ['Authorization: Bearer ' . $key, 'Content-Type: application/json',
-             'HTTP-Referer: https://up.aura-assistant.ru', 'X-Title: aura sites bot'],
-            json_encode(['model' => $model, 'messages' => $msgs, 'temperature' => 0.7, 'max_tokens' => 900], JSON_UNESCAPED_UNICODE)
-        );
-        $text = ai_openai_extract($body);
-        if ($code === 200 && $text !== '') return [true, $text];
-        $last = 'OpenRouter (' . $model . ') HTTP ' . $code . ' ' . mb_substr($body, 0, 150);
-        if ($code === 401 || $code === 403) break; // неверный ключ или регион-блок — дальше пробовать нет смысла
-    }
-    return [false, $last];
-}
-
-function ai_call_gemini(array $messages, string $system): array
-{
-    $key = trim((string)setting('ai_gemini_key', ''));
-    $base = rtrim(trim((string)setting('ai_gemini_base', '')), '/');
-    if ($base === '') $base = 'https://generativelanguage.googleapis.com';
-    $contents = [];
-    foreach ($messages as $m) {
-        $contents[] = ['role' => $m['role'] === 'assistant' ? 'model' : 'user', 'parts' => [['text' => $m['text']]]];
-    }
-    [$code, $body] = ai_http(
-        $base . '/v1beta/models/gemini-2.0-flash:generateContent',
-        'POST',
-        ['Content-Type: application/json', 'x-goog-api-key: ' . $key],
-        json_encode([
-            'systemInstruction' => ['parts' => [['text' => $system]]],
-            'contents' => $contents,
-            'generationConfig' => ['temperature' => 0.7, 'maxOutputTokens' => 900],
-        ], JSON_UNESCAPED_UNICODE)
-    );
-    $d = json_decode($body, true);
-    $text = '';
-    foreach ((array)($d['candidates'][0]['content']['parts'] ?? []) as $p) $text .= (string)($p['text'] ?? '');
-    $text = trim($text);
-    if ($code === 200 && $text !== '') return [true, $text];
-    $hint = $code === 400 && stripos($body, 'location') !== false ? ' (регион РФ заблокирован Google — укажите прокси в «Базовый URL Gemini»)' : '';
-    return [false, 'Gemini HTTP ' . $code . $hint . ' ' . mb_substr($body, 0, 200)];
 }
 
 function ai_call_pollinations(array $messages, string $system): array

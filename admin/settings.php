@@ -58,11 +58,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     } elseif ($action === 'ai_bot') {
         $prov = (string)($_POST['ai_provider'] ?? 'auto');
-        if (!in_array($prov, ['auto', 'gigachat', 'yandexgpt', 'openrouter', 'gemini', 'pollinations'], true)) $prov = 'auto';
+        if (!in_array($prov, ['auto', 'gigachat', 'yandexgpt', 'pollinations'], true)) $prov = 'auto';
         $vkTok = trim((string)($_POST['vk_bot_token'] ?? ''));
         if ($vkTok !== '' && !preg_match('/^[A-Za-z0-9._-]{40,300}$/', $vkTok)) $errors[] = 'Ключ доступа ВК выглядит некорректно — скопируйте его целиком (Управление → Работа с API → Ключи доступа).';
-        $gbase = trim((string)($_POST['ai_gemini_base'] ?? ''));
-        if ($gbase !== '' && !preg_match('#^https://\S+$#i', $gbase)) $errors[] = 'Базовый URL Gemini должен начинаться с https:// (или оставьте пустым).';
         if (!$errors) {
             set_setting('vk_bot_enabled', isset($_POST['vk_bot_enabled']) ? '1' : '0');
             set_setting('vk_bot_token', $vkTok);
@@ -73,9 +71,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             set_setting('ai_gigachat_token', ''); // сброс кэша токена при смене ключа
             set_setting('ai_yandex_key', trim((string)($_POST['ai_yandex_key'] ?? '')));
             set_setting('ai_yandex_folder', trim((string)($_POST['ai_yandex_folder'] ?? '')));
-            set_setting('ai_openrouter_key', trim((string)($_POST['ai_openrouter_key'] ?? '')));
-            set_setting('ai_gemini_key', trim((string)($_POST['ai_gemini_key'] ?? '')));
-            set_setting('ai_gemini_base', rtrim($gbase, '/'));
+            // ключи удалённых провайдеров больше не используются — чистим настройки
+            set_setting('ai_openrouter_key', '');
+            set_setting('ai_gemini_key', '');
+            set_setting('ai_gemini_base', '');
             set_setting('ai_site_chat', isset($_POST['ai_site_chat']) ? '1' : '0');
             set_setting('ai_site_analysis', isset($_POST['ai_site_analysis']) ? '1' : '0');
             set_setting('ai_prompt', trim((string)($_POST['ai_prompt'] ?? '')));
@@ -356,11 +355,9 @@ admin_header('Настройки', 'settings');
         <label class="fld"><span>Основной ИИ-провайдер</span>
             <select name="ai_provider">
                 <?php $cur = (string)setting('ai_provider', 'auto');
-                $opts = ['auto' => 'Авто: по очереди всё настроенное + безключевой резерв',
+                $opts = ['auto' => 'Авто: GigaChat → YandexGPT → Pollinations (без ключа)',
                          'gigachat' => 'GigaChat (Сбер) — бесплатно, работает в РФ ✦ рекомендую',
                          'yandexgpt' => 'YandexGPT Lite — работает в РФ',
-                         'openrouter' => 'OpenRouter — бесплатные модели (с 2026 ограничения для РФ, запасной)',
-                         'gemini' => 'Google Gemini — из РФ только через прокси!',
                          'pollinations' => 'Pollinations — без ключа (резерв)'];
                 foreach ($opts as $k => $label): ?>
                 <option value="<?= e($k) ?>" <?= $cur === $k ? 'selected' : '' ?>><?= e($label) ?></option>
@@ -373,15 +370,6 @@ admin_header('Настройки', 'settings');
                 <input type="text" name="ai_yandex_key" value="<?= e((string)setting('ai_yandex_key', '')) ?>" placeholder="AQVN…"></label>
             <label class="fld"><span>YandexGPT — Folder ID (каталог)</span>
                 <input type="text" name="ai_yandex_folder" value="<?= e((string)setting('ai_yandex_folder', '')) ?>" placeholder="b1g…"></label>
-        </div>
-        <label class="fld"><span>OpenRouter — API key (запасной; с 2026 регистрация из РФ часто только через VPN)</span>
-            <input type="text" name="ai_openrouter_key" value="<?= e((string)setting('ai_openrouter_key', '')) ?>" placeholder="sk-or-v1-…"></label>
-        <p class="hint">OpenRouter с 2026 года ограничивает Россию: сайт может не пускать без VPN, американские модели (GPT/Claude/Gemini) для РФ-аккаунтов недоступны. Если ключ достали — проверьте кнопкой ниже: ответит llama/deepseek — работает, ошибка 403 — не тратьте время, GigaChat надёжнее.</p>
-        <div class="fld-row">
-            <label class="fld"><span>Gemini — API key (aistudio.google.com/apikey)</span>
-                <input type="text" name="ai_gemini_key" value="<?= e((string)setting('ai_gemini_key', '')) ?>" placeholder="AIza…"></label>
-            <label class="fld"><span>Gemini — базовый URL / прокси (пусто = напрямую, из РФ не работает)</span>
-                <input type="text" name="ai_gemini_base" value="<?= e((string)setting('ai_gemini_base', '')) ?>" placeholder="https://ваш-прокси…"></label>
         </div>
         <label class="fld" style="display:flex;align-items:center;gap:8px">
             <input type="checkbox" name="ai_site_chat" value="1" <?= setting('ai_site_chat', '0') === '1' ? 'checked' : '' ?>>

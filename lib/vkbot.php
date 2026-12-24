@@ -8,8 +8,8 @@ declare(strict_types=1);
  *  - VK Callback API шлёт события на /vkbot.php (подтверждение, новые сообщения);
  *  - бот собирает контекст: база знаний (мини-ответы из админки) + данные сайта
  *    (каталог, цены, тарифы, FAQ, контакты) + история диалога;
- *  - ИИ-провайдер (бесплатные варианты: Pollinations без ключа, Gemini/Groq/
- *    OpenRouter с бесплатным ключом) разворачивает мини-ответ в полный;
+ *  - ИИ-провайдер (GigaChat → YandexGPT → Pollinations без ключа; общий
+ *    движок lib/ai.php, ключи и порядок — в админке «Настройки → ИИ») разворачивает мини-ответ в полный;
  *  - если ИИ недоступен — бот отвечает по базе знаний сам (режим «без ИИ»);
  *  - ответ уходит клиенту через messages.send.
  *
@@ -94,19 +94,6 @@ function vkbot_cfg(string $key): string
 function vkbot_enabled(): bool
 {
     return vkbot_cfg('enabled') === '1' && vkbot_cfg('group_token') !== '';
-}
-
-/** Список ИИ-провайдеров: ключ => [название, подсказка, модель по умолчанию, нужен ли ключ] */
-function vkbot_providers(): array
-{
-    return [
-        'pollinations' => ['Pollinations — бесплатно, без ключа', 'Ничего регистрировать не нужно. Иногда сервис перегружен или добавляет мусор в ответ (бот его вычищает) — для стабильного качества лучше Gemini с бесплатным ключом. Если ИИ не ответил, бот ответит по базе знаний.', 'openai', false],
-        'gemini'       => ['Google Gemini — бесплатный тариф', 'Бесплатный ключ: aistudio.google.com → «Get API key». Лимиты бесплатного тарифа щедрые, качество хорошее. Рекомендуется.', 'gemini-2.0-flash', true],
-        'groq'         => ['Groq — бесплатный тариф', 'Бесплатный ключ: console.groq.com → API Keys. Очень быстрые ответы.', 'llama-3.3-70b-versatile', true],
-        'openrouter'   => ['OpenRouter — бесплатные модели', 'Ключ: openrouter.ai → Keys. Модель по умолчанию бесплатная (суффикс :free).', 'meta-llama/llama-3.3-70b-instruct:free', true],
-        'custom'       => ['Свой OpenAI-совместимый API', 'Любой сервис с форматом /chat/completions: укажите адрес, ключ и модель.', '', true],
-        'none'         => ['Без ИИ — только база знаний', 'Бот сам подбирает подходящий мини-ответ из базы знаний по ключевым словам. Работает всегда и бесплатно, но без развёрнутых формулировок.', '', false],
-    ];
 }
 
 /* =====================================================================
@@ -323,73 +310,24 @@ function vkbot_http_get(string $url, int $timeout = 60): array
 /**
  * Запрос к ИИ. @param array $history [['role'=>'user'|'assistant','text'=>...], ...]
  * @return array{0:?string,1:string,2:string} [ответ, провайдер, ошибка]
+ *
+ * Использует общий движок lib/ai.php: GigaChat → YandexGPT → Pollinations.
+ * Провайдеры и ключи настраиваются в админке: Настройки → ИИ и VK-бот.
  */
 function vkbot_ai(string $question, array $history = []): array
 {
-    $provider = vkbot_cfg('provider');
-    $key      = trim(vkbot_cfg('api_key'));
-    $model    = trim(vkbot_cfg('model'));
-    $system   = vkbot_system_prompt();
-    $providers = vkbot_providers();
-    if ($model === '' && isset($providers[$provider])) $model = $providers[$provider][2];
+    if (vkbot_cfg('provider') === 'none') return [null, 'none', ''];
 
-    $messages = [['role' => 'system', 'content' => $system]];
+    $messages = [];
     foreach (array_slice($history, -6) as $h) {
-        $messages[] = ['role' => $h['role'] === 'assistant' ? 'assistant' : 'user', 'content' => (string)$h['text']];
+        $messages[] = ['role' => $h['role'] === 'assistant' ? 'assistant' : 'user', 'text' => (string)$h['text']];
     }
-    $messages[] = ['role' => 'user', 'content' => $question];
+    $messages[] = ['role' => 'user', 'text' => $question];
 
-    if ($provider === 'none') return [null, 'none', ''];
-
-    if ($provider === 'pollinations') {
-        [$res, $err] = vkbot_http_json('https://text.pollinations.ai/', [
-            'messages' => $messages, 'model' => $model !== '' ? $model : 'openai', 'private' => true,
-        ], [], 60);
-        if ($res !== null && trim($res) !== '' && !str_starts_with(trim($res), '{')) {
-            return [trim($res), 'pollinations', ''];
-        }
-        // запасной путь: GET с одним промптом
-        $prompt = $system . "\n\nВопрос клиента: " . $question . "\nОтветь кратко и по делу.";
-        [$res2, $err2] = vkbot_http_get('https://text.pollinations.ai/' . rawurlencode(mb_substr($prompt, 0, 6000)) . '?model=openai', 60);
-        if ($res2 !== null && trim($res2) !== '') return [trim($res2), 'pollinations', ''];
-        return [null, 'pollinations', trim($err . ' / ' . $err2, ' /')];
-    }
-
-    if ($provider === 'gemini') {
-        if ($key === '') return [null, 'gemini', 'не указан API-ключ'];
-        $contents = [];
-        foreach (array_slice($history, -6) as $h) {
-            $contents[] = ['role' => $h['role'] === 'assistant' ? 'model' : 'user', 'parts' => [['text' => (string)$h['text']]]];
-        }
-        $contents[] = ['role' => 'user', 'parts' => [['text' => $question]]];
-        $url = 'https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode($model) . ':generateContent?key=' . rawurlencode($key);
-        [$res, $err] = vkbot_http_json($url, [
-            'system_instruction' => ['parts' => [['text' => $system]]],
-            'contents' => $contents,
-            'generationConfig' => ['temperature' => 0.4, 'maxOutputTokens' => 700],
-        ], [], 60);
-        if ($res === null) return [null, 'gemini', $err];
-        $j = json_decode($res, true);
-        $text = $j['candidates'][0]['content']['parts'][0]['text'] ?? null;
-        return is_string($text) && trim($text) !== '' ? [trim($text), 'gemini', ''] : [null, 'gemini', 'пустой ответ API'];
-    }
-
-    // OpenAI-совместимые: groq / openrouter / custom
-    $urls = [
-        'groq' => 'https://api.groq.com/openai/v1/chat/completions',
-        'openrouter' => 'https://openrouter.ai/api/v1/chat/completions',
-        'custom' => trim(vkbot_cfg('custom_url')),
-    ];
-    $url = $urls[$provider] ?? '';
-    if ($url === '') return [null, $provider, 'неизвестный провайдер'];
-    if ($key === '') return [null, $provider, 'не указан API-ключ'];
-    [$res, $err] = vkbot_http_json($url, [
-        'model' => $model, 'messages' => $messages, 'temperature' => 0.4, 'max_tokens' => 700,
-    ], ['Authorization: Bearer ' . $key], 60);
-    if ($res === null) return [null, $provider, $err];
-    $j = json_decode($res, true);
-    $text = $j['choices'][0]['message']['content'] ?? null;
-    return is_string($text) && trim($text) !== '' ? [trim($text), $provider, ''] : [null, $provider, 'пустой ответ API'];
+    require_once __DIR__ . '/ai.php';
+    $res = ai_reply($messages, vkbot_system_prompt());
+    if (!empty($res['ok'])) return [(string)$res['text'], (string)$res['provider'], ''];
+    return [null, '', implode(' | ', (array)($res['errors'] ?? []))];
 }
 
 /* =====================================================================
