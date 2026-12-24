@@ -389,4 +389,531 @@
     });
     if (modal.querySelector('.mt-alert')) mtOpen();
   }
+
+  /* ============================================================
+     7. Мини-игра «Аура-раннер» — в духе динозаврика Chrome
+     ============================================================ */
+  var gcv = doc.getElementById('mtGameCanvas');
+  if (gcv && gcv.getContext) {
+    (function () {
+      var ctx = gcv.getContext('2d', { alpha: true });
+      if (!ctx) return;
+
+      var scoreEl   = doc.getElementById('mtGameScore');
+      var bestEl    = doc.getElementById('mtGameBest');
+      var restartEl = doc.getElementById('mtGameRestart');
+      var BEST_KEY  = 'aura_mt_best';
+
+      var best = 0;
+      try { best = parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0; } catch (e) {}
+      if (bestEl) bestEl.textContent = String(best);
+
+      var W = 0, H = 0, DPR = 1, S = 1, GROUND = 0, PCX = 0;
+      var PW = 22, PH = 24, STAR_R = 13;
+      var GRAV = 2300, JUMP_V = 600;
+
+      var state = 'idle';                       /* idle | run | over */
+      var time = 0, last = 0, raf = 0;
+      var hidden = false, onScreen = true;
+
+      var speed = 320, baseSpeed = 320, maxSpeed = 700;
+      var dist = 0, score = 0, orbScore = 0, finalScore = 0;
+      var jumpH = 0, vy = 0, onGround = true, holdJump = false, pRot = 0;
+      var spawnIn = 0, orbIn = 0, groundOff = 0, overAt = -10;
+      var obstacles = [], orbs = [], sparks = [], stars = [];
+
+      function rnd(a, b) { return a + Math.random() * (b - a); }
+
+      /* ---------- размеры ---------- */
+      function resize() {
+        var rc = gcv.getBoundingClientRect();
+        W = Math.max(240, Math.round(rc.width || 640));
+        H = Math.max(110, Math.round(rc.height || 160));
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        gcv.width = Math.round(W * DPR);
+        gcv.height = Math.round(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+        S = Math.max(0.78, Math.min(1.12, H / 160));
+        GROUND = Math.round(H - 26 * S);
+        PCX = Math.round(W * 0.16);
+        PW = 22 * S; PH = 24 * S; STAR_R = 13 * S;
+        GRAV = 2300 * S; JUMP_V = 600 * S;
+        baseSpeed = Math.max(235, Math.min(440, W * 0.5));
+        maxSpeed = baseSpeed * 2.15;
+
+        stars = [];
+        for (var i = 0; i < 22; i++) {
+          stars.push({
+            x: Math.random() * W,
+            y: Math.random() * Math.max(20, GROUND - 30 * S),
+            r: 0.5 + Math.random() * 1.1,
+            tw: Math.random() * 6.283
+          });
+        }
+        draw();
+      }
+
+      /* ---------- цикл ---------- */
+      function ensureLoop() {
+        if (raf || hidden || !onScreen) return;
+        last = performance.now();
+        raf = requestAnimationFrame(frame);
+      }
+      function stopLoop() {
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      }
+      function syncLoop() {
+        if (hidden || !onScreen || (state === 'idle' && reduced)) { stopLoop(); return; }
+        ensureLoop();
+      }
+
+      /* ---------- управление состоянием ---------- */
+      function start() {
+        state = 'run';
+        score = 0; orbScore = 0; dist = 0; finalScore = 0;
+        jumpH = 0; vy = 0; onGround = true; holdJump = false; pRot = 0;
+        speed = baseSpeed; groundOff = 0;
+        spawnIn = speed * 0.9 + 130 * S;
+        orbIn = 0.8;
+        obstacles.length = 0; orbs.length = 0; sparks.length = 0;
+        if (scoreEl) scoreEl.textContent = '0';
+        ensureLoop();
+      }
+
+      function jump() {
+        if (state !== 'run' || !onGround) return;
+        vy = JUMP_V; onGround = false; holdJump = true;
+        puff(PCX, GROUND, 265, 7);
+      }
+
+      function die() {
+        if (state !== 'run') return;
+        state = 'over'; overAt = time; finalScore = score;
+        var cx = PCX, cy = GROUND - jumpH - PH / 2;
+        puff(cx, cy, 265, 18);
+        puff(cx, cy, 190, 10);
+        if (score > best) {
+          best = score;
+          try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) {}
+          if (bestEl) bestEl.textContent = String(best);
+        }
+      }
+
+      /* ---------- частицы ---------- */
+      function puff(x, y, hue, n) {
+        for (var i = 0; i < n; i++) {
+          if (sparks.length > 140) return;
+          var a = Math.random() * 6.283, sp = rnd(30, 150) * S;
+          sparks.push({
+            x: x, y: y,
+            vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 30 * S,
+            life: rnd(0.3, 0.75), max: 0.75,
+            hue: hue + rnd(-24, 24), size: rnd(1.1, 2.4) * S
+          });
+        }
+      }
+
+      /* ---------- препятствия и искры ---------- */
+      function spawnObstacle() {
+        var cluster = Math.random() > 0.72;
+        obstacles.push({
+          x: W + 24,
+          w: (cluster ? rnd(26, 34) : rnd(14, 20)) * S,
+          h: (cluster ? rnd(30, 40) : rnd(24, 42)) * S,
+          cluster: cluster
+        });
+      }
+      function spawnOrbs() {
+        var n = Math.random() > 0.55 ? 3 : 1;
+        var top = rnd(44, 86) * S, gap = 30 * S;
+        for (var i = 0; i < n; i++) {
+          var arch = n > 1 ? Math.sin((i / (n - 1)) * Math.PI) * 16 * S : 0;
+          orbs.push({ x: W + 30 + i * gap, y: GROUND - top - arch, t: Math.random() * 6.283 });
+        }
+      }
+      function playerBox() {
+        var top = GROUND - jumpH - PH;
+        return {
+          l: PCX - PW / 2 + 5 * S, r: PCX + PW / 2 - 5 * S,
+          t: top + 4 * S, b: top + PH - 3 * S,
+          cx: PCX, cy: top + PH / 2
+        };
+      }
+
+      /* ---------- физика и логика ---------- */
+      function update(dt) {
+        var i;
+
+        if (state === 'run') {
+          speed = Math.min(maxSpeed, speed + 9 * dt);
+          dist += speed * dt;
+          groundOff += speed * dt;
+
+          if (!onGround) {
+            vy -= (holdJump && vy > 0 ? GRAV * 0.78 : GRAV) * dt;
+            jumpH += vy * dt;
+            if (jumpH <= 0) {
+              jumpH = 0; vy = 0; onGround = true; holdJump = false;
+              puff(PCX, GROUND, 265, 5);
+            }
+            if (sparks.length < 90) {
+              sparks.push({
+                x: PCX + rnd(-4, 4) * S, y: GROUND - jumpH - PH / 2 + rnd(-5, 5) * S,
+                vx: -speed * 0.16 + rnd(-12, 12), vy: rnd(-8, 22),
+                life: rnd(0.16, 0.34), max: 0.34,
+                hue: rnd(185, 280), size: rnd(0.9, 1.9) * S
+              });
+            }
+          }
+          if (onGround) pRot += (Math.sin(time * 2.2) * 0.16 - pRot) * Math.min(1, dt * 9);
+          else pRot += 5.4 * dt;
+
+          var pb = playerBox();
+
+          spawnIn -= speed * dt;
+          if (spawnIn <= 0) {
+            spawnObstacle();
+            spawnIn = speed * (0.82 + Math.random() * 0.5) + 70 * S;
+          }
+          orbIn -= dt;
+          if (orbIn <= 0) { spawnOrbs(); orbIn = rnd(1.5, 3.1); }
+
+          for (i = obstacles.length - 1; i >= 0; i--) {
+            var o = obstacles[i];
+            o.x -= speed * dt;
+            if (o.x + o.w < -24) { obstacles.splice(i, 1); continue; }
+            if (pb.r > o.x + 3 * S && pb.l < o.x + o.w - 3 * S && pb.b > GROUND - o.h * 0.9) {
+              die();
+              return;
+            }
+          }
+
+          for (i = orbs.length - 1; i >= 0; i--) {
+            var b = orbs[i];
+            b.x -= speed * dt; b.t += dt;
+            if (b.x < -28) { orbs.splice(i, 1); continue; }
+            if (Math.abs(b.x - pb.cx) < 17 * S && Math.abs(b.y - pb.cy) < 19 * S) {
+              orbs.splice(i, 1); orbScore += 5;
+              puff(b.x, b.y, 190, 10);
+            }
+          }
+
+          score = Math.floor(dist / 12) + orbScore;
+          if (scoreEl) scoreEl.textContent = String(score);
+        }
+
+        for (i = sparks.length - 1; i >= 0; i--) {
+          var s = sparks[i];
+          s.life -= dt;
+          if (s.life <= 0) { sparks.splice(i, 1); continue; }
+          s.x += s.vx * dt; s.y += s.vy * dt;
+          s.vy += 560 * S * dt;
+          s.vx *= 1 - Math.min(0.9, 1.8 * dt);
+        }
+      }
+
+      /* ---------- отрисовка ---------- */
+      function drawObstacle(o) {
+        var x = o.x, w = o.w, h = o.h, k = w * 0.52;
+        var lg = ctx.createLinearGradient(0, GROUND - h, 0, GROUND);
+        lg.addColorStop(0, 'rgba(196,181,253,.94)');
+        lg.addColorStop(.45, 'rgba(139,92,246,.74)');
+        lg.addColorStop(1, 'rgba(34,211,238,.4)');
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(139,92,246,.75)';
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = lg;
+        ctx.beginPath();
+        ctx.moveTo(x, GROUND);
+        if (!o.cluster) {
+          ctx.lineTo(x + w * 0.22, GROUND - h * 0.68);
+          ctx.lineTo(x + w * 0.5, GROUND - h);
+          ctx.lineTo(x + w * 0.78, GROUND - h * 0.68);
+        } else {
+          ctx.lineTo(x + k * 0.3, GROUND - h * 0.62);
+          ctx.lineTo(x + k * 0.56, GROUND - h * 0.86);
+          ctx.lineTo(x + k * 0.9, GROUND - h * 0.5);
+          ctx.lineTo(x + k * 1.2, GROUND - h);
+          ctx.lineTo(x + k * 1.62, GROUND - h * 0.55);
+          ctx.lineTo(x + w, GROUND - h * 0.3);
+        }
+        ctx.lineTo(x + w, GROUND);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(233,213,255,.55)';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        if (!o.cluster) {
+          ctx.moveTo(x + w * 0.5, GROUND - h);
+          ctx.lineTo(x + w * 0.78, GROUND - h * 0.68);
+        } else {
+          ctx.moveTo(x + k * 1.2, GROUND - h);
+          ctx.lineTo(x + k * 1.62, GROUND - h * 0.55);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawStar(cx, cy, R, rot) {
+        var gr = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 2.7);
+        gr.addColorStop(0, 'rgba(196,181,253,.5)');
+        gr.addColorStop(.42, 'rgba(139,92,246,.24)');
+        gr.addColorStop(1, 'rgba(139,92,246,0)');
+        ctx.fillStyle = gr;
+        ctx.beginPath(); ctx.arc(cx, cy, R * 2.7, 0, 6.283); ctx.fill();
+
+        var lg = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+        lg.addColorStop(0, '#ffffff');
+        lg.addColorStop(.45, '#c4b5fd');
+        lg.addColorStop(1, '#22d3ee');
+        ctx.save();
+        ctx.shadowColor = 'rgba(139,92,246,.9)';
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = lg;
+        ctx.beginPath();
+        for (var i = 0; i < 8; i++) {
+          var a = rot + i * Math.PI / 4;
+          var rr = (i % 2 === 0) ? R : R * 0.34;
+          var px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function centerText(txt, x, y, font, color, glow) {
+        ctx.save();
+        ctx.font = font;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        if (glow) { ctx.shadowColor = glow; ctx.shadowBlur = 16; }
+        ctx.fillStyle = color;
+        ctx.fillText(txt, x, y);
+        ctx.restore();
+      }
+
+      function drawIdle() {
+        var fs = Math.max(11, Math.min(15, W * 0.022));
+        var y = Math.round(H * 0.36);
+        var pulse = reduced ? 0.9 : 0.72 + 0.28 * Math.sin(time * 2.4);
+        centerText('нажми, чтобы играть', W / 2, y,
+          '600 ' + fs + 'px Unbounded, Manrope, sans-serif',
+          'rgba(242,242,248,' + pulse.toFixed(3) + ')', 'rgba(139,92,246,.85)');
+        centerText('пробел / клик / тап — прыжок', W / 2, y + fs + 12,
+          '600 ' + Math.max(9, fs - 3) + 'px Manrope, system-ui, sans-serif', 'rgba(154,154,176,.95)');
+      }
+
+      function drawOver() {
+        ctx.fillStyle = 'rgba(6,6,13,.66)';
+        ctx.fillRect(0, 0, W, H);
+
+        var fs = Math.max(14, Math.min(21, W * 0.031));
+        var y = Math.round(H * 0.34);
+
+        var lg = ctx.createLinearGradient(W * 0.28, 0, W * 0.72, 0);
+        lg.addColorStop(0, '#fbfaff');
+        lg.addColorStop(.5, '#c4b5fd');
+        lg.addColorStop(1, '#22d3ee');
+        ctx.save();
+        ctx.font = '700 ' + fs + 'px Unbounded, Manrope, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.shadowColor = 'rgba(139,92,246,.8)';
+        ctx.shadowBlur = 18;
+        ctx.fillStyle = lg;
+        ctx.fillText('игра окончена', W / 2, y);
+        ctx.restore();
+
+        centerText('счёт ' + finalScore + '  ·  рекорд ' + best, W / 2, y + fs + 13,
+          '700 ' + Math.max(10, fs - 5) + 'px Manrope, system-ui, sans-serif', 'rgba(196,181,253,.95)');
+
+        var blink = reduced ? 0.85 : 0.55 + 0.45 * Math.sin(time * 3.2);
+        centerText('нажми или пробел — ещё раз', W / 2, y + fs * 2 + 22,
+          '600 ' + Math.max(9, fs - 7) + 'px Manrope, system-ui, sans-serif',
+          'rgba(154,154,176,' + blink.toFixed(3) + ')');
+      }
+
+      function draw() {
+        var i;
+        ctx.clearRect(0, 0, W, H);
+
+        /* далёкие звёзды */
+        for (i = 0; i < stars.length; i++) {
+          var st = stars[i];
+          var sa = 0.16 + 0.24 * (0.5 + 0.5 * Math.sin(time * 1.4 + st.tw));
+          ctx.fillStyle = 'rgba(196,181,253,' + sa.toFixed(3) + ')';
+          ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, 6.283); ctx.fill();
+        }
+
+        /* движущаяся сетка */
+        var step = 48 * S, off = groundOff % step;
+        ctx.strokeStyle = 'rgba(139,92,246,.09)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (var gx = -off; gx < W + step; gx += step) {
+          ctx.moveTo(gx, 0); ctx.lineTo(gx, GROUND);
+        }
+        ctx.stroke();
+
+        /* свечение у горизонта */
+        var hg = ctx.createLinearGradient(0, GROUND - 46 * S, 0, GROUND);
+        hg.addColorStop(0, 'rgba(139,92,246,0)');
+        hg.addColorStop(1, 'rgba(139,92,246,.17)');
+        ctx.fillStyle = hg;
+        ctx.fillRect(0, GROUND - 46 * S, W, 46 * S);
+
+        /* земля */
+        var gl = ctx.createLinearGradient(0, 0, W, 0);
+        gl.addColorStop(0, 'rgba(139,92,246,.25)');
+        gl.addColorStop(.55, 'rgba(139,92,246,.85)');
+        gl.addColorStop(1, 'rgba(34,211,238,.9)');
+        ctx.fillStyle = gl;
+        ctx.fillRect(0, GROUND, W, 2);
+        ctx.fillStyle = 'rgba(6,6,13,.6)';
+        ctx.fillRect(0, GROUND + 2, W, Math.max(0, H - GROUND - 2));
+
+        /* осколки */
+        for (i = 0; i < obstacles.length; i++) drawObstacle(obstacles[i]);
+
+        /* искры-собирашки */
+        for (i = 0; i < orbs.length; i++) {
+          var b = orbs[i];
+          var pul = 0.5 + 0.5 * Math.sin(time * 4 + b.t);
+          var og = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, 15 * S);
+          og.addColorStop(0, 'rgba(103,232,249,' + (0.5 + 0.25 * pul).toFixed(3) + ')');
+          og.addColorStop(1, 'rgba(34,211,238,0)');
+          ctx.fillStyle = og;
+          ctx.beginPath(); ctx.arc(b.x, b.y, 15 * S, 0, 6.283); ctx.fill();
+          ctx.fillStyle = 'rgba(224,252,255,.95)';
+          ctx.beginPath(); ctx.arc(b.x, b.y, 3.2 * S + pul * 0.8 * S, 0, 6.283); ctx.fill();
+        }
+
+        /* частицы */
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (i = 0; i < sparks.length; i++) {
+          var sp = sparks[i];
+          var k = Math.max(0, sp.life / sp.max);
+          ctx.fillStyle = 'hsla(' + sp.hue.toFixed(0) + ',95%,74%,' + (0.85 * k).toFixed(3) + ')';
+          ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.size * (0.4 + 0.6 * k), 0, 6.283); ctx.fill();
+        }
+        ctx.restore();
+
+        /* игрок — звезда */
+        var bob = (state === 'idle' && !reduced) ? Math.sin(time * 2.2) * 2.2 * S : 0;
+        drawStar(PCX, GROUND - jumpH - PH / 2 + bob, STAR_R, pRot);
+
+        if (state === 'idle') drawIdle();
+        else if (state === 'over') drawOver();
+      }
+
+      function frame(now) {
+        raf = 0;
+        if (hidden || !onScreen) return;
+        var dt = (now - last) / 1000;
+        last = now;
+        if (!(dt > 0)) dt = 0.016;
+        if (dt > 0.05) dt = 0.05;
+        time += dt;
+        update(dt);
+        draw();
+        if (state !== 'idle' || !reduced) raf = requestAnimationFrame(frame);
+      }
+
+      /* ---------- ввод ---------- */
+      function press(e) {
+        if (e && e.preventDefault) e.preventDefault();
+        try { gcv.focus({ preventScroll: true }); } catch (err) { try { gcv.focus(); } catch (e2) {} }
+        if (state === 'idle') { start(); jump(); return; }
+        if (state === 'over') {
+          if (time - overAt > 0.45) { start(); jump(); }
+          return;
+        }
+        jump();
+      }
+      function release() { holdJump = false; }
+
+      if (window.PointerEvent) {
+        gcv.addEventListener('pointerdown', press);
+        gcv.addEventListener('pointerleave', release);
+        window.addEventListener('pointerup', release, { passive: true });
+        window.addEventListener('pointercancel', release, { passive: true });
+      } else {
+        gcv.addEventListener('mousedown', press);
+        gcv.addEventListener('touchstart', press, { passive: false });
+        window.addEventListener('mouseup', release, { passive: true });
+        window.addEventListener('touchend', release, { passive: true });
+        window.addEventListener('touchcancel', release, { passive: true });
+      }
+      gcv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+      function keyName(e) {
+        var k = e.code || e.key || '';
+        if (k === ' ') k = 'Space';
+        else if (k === 'Up') k = 'ArrowUp';
+        else if (k === 'w' || k === 'W' || k === 'ц' || k === 'Ц') k = 'KeyW';
+        else if (k === 'r' || k === 'R' || k === 'к' || k === 'К') k = 'KeyR';
+        return k;
+      }
+
+      gcv.addEventListener('keydown', function (e) {
+        var k = keyName(e);
+        if (k === 'Space' || k === 'ArrowUp' || k === 'KeyW' || k === 'Enter') {
+          e.preventDefault();
+          if (e.repeat) return;
+          if (state === 'over') {
+            if (time - overAt > 0.45) { start(); jump(); }
+            return;
+          }
+          if (state === 'idle') start();
+          jump();
+          holdJump = true;
+        } else if (k === 'KeyR') {
+          e.preventDefault();
+          start();
+        }
+      });
+      gcv.addEventListener('keyup', function (e) {
+        var k = keyName(e);
+        if (k === 'Space' || k === 'ArrowUp' || k === 'KeyW' || k === 'Enter') holdJump = false;
+      });
+
+      if (restartEl) {
+        restartEl.addEventListener('click', function () {
+          start();
+          try { gcv.focus({ preventScroll: true }); } catch (err) {}
+        });
+      }
+
+      /* ---------- паузы, видимость, ресайз ---------- */
+      doc.addEventListener('visibilitychange', function () {
+        hidden = doc.hidden;
+        syncLoop();
+      });
+      if (window.IntersectionObserver) {
+        try {
+          new IntersectionObserver(function (ents) {
+            onScreen = ents[0].isIntersecting;
+            syncLoop();
+          }, { threshold: 0.05 }).observe(gcv);
+        } catch (e) {}
+      }
+      window.addEventListener('resize', function () {
+        resize();
+        syncLoop();
+      }, { passive: true });
+      if (doc.fonts && doc.fonts.ready) {
+        doc.fonts.ready.then(function () { if (state === 'idle') draw(); });
+      }
+
+      resize();
+      syncLoop();
+    })();
+  }
 })();

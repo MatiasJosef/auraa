@@ -168,6 +168,29 @@ function maintenance_render(?string $error = null): void
 
     <div class="mt-scan" aria-hidden="true"><i></i></div>
 
+    <section class="mt-game" id="mtGame" aria-label="Мини-игра «Аура-раннер»">
+        <div class="mt-game-head">
+            <div class="mt-game-title">
+                <span class="mt-game-badge">мини-игра</span>
+                <b>Аура-раннер</b>
+            </div>
+            <div class="mt-game-stats">
+                <div class="mt-game-stat"><span>счёт</span><b id="mtGameScore">0</b></div>
+                <div class="mt-game-stat mt-game-stat--best"><span>рекорд</span><b id="mtGameBest">0</b></div>
+            </div>
+        </div>
+        <div class="mt-game-stage">
+            <canvas id="mtGameCanvas" tabindex="0" role="application" aria-label="Мини-игра «Аура-раннер»: перепрыгивайте осколки и собирайте искры. Пробел, клик или тап — прыжок, удерживайте — выше."></canvas>
+        </div>
+        <div class="mt-game-foot">
+            <span class="mt-game-hint">пробел / клик / тап — прыжок · удерживай — выше</span>
+            <button class="mt-game-restart" id="mtGameRestart" type="button">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                заново
+            </button>
+        </div>
+    </section>
+
 </main>
 
 <footer class="mt-foot">
