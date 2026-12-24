@@ -327,7 +327,7 @@ section{padding:104px 0}
 .empty span{display:block;font-size:38px;margin-bottom:14px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 
 .process{background:linear-gradient(180deg,transparent,rgba(139,92,246,.045) 30%,transparent)}
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
 .step{
   background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);padding:28px 24px;
   transition:transform .35s var(--ease),border-color .35s;
@@ -455,6 +455,7 @@ section{padding:104px 0}
   .hero-visual{height:460px;max-width:620px;margin-inline:auto;width:100%}
   .cards-grid{grid-template-columns:repeat(2,1fr)}
   .steps{grid-template-columns:repeat(2,1fr)}
+  .steps .step:last-child:nth-child(odd){grid-column:1/-1}
   .custom-panel{grid-template-columns:1fr;gap:34px;padding:40px 32px}
 }
 @media (max-width:680px){

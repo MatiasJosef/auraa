@@ -384,7 +384,7 @@ $auraBlocks = [
                 <p><?= te('proc_sub') ?></p>
             </div>
             <div class="steps">
-                <?php for ($s = 1; $s <= 4; $s++): ?>
+                <?php for ($s = 1; $s <= 3; $s++): ?>
                 <div class="step reveal" style="--d:<?= ($s - 1) * .1 ?>s"><span class="step-num">0<?= $s ?></span><h3><?= te("step{$s}_t") ?></h3><p><?= te("step{$s}_d") ?></p></div>
                 <?php endfor; ?>
             </div>
