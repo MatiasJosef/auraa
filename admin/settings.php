@@ -359,7 +359,7 @@ admin_header('Настройки', 'settings');
                 $opts = ['auto' => 'Авто: по очереди всё настроенное + безключевой резерв',
                          'gigachat' => 'GigaChat (Сбер) — бесплатно, работает в РФ ✦ рекомендую',
                          'yandexgpt' => 'YandexGPT Lite — работает в РФ',
-                         'openrouter' => 'OpenRouter — бесплатные модели, доступен из РФ',
+                         'openrouter' => 'OpenRouter — бесплатные модели (с 2026 ограничения для РФ, запасной)',
                          'gemini' => 'Google Gemini — из РФ только через прокси!',
                          'pollinations' => 'Pollinations — без ключа (резерв)'];
                 foreach ($opts as $k => $label): ?>
@@ -374,8 +374,9 @@ admin_header('Настройки', 'settings');
             <label class="fld"><span>YandexGPT — Folder ID (каталог)</span>
                 <input type="text" name="ai_yandex_folder" value="<?= e((string)setting('ai_yandex_folder', '')) ?>" placeholder="b1g…"></label>
         </div>
-        <label class="fld"><span>OpenRouter — API key (openrouter.ai → Keys, бесплатно)</span>
+        <label class="fld"><span>OpenRouter — API key (запасной; с 2026 регистрация из РФ часто только через VPN)</span>
             <input type="text" name="ai_openrouter_key" value="<?= e((string)setting('ai_openrouter_key', '')) ?>" placeholder="sk-or-v1-…"></label>
+        <p class="hint">OpenRouter с 2026 года ограничивает Россию: сайт может не пускать без VPN, американские модели (GPT/Claude/Gemini) для РФ-аккаунтов недоступны. Если ключ достали — проверьте кнопкой ниже: ответит llama/deepseek — работает, ошибка 403 — не тратьте время, GigaChat надёжнее.</p>
         <div class="fld-row">
             <label class="fld"><span>Gemini — API key (aistudio.google.com/apikey)</span>
                 <input type="text" name="ai_gemini_key" value="<?= e((string)setting('ai_gemini_key', '')) ?>" placeholder="AIza…"></label>

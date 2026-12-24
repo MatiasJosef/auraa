@@ -7,7 +7,9 @@ declare(strict_types=1);
  * Провайдеры (все работают из России или не требуют ключа):
  *  - gigachat    — Сбер GigaChat, бесплатный тариф «для физических лиц», работает в РФ без VPN;
  *  - yandexgpt   — YandexGPT Lite (Yandex Cloud), работает в РФ, нужен Api-ключ + folder id;
- *  - openrouter  — OpenRouter, бесплатные модели (:free), доступен из РФ;
+ *  - openrouter  — OpenRouter, бесплатные модели (:free). С 2026 года ограничения для РФ:
+ *                  регистрация часто только через VPN, американские модели недоступны,
+ *                  возможен отказ по IP — используйте как запасной, не основной;
  *  - gemini      — Google Gemini (ВАЖНО: из РФ напрямую НЕ работает — нужен зарубежный
  *                  прокси-адрес в поле «Базовый URL», либо хостинг вне РФ);
  *  - pollinations— Pollinations.ai, вообще без ключа, резервный вариант.
@@ -314,7 +316,7 @@ function ai_call_openrouter(array $messages, string $system): array
         $text = ai_openai_extract($body);
         if ($code === 200 && $text !== '') return [true, $text];
         $last = 'OpenRouter (' . $model . ') HTTP ' . $code . ' ' . mb_substr($body, 0, 150);
-        if ($code === 401) break; // неверный ключ — дальше пробовать нет смысла
+        if ($code === 401 || $code === 403) break; // неверный ключ или регион-блок — дальше пробовать нет смысла
     }
     return [false, $last];
 }
