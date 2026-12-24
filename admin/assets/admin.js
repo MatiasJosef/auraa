@@ -264,3 +264,16 @@
   /* Если открыт раздел из свёрнутой группы — раскрываем её сразу */
   if (list.querySelector('a.active')) setOpen(true);
 })();
+
+/* ---------- пункт «VK-бот» в меню: гарантированно, при любой версии разметки ---------- */
+(() => {
+  const nav = document.querySelector('.adm-nav');
+  if (!nav || nav.querySelector('a[href="/admin/vkbot"], a[href="/admin/vkbot.php"]')) return;
+  const a = document.createElement('a');
+  a.href = '/admin/vkbot';
+  a.innerHTML = '<i>\u2706</i> VK-\u0431\u043e\u0442';
+  if (/\/admin\/vkbot(\.php)?/.test(location.pathname)) a.className = 'active';
+  const settings = nav.querySelector('a[href="/admin/settings"], a[href="/admin/settings.php"]');
+  if (settings && settings.parentElement === nav) nav.insertBefore(a, settings);
+  else nav.appendChild(a);
+})();

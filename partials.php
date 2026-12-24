@@ -88,6 +88,7 @@ function admin_header(string $title, string $active): void
             <?php if (admin_can('guard')): ?><a href="/admin/guard" class="<?= $active === 'guard' ? 'active' : '' ?>"><i>⛨</i> Защита демо</a><?php endif; ?>
             <?php if (admin_can('stats')): ?><a href="/admin/stats" class="<?= $active === 'stats' ? 'active' : '' ?>"><i>◔</i> Статистика</a><?php endif; ?>
             <?php if (admin_can('texts')): ?><a href="/admin/texts" class="<?= $active === 'texts' ? 'active' : '' ?>"><i>✎</i> Тексты сайта</a><?php endif; ?>
+            <?php if (admin_can('vkbot')): ?><a href="/admin/vkbot" class="<?= $active === 'vkbot' ? 'active' : '' ?>"><i>✆</i> VK-бот</a><?php endif; ?>
             <?php if (admin_can('settings')): ?><a href="/admin/settings" class="<?= $active === 'settings' ? 'active' : '' ?>"><i>⚙</i> Настройки</a><?php endif; ?>
         </nav>
         <div class="adm-side-foot">
