@@ -118,6 +118,24 @@ $bodyClass = trim(($salesOpen ? '' : 'has-pause') . ' ' . ($ny ? 'ny' : ''));
 <link rel="preload" as="image" href="/uploads/seed/coffee.jpg" fetchpriority="high">
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
 <link rel="stylesheet" href="/assets/css/style.min.css?v=<?= @filemtime(__DIR__ . '/assets/css/style.min.css') ?: 1 ?>">
+<?php
+/* Микроразметка FAQPage для поисковиков — строится из тех же вопросов, что видит посетитель. */
+$faqLd = [];
+for ($i = 1; $i <= 11; $i++) {
+    $q = trim((string)t("faq{$i}_q"));
+    if ($q === '') continue;
+    $plain = static function (string $s): string {
+        return trim((string)preg_replace('/\s+/u', ' ', str_replace(['[br]', '[b]', '[/b]', '[i]', '[/i]', '[grad]', '[/grad]'], ' ', $s)));
+    };
+    $faqLd[] = [
+        '@type'          => 'Question',
+        'name'           => $plain($q),
+        'acceptedAnswer' => ['@type' => 'Answer', 'text' => $plain((string)t("faq{$i}_a"))],
+    ];
+}
+if ($faqLd): ?>
+<script type="application/ld+json"><?= json_encode(['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => $faqLd], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
+<?php endif; ?>
 <?php metrika_snippet(); ?>
 </head>
 <body class="<?= e($bodyClass) ?>">
@@ -519,13 +537,16 @@ $auraBlocks = [
                 <h2><?= te('faq_title') ?></h2>
             </div>
             <div class="faq-list">
-                <?php for ($i = 1; $i <= 5; $i++): if (trim(t("faq{$i}_q")) === '') continue; ?>
+                <?php for ($i = 1; $i <= 11; $i++): if (trim(t("faq{$i}_q")) === '') continue; ?>
                 <div class="faq-item reveal">
                     <button class="faq-q" aria-expanded="false"><?= te("faq{$i}_q") ?><span class="faq-ico"></span></button>
-                    <div class="faq-a"><p><?= te("faq{$i}_a") ?></p></div>
+                    <div class="faq-a"><p><?= tr("faq{$i}_a") ?></p></div>
                 </div>
                 <?php endfor; ?>
             </div>
+            <?php if (trim((string)t('faq_note')) !== ''): ?>
+            <p class="faq-note reveal"><?= tr('faq_note') ?> <a href="#connect">Задать вопрос <span aria-hidden="true">→</span></a></p>
+            <?php endif; ?>
         </div>
     </section>
     <?php },

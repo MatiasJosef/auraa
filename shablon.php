@@ -196,6 +196,7 @@ aura_top($v, [
                     </ul>
 
                     <p class="modal-legal">Оформляя заказ, вы принимаете <a href="/offer" target="_blank" rel="noopener">публичную оферту</a> и <a href="/privacy" target="_blank" rel="noopener">политику конфиденциальности</a>.</p>
+                    <p class="sh-faq-link"><a href="/#faq">Частые вопросы о покупке, правках и хостинге <span aria-hidden="true">→</span></a></p>
                 </div>
             </aside>
         </div>

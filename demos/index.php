@@ -86,6 +86,36 @@ aura_top($v, [
     </div>
 </section>
 
+<section class="dm-steps" aria-label="<?= e(t('demos_steps_title')) ?>">
+    <div class="wrap">
+        <div class="sec-head center reveal">
+            <span class="kicker"><?= te('demos_steps_kicker') ?></span>
+            <h2><?= te('demos_steps_title') ?></h2>
+            <p><?= te('demos_steps_sub') ?></p>
+        </div>
+        <div class="dm-steps-grid reveal">
+            <div class="dm-step">
+                <span class="dm-step-n">01</span>
+                <b><?= te('demos_step1_t') ?></b>
+                <p><?= te('demos_step1_d') ?></p>
+            </div>
+            <div class="dm-step">
+                <span class="dm-step-n">02</span>
+                <b><?= te('demos_step2_t') ?></b>
+                <p><?= te('demos_step2_d') ?></p>
+            </div>
+            <div class="dm-step">
+                <span class="dm-step-n">03</span>
+                <b><?= te('demos_step3_t') ?></b>
+                <p><?= te('demos_step3_d') ?></p>
+            </div>
+        </div>
+        <?php if (trim((string)t('demos_note')) !== ''): ?>
+        <p class="dm-steps-note reveal"><?= tr('demos_note') ?> <a href="/#faq">Открыть вопросы и ответы <span aria-hidden="true">→</span></a></p>
+        <?php endif; ?>
+    </div>
+</section>
+
 <?php
 aura_connect($v, ['cta' => true]);
 aura_bottom($v, <<<'HTML'

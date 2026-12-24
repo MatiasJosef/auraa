@@ -1051,3 +1051,34 @@ body.lightbox-open{overflow:hidden}
   .wm-nav{width:34px;height:34px;font-size:20px}
   .wm-zoom{padding:6px 10px;font-size:11px}
 }
+
+/* ---------- примечание под FAQ + блок «как забрать» в каталоге ---------- */
+.faq-note{
+  margin-top:24px;text-align:center;font-size:14.5px;color:var(--mut);line-height:1.65;
+}
+.faq-note a{color:var(--c);font-weight:600;white-space:nowrap;transition:color .2s}
+.faq-note a:hover{color:var(--tx)}
+.dm-steps{padding:34px 0 8px}
+.dm-steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px}
+.dm-step{
+  position:relative;padding:22px 22px 20px;border-radius:var(--r-lg);border:1px solid var(--line);
+  background:linear-gradient(160deg,var(--panel),var(--panel2));
+  transition:border-color .3s,transform .3s;
+}
+.dm-step:hover{border-color:rgba(139,92,246,.42);transform:translateY(-2px)}
+.dm-step-n{
+  display:inline-block;font-family:Unbounded,Manrope,sans-serif;font-size:12px;font-weight:700;letter-spacing:.08em;
+  background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:10px;
+}
+.dm-step b{display:block;font-size:15.5px;font-weight:700;margin-bottom:7px}
+.dm-step p{color:var(--mut);font-size:13.5px;line-height:1.65}
+.dm-steps-note{margin-top:22px;text-align:center;font-size:14.5px;color:var(--mut);line-height:1.65}
+.dm-steps-note a{color:var(--c);font-weight:600;white-space:nowrap;transition:color .2s}
+.dm-steps-note a:hover{color:var(--tx)}
+.sh-faq-link{margin-top:14px;font-size:13px;line-height:1.5}
+.sh-faq-link a{color:var(--c);font-weight:600;transition:color .2s}
+.sh-faq-link a:hover{color:var(--tx)}
+@media (max-width:900px){
+  .dm-steps-grid{grid-template-columns:1fr}
+  .dm-step{padding:18px 18px 16px}
+}
