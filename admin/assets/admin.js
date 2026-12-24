@@ -248,3 +248,19 @@
     w.appendChild(t);
   });
 })();
+
+/* ---------- сворачиваемая группа «Свёрнутые разделы» в меню админки ---------- */
+(() => {
+  const fold = document.getElementById('admNavFold');
+  if (!fold) return;
+  const btn = fold.querySelector('.adm-nav-fold-btn');
+  const list = fold.querySelector('.adm-nav-fold-list');
+  if (!btn || !list) return;
+  const setOpen = (open) => {
+    fold.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', String(open));
+  };
+  btn.addEventListener('click', () => setOpen(!fold.classList.contains('open')));
+  /* Если открыт раздел из свёрнутой группы — раскрываем её сразу */
+  if (list.querySelector('a.active')) setOpen(true);
+})();

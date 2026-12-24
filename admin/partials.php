@@ -12,6 +12,34 @@ require_once dirname(__DIR__) . '/lib/dist.php';
 
 if (!is_installed()) redirect('/install.php');
 
+/** Ключи пунктов левого меню админки в порядке вывода. */
+function admin_nav_keys(): array
+{
+    return ['dash', 'products', 'downloads', 'orders', 'chats', 'contracts', 'users', 'reviews', 'works', 'guard', 'stats', 'texts', 'settings'];
+}
+
+/** Какие разделы свёрнуты в группу «Свёрнутые разделы» (настройка «Меню админки»). */
+function admin_nav_collapsed(): array
+{
+    try {
+        $arr = json_decode((string)setting('adm_nav_hidden', '[]'), true);
+        if (!is_array($arr)) {
+            return [];
+        }
+        $valid = admin_nav_keys();
+        $out = [];
+        foreach ($arr as $k) {
+            $k = (string)$k;
+            if (in_array($k, $valid, true)) {
+                $out[] = $k;
+            }
+        }
+        return array_values(array_unique($out));
+    } catch (Throwable $e) {
+        return [];
+    }
+}
+
 function admin_header(string $title, string $active): void
 {
     // CSRF и авторизация админки — до первого вывода HTML.
@@ -75,19 +103,53 @@ function admin_header(string $title, string $active): void
         <div class="adm-role" title="Ваша роль в команде — разделы настраивает разработчик">✦ <?= e($admRole) ?></div>
         <?php endif; ?>
         <nav class="adm-nav">
-            <?php if (admin_can('dash')): ?><a href="/admin/" class="<?= $active === 'dash' ? 'active' : '' ?>"><i>◧</i> Обзор</a><?php endif; ?>
-            <?php if (admin_can('products')): ?><a href="/admin/products" class="<?= $active === 'products' ? 'active' : '' ?>"><i>▤</i> Товары <b><?= $count ?></b></a><?php endif; ?>
-            <?php if (admin_can('downloads')): ?><a href="/admin/downloads" class="<?= $active === 'downloads' ? 'active' : '' ?>"><i>⤓</i> Выдача сайтов</a><?php endif; ?>
-            <?php if (admin_can('orders')): ?><a href="/admin/orders" class="<?= $active === 'orders' ? 'active' : '' ?>"><i>✉</i> Заказы<?php if ($ordersActive): ?> <b><?= $ordersActive ?></b><?php endif; ?></a><?php endif; ?>
-            <?php if (admin_can('chats')): ?><a href="/admin/chats" class="<?= $active === 'chats' ? 'active' : '' ?>"><i>◍</i> Чаты<?php if ($chatUnread): ?> <b><?= (int)$chatUnread ?></b><?php endif; ?></a><?php endif; ?>
-            <?php if (admin_can('contracts')): ?><a href="/admin/contracts" class="<?= $active === 'contracts' ? 'active' : '' ?>"><i>§</i> Договора<?php if ($ctrCount): ?> <b><?= $ctrCount ?></b><?php endif; ?></a><?php endif; ?>
-            <?php if (admin_can('users')): ?><a href="/admin/users" class="<?= in_array($active, ['users', 'purchases'], true) ? 'active' : '' ?>"><i>◉</i> Аккаунты <b><?= $accUsers ?></b></a><?php endif; ?>
-            <?php if (admin_can('reviews')): ?><a href="/admin/reviews" class="<?= $active === 'reviews' ? 'active' : '' ?>"><i>★</i> Отзывы <b><?= $reviewsCount ?></b></a><?php endif; ?>
-            <?php if (admin_can('works')): ?><a href="/admin/works" class="<?= $active === 'works' ? 'active' : '' ?>"><i>▣</i> Наши работы <b><?= $worksCount ?></b></a><?php endif; ?>
-            <?php if (admin_can('guard')): ?><a href="/admin/guard" class="<?= $active === 'guard' ? 'active' : '' ?>"><i>⛨</i> Защита демо</a><?php endif; ?>
-            <?php if (admin_can('stats')): ?><a href="/admin/stats" class="<?= $active === 'stats' ? 'active' : '' ?>"><i>◔</i> Статистика</a><?php endif; ?>
-            <?php if (admin_can('texts')): ?><a href="/admin/texts" class="<?= $active === 'texts' ? 'active' : '' ?>"><i>✎</i> Тексты сайта</a><?php endif; ?>
-            <?php if (admin_can('settings')): ?><a href="/admin/settings" class="<?= $active === 'settings' ? 'active' : '' ?>"><i>⚙</i> Настройки</a><?php endif; ?>
+            <?php
+            $navCollapsed = admin_nav_collapsed();
+            $navItems = [
+                'dash'      => ['href' => '/admin/',          'icon' => '◧', 'label' => 'Обзор',         'active' => $active === 'dash',                              'badge' => null,                                       'can' => admin_can('dash')],
+                'products'  => ['href' => '/admin/products',  'icon' => '▤', 'label' => 'Товары',        'active' => $active === 'products',                          'badge' => $count,                                     'can' => admin_can('products')],
+                'downloads' => ['href' => '/admin/downloads', 'icon' => '⤓', 'label' => 'Выдача сайтов', 'active' => $active === 'downloads',                         'badge' => null,                                       'can' => admin_can('downloads')],
+                'orders'    => ['href' => '/admin/orders',    'icon' => '✉', 'label' => 'Заказы',        'active' => $active === 'orders',                            'badge' => $ordersActive ? $ordersActive : null,       'can' => admin_can('orders')],
+                'chats'     => ['href' => '/admin/chats',     'icon' => '◍', 'label' => 'Чаты',          'active' => $active === 'chats',                             'badge' => $chatUnread ? (int)$chatUnread : null,      'can' => admin_can('chats')],
+                'contracts' => ['href' => '/admin/contracts', 'icon' => '§', 'label' => 'Договора',      'active' => $active === 'contracts',                         'badge' => $ctrCount ? $ctrCount : null,               'can' => admin_can('contracts')],
+                'users'     => ['href' => '/admin/users',     'icon' => '◉', 'label' => 'Аккаунты',      'active' => in_array($active, ['users', 'purchases'], true), 'badge' => $accUsers,                                  'can' => admin_can('users')],
+                'reviews'   => ['href' => '/admin/reviews',   'icon' => '★', 'label' => 'Отзывы',        'active' => $active === 'reviews',                           'badge' => $reviewsCount,                              'can' => admin_can('reviews')],
+                'works'     => ['href' => '/admin/works',     'icon' => '▣', 'label' => 'Наши работы',   'active' => $active === 'works',                             'badge' => $worksCount,                                'can' => admin_can('works')],
+                'guard'     => ['href' => '/admin/guard',     'icon' => '⛨', 'label' => 'Защита демо',   'active' => $active === 'guard',                             'badge' => null,                                       'can' => admin_can('guard')],
+                'stats'     => ['href' => '/admin/stats',     'icon' => '◔', 'label' => 'Статистика',    'active' => $active === 'stats',                             'badge' => null,                                       'can' => admin_can('stats')],
+                'texts'     => ['href' => '/admin/texts',     'icon' => '✎', 'label' => 'Тексты сайта',  'active' => $active === 'texts',                             'badge' => null,                                       'can' => admin_can('texts')],
+                'settings'  => ['href' => '/admin/settings',  'icon' => '⚙', 'label' => 'Настройки',     'active' => $active === 'settings',                          'badge' => null,                                       'can' => admin_can('settings')],
+            ];
+            $navRegular = '';
+            $navFolded = '';
+            $navFoldCount = 0;
+            foreach ($navItems as $navKey => $it) {
+                if (!$it['can']) {
+                    continue;
+                }
+                $navLink = '<a href="' . e($it['href']) . '"' . ($it['active'] ? ' class="active"' : '') . '><i>' . $it['icon'] . '</i> ' . e($it['label'])
+                    . ($it['badge'] !== null ? ' <b>' . e((string)$it['badge']) . '</b>' : '') . '</a>';
+                if (in_array($navKey, $navCollapsed, true)) {
+                    $navFolded .= $navLink;
+                    $navFoldCount++;
+                } else {
+                    $navRegular .= $navLink;
+                }
+            }
+            ?>
+            <?= $navRegular ?>
+            <?php if ($navFolded !== ''): ?>
+            <div class="adm-nav-fold" id="admNavFold">
+                <button class="adm-nav-fold-btn" id="admNavFoldBtn" type="button" aria-expanded="false" aria-controls="admNavFoldList">
+                    <svg class="adm-nav-arrow" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+                    Свёрнутые разделы <b><?= $navFoldCount ?></b>
+                </button>
+                <div class="adm-nav-fold-list" id="admNavFoldList">
+                    <div class="adm-nav-fold-inner"><?= $navFolded ?></div>
+                </div>
+            </div>
+            <noscript><style>.adm-nav-fold-list{grid-template-rows:1fr!important;opacity:1!important}</style></noscript>
+            <?php endif; ?>
         </nav>
         <div class="adm-side-foot">
             <?php if (!empty($_SESSION['admin_via_acc'])): ?>

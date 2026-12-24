@@ -28,6 +28,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             flash('Настройки сохранены ✦');
             redirect('/admin/settings');
         }
+    } elseif ($action === 'nav') {
+        $allowed = admin_nav_keys();
+        $hidden = [];
+        foreach ((array)($_POST['nav_hidden'] ?? []) as $k) {
+            $k = (string)$k;
+            if (in_array($k, $allowed, true)) {
+                $hidden[] = $k;
+            }
+        }
+        set_setting('adm_nav_hidden', json_encode(array_values(array_unique($hidden))));
+        flash('Меню админки настроено ✦');
+        redirect('/admin/settings#nav');
     } elseif ($action === 'integrations') {
         $metrika = trim((string)($_POST['metrika_id'] ?? ''));
         $token   = trim((string)($_POST['tg_bot_token'] ?? ''));
@@ -179,6 +191,26 @@ admin_header('Настройки', 'settings');
 <?php if ($errors): ?>
 <div class="flash err"><b>Проверьте поля:</b><br><?= implode('<br>', array_map('e', $errors)) ?></div>
 <?php endif; ?>
+
+<div class="panel" id="nav">
+    <div class="panel-head"><h3>Меню админки</h3><span class="muted">сворачиваемые разделы</span></div>
+    <form method="post">
+        <?= csrf_field() ?>
+        <input type="hidden" name="action" value="nav">
+        <p class="hint">Отметьте разделы, которыми пользуетесь редко — в левом меню они свернутся в компактную группу <b>«Свёрнутые разделы»</b> со стрелочкой. Одно нажатие по стрелочке — и группа развернулась. Если открыт раздел из свёрнутой группы, она раскроется сама.</p>
+        <?php $navHiddenCfg = admin_nav_collapsed(); $navSecs = admin_sections(); ?>
+        <div class="nav-fold-grid">
+            <?php foreach (admin_nav_keys() as $navKey): $navSec = $navSecs[$navKey] ?? null; if (!$navSec || !admin_can($navKey)) continue; ?>
+            <label class="nav-fold-item">
+                <input type="checkbox" name="nav_hidden[]" value="<?= e($navKey) ?>"<?= in_array($navKey, $navHiddenCfg, true) ? ' checked' : '' ?>>
+                <span class="nav-fold-ico" aria-hidden="true"><?= e($navSec['icon']) ?></span>
+                <span class="nav-fold-name"><?= e($navSec['label']) ?></span>
+            </label>
+            <?php endforeach; ?>
+        </div>
+        <button type="submit" class="btn btn-primary" style="margin-top:14px">Сохранить меню</button>
+    </form>
+</div>
 
 <div class="panel" id="blocks">
     <div class="panel-head"><h3>Блоки главной страницы</h3></div>
