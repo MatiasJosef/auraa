@@ -140,7 +140,13 @@ function vkb_mute(int $peerId, int $muted): void
 
 function vkb_notify_master(string $html): void
 {
-    if (tg_notify_enabled()) { try { tg_send($html); } catch (Throwable $e) { error_log('vkb tg: ' . $e->getMessage()); } }
+    if (!tg_notify_enabled()) return;
+    try {
+        [$ok, $err] = tg_send($html);
+        if (!$ok) error_log('vkb tg: не доставлено — ' . $err);
+    } catch (Throwable $e) {
+        error_log('vkb tg: ' . $e->getMessage());
+    }
 }
 
 /* ------------------------- события ------------------------- */
@@ -159,10 +165,18 @@ $peer = vkb_peer($peerId);
 
 /* Команда «позвать человека» */
 if (preg_match('/^(оператор|человек|менеджер|мастер|админ)\b/iu', $text)) {
+    /* контекст для мастера: последние реплики до команды (сама команда неинформативна) */
+    $st = db()->prepare("SELECT role, body FROM vk_bot_log WHERE peer_id = ? AND body <> '[вложение]' ORDER BY id DESC LIMIT 3");
+    $st->execute([$peerId]);
+    $ctxLines = [];
+    foreach (array_reverse($st->fetchAll() ?: []) as $h) {
+        $ctxLines[] = ($h['role'] === 'user' ? 'Клиент: ' : 'Бот: ') . mb_substr((string)$h['body'], 0, 120);
+    }
+    $context = $ctxLines ? "\n\nПоследние реплики:\n" . htmlspecialchars(implode("\n", $ctxLines)) : '';
     vkb_mute($peerId, 1);
     vkb_log($peerId, 'user', $text, $vkMid);
     vkb_send($peerId, 'Позвал мастера ✦ Он ответит здесь лично, как только увидит сообщение. Чтобы вернуть ИИ-помощника, напишите «бот».');
-    vkb_notify_master("🙋 <b>VK-бот: нужен человек</b>\nДиалог: " . $dialogUrl . "\nПоследнее сообщение: " . htmlspecialchars(mb_substr($text, 0, 300)));
+    vkb_notify_master("🙋 <b>VK-бот: нужен человек</b>\nКлиент: https://vk.ru/id" . $fromId . "\nДиалог: " . $dialogUrl . $context);
     exit;
 }
 /* Вернуть бота */
@@ -213,6 +227,6 @@ if ($res['ok']) {
     }
 } else {
     vkb_send($peerId, 'Ой, ИИ-помощник сейчас перегружен 😔 Мастер увидит ваше сообщение и ответит лично. Можно также посмотреть витрину: https://up.aura-assistant.ru');
-    vkb_notify_master("⚠️ <b>VK-бот: ИИ не ответил</b>\nДиалог: " . $dialogUrl . "\n" . htmlspecialchars(mb_substr($text, 0, 300)) . "\nОшибки: " . htmlspecialchars(mb_substr(implode(' | ', $res['errors']), 0, 500)));
+    vkb_notify_master("⚠️ <b>VK-бот: ИИ не ответил</b>\nКлиент: https://vk.ru/id" . $fromId . "\nДиалог: " . $dialogUrl . "\n" . htmlspecialchars(mb_substr($text, 0, 300)) . "\nОшибки: " . htmlspecialchars(mb_substr(implode(' | ', $res['errors']), 0, 500)));
 }
 exit;
