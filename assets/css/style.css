@@ -1104,3 +1104,14 @@ body.lightbox-open{overflow:hidden}
 @media (max-width:640px){
   .faq-list{grid-auto-rows:auto}
 }
+
+/* FAQ — центрирование неполного последнего ряда (3 колонки: 2 карточки или 1) */
+@media (min-width:1021px){
+  .faq-item:nth-last-child(2):nth-child(3n+1),
+  .faq-item:last-child:nth-child(3n+2){translate:calc(50% + 7px) 0}
+  .faq-item:last-child:nth-child(3n+1){translate:calc(100% + 14px) 0}
+}
+/* 2 колонки: если в последнем ряду одинокая карточка — по центру */
+@media (max-width:1020px) and (min-width:641px){
+  .faq-item:last-child:nth-child(odd){translate:calc(50% + 7px) 0}
+}
