@@ -1115,3 +1115,7 @@ body.lightbox-open{overflow:hidden}
 @media (max-width:1020px) and (min-width:641px){
   .faq-item:last-child:nth-child(odd){translate:calc(50% + 7px) 0}
 }
+
+/* FAQ — при раскрытии растёт только нажатая карточка; остальные одинаковые */
+.faq-list{grid-auto-rows:minmax(100px,auto)}
+.faq-q{line-height:1.35}
