@@ -326,7 +326,7 @@ admin_header('Настройки', 'settings');
             <span>Номер счётчика Яндекс.Метрики</span>
             <input type="text" name="metrika_id" maxlength="12" value="<?= e((string)setting('metrika_id', '')) ?>" placeholder="98765432">
         </label>
-        <p class="hint">Создайте счётчик на <b>metrika.yandex.ru</b> для up.aura-assistant.ru и вставьте сюда его номер — код счётчика появится на сайте автоматически (вебвизор, карта кликов, отслеживание ссылок).</p>
+        <p class="hint">Создайте счётчик на <b>metrika.yandex.ru</b> для aurasites.ru и вставьте сюда его номер — код счётчика появится на сайте автоматически (вебвизор, карта кликов, отслеживание ссылок).</p>
         <div class="fld-row">
             <div class="fld">
                 <span>Токен Telegram-бота</span>
@@ -354,7 +354,7 @@ admin_header('Настройки', 'settings');
         <input type="hidden" name="action" value="ai_bot">
         <label class="fld" style="display:flex;align-items:center;gap:8px">
             <input type="checkbox" name="vk_bot_enabled" value="1" <?= setting('vk_bot_enabled', '0') === '1' ? 'checked' : '' ?>>
-            <span>VK-бот включён (Callback API → <b>https://up.aura-assistant.ru/vk-bot.php</b>)</span>
+            <span>VK-бот включён (Callback API → <b>https://aurasites.ru/vk-bot.php</b>)</span>
         </label>
         <div class="fld-row">
             <label class="fld"><span>Ключ доступа ВК (сообщения сообщества)</span>

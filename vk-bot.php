@@ -7,7 +7,7 @@ declare(strict_types=1);
  * Настройка в группе vk.ru/aursites:
  *  Управление → Сообщения → Сообщения сообщества: Включены.
  *  Управление → Настройки → Работа с API → Callback API:
- *    адрес: https://up.aura-assistant.ru/vk-bot.php
+ *    адрес: https://aurasites.ru/vk-bot.php
  *    секретный ключ и строка подтверждения — в админку сайта (Настройки → ИИ и VK-бот).
  *  Управление → Настройки → Работа с API → Ключи доступа: ключ с правом «сообщения сообщества».
  *  Типы событий: message_new, message_allow, message_deny. Версия API: 5.199.
@@ -87,7 +87,7 @@ register_shutdown_function(static function (): void {
     if (!$err || !in_array($err['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR], true)) return;
     try {
         vkb_debug('fatal peer=' . $s['peer'] . ': ' . $err['message'] . ' @ ' . basename($err['file']) . ':' . $err['line']);
-        if (vkb_send($s['peer'], 'Ой, я задумался слишком надолго 😔 Мастер увидит ваше сообщение и ответит лично. Можно пока посмотреть витрину: https://up.aura-assistant.ru')) {
+        if (vkb_send($s['peer'], 'Ой, я задумался слишком надолго 😔 Мастер увидит ваше сообщение и ответит лично. Можно пока посмотреть витрину: https://aurasites.ru')) {
             vkb_seen_done($s['peer'], $s['mid']);
         }
         vkb_notify_master("⚠️ <b>VK-бот: фатальная ошибка PHP</b>\n" . htmlspecialchars(mb_substr($err['message'], 0, 300)));
@@ -263,7 +263,7 @@ if ($type === 'message_allow') {
     if ($peerId <= 0) exit;
     $peer = vkb_peer($peerId);
     if (!(int)$peer['greeted']) {
-        if (vkb_send($peerId, "Привет! ✦ Я Аура — ИИ-помощник студии aura•sites.\n\nПодскажу по готовым сайтам и сборке под вашу идею: https://up.aura-assistant.ru\n\nСпросите, например: «Какие сайты есть?» или «Сколько стоит сайт с нуля?»\nЧтобы позвать живого мастера — напишите «оператор».")) {
+        if (vkb_send($peerId, "Привет! ✦ Я Аура — ИИ-помощник студии aura•sites.\n\nПодскажу по готовым сайтам и сборке под вашу идею: https://aurasites.ru\n\nСпросите, например: «Какие сайты есть?» или «Сколько стоит сайт с нуля?»\nЧтобы позвать живого мастера — напишите «оператор».")) {
             db()->prepare('UPDATE vk_bot_peers SET greeted = 1 WHERE peer_id = ?')->execute([$peerId]);
         }
     }
@@ -332,7 +332,7 @@ try {
 
     if ($text === '') {
         vkb_log($peerId, 'user', '[вложение]', $vkMid);
-        vkb_send($peerId, 'Я пока понимаю только текст ✦ Напишите, пожалуйста, словами — что за сайт нужен или что понравилось на витрине: https://up.aura-assistant.ru');
+        vkb_send($peerId, 'Я пока понимаю только текст ✦ Напишите, пожалуйста, словами — что за сайт нужен или что понравилось на витрине: https://aurasites.ru');
         vkb_seen_done($peerId, $vkMid);
         exit;
     }
@@ -380,14 +380,14 @@ try {
             db()->prepare('UPDATE vk_bot_peers SET greeted = 1 WHERE peer_id = ?')->execute([$peerId]);
         }
     } else {
-        vkb_send($peerId, 'Ой, ИИ-помощник сейчас перегружен 😔 Мастер увидит ваше сообщение и ответит лично. Можно также посмотреть витрину: https://up.aura-assistant.ru');
+        vkb_send($peerId, 'Ой, ИИ-помощник сейчас перегружен 😔 Мастер увидит ваше сообщение и ответит лично. Можно также посмотреть витрину: https://aurasites.ru');
         vkb_seen_done($peerId, $vkMid);
         vkb_debug('ai fail peer=' . $peerId . ': ' . mb_substr(implode(' | ', $res['errors']), 0, 300));
         vkb_notify_master("⚠️ <b>VK-бот: ИИ не ответил</b>\nКлиент: https://vk.ru/id" . $fromId . "\nДиалог: " . $dialogUrl . "\n" . htmlspecialchars(mb_substr($text, 0, 300)) . "\nОшибки: " . htmlspecialchars(mb_substr(implode(' | ', $res['errors']), 0, 500)));
     }
 } catch (Throwable $e) {
     vkb_debug('error peer=' . $peerId . ': ' . $e->getMessage());
-    vkb_send($peerId, 'Ой, что-то пошло не так 😔 Мастер увидит ваше сообщение и ответит лично. Витрина: https://up.aura-assistant.ru');
+    vkb_send($peerId, 'Ой, что-то пошло не так 😔 Мастер увидит ваше сообщение и ответит лично. Витрина: https://aurasites.ru');
     vkb_seen_done($peerId, $vkMid);
     vkb_notify_master("⚠️ <b>VK-бот: ошибка обработки</b>\nДиалог: " . $dialogUrl . "\n" . htmlspecialchars(mb_substr($e->getMessage(), 0, 300)));
 }

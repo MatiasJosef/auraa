@@ -312,7 +312,7 @@ $sel = fn(string $k, string $val): string => (string)($data[$k] ?? '') === $val 
     </div>
     <div class="fld"><span>Название услуги / сайта</span><input type="text" name="service_name" maxlength="255" value="<?= $v('service_name') ?>" placeholder="COFFEE LAB — сайт кофейни" required></div>
     <div class="fld"><span>Состав и характеристики (п. 1.2 договора)</span><textarea name="service_desc" maxlength="4000" placeholder="Одностраничный сайт: 5 секций, адаптивная вёрстка, форма заявки, подключение домена и хостинга…"><?= $v('service_desc') ?></textarea></div>
-    <div class="fld"><span>Ссылка на демо / материалы (необязательно)</span><input type="text" name="site_url" maxlength="255" value="<?= $v('site_url') ?>" placeholder="https://up.aura-assistant.ru/demo/coffee/"></div>
+    <div class="fld"><span>Ссылка на демо / материалы (необязательно)</span><input type="text" name="site_url" maxlength="255" value="<?= $v('site_url') ?>" placeholder="https://aurasites.ru/demo/coffee/"></div>
 </div>
 
 <div class="panel">

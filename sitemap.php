@@ -4,7 +4,7 @@ require_once __DIR__ . '/lib/helpers.php';
 
 header('Content-Type: application/xml; charset=utf-8');
 
-$base = 'https://up.aura-assistant.ru';
+$base = 'https://aurasites.ru';
 try {
     if (is_installed()) $base = rtrim(cfg()['site_url'], '/');
 } catch (Throwable $e) {}

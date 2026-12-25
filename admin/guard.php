@@ -51,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'days'     => (int)($_POST['days'] ?? 0),
         ]);
         if (!$key) {
-            flash('Не удалось выпустить ключ: проверьте домен (например up.aura-assistant.ru или *.aura-assistant.ru).', 'err');
+            flash('Не удалось выпустить ключ: проверьте домен (например aurasites.ru или *.aurasites.ru).', 'err');
             redirect('/admin/guard');
         }
         $msg = 'Ключ ' . $key['key_id'] . ' выпущен для ' . $key['domain'] . ' · папка: ' . ($key['folder'] === '*' ? 'все демо' : $key['folder']) . '.';
@@ -376,7 +376,7 @@ admin_header('Защита демо', 'guard');
 
 <div class="panel">
     <div class="panel-head"><h3>Выпустить ключ вручную</h3></div>
-    <p class="hint">Ключ настраивается на конкретный домен или поддомен (например <code>demo.aura-assistant.ru</code> или <code>*.aura-assistant.ru</code>) и на папку/категорию демо. Токен подписывается ключом сервера — изменить его без подписи нельзя: при правке или удалении токена страница показывает заглушку.</p>
+    <p class="hint">Ключ настраивается на конкретный домен или поддомен (например <code>demo.aurasites.ru</code> или <code>*.aurasites.ru</code>) и на папку/категорию демо. Токен подписывается ключом сервера — изменить его без подписи нельзя: при правке или удалении токена страница показывает заглушку.</p>
     <form method="post">
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="key_new">
@@ -387,7 +387,7 @@ admin_header('Защита демо', 'guard');
             </label>
             <label class="fld">
                 <span>Домен или поддомен</span>
-                <input type="text" name="domain" maxlength="190" required placeholder="up.aura-assistant.ru или *.aura-assistant.ru">
+                <input type="text" name="domain" maxlength="190" required placeholder="aurasites.ru или *.aurasites.ru">
             </label>
         </div>
         <div class="fld-row">

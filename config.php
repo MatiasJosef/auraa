@@ -11,7 +11,7 @@ $cfg = [
     ],
 
     'brand'        => 'aura•sites',
-    'site_url'     => 'https://up.aura-assistant.ru',
+    'site_url'     => 'https://aurasites.ru',
     'upload_max_mb'=> 6,     // максимальный размер загружаемой картинки
     'debug'        => false, // true — показывать ошибки PHP
 ];

@@ -3,7 +3,7 @@
   window.__auraDemoNotice = true;
   if (window.top !== window.self) return;
 
-  var CATALOG = 'https://up.aura-assistant.ru';
+  var CATALOG = 'https://aurasites.ru';
   var VK_MSG = 'https://vk.me/aurasites';
   var TG_MSG = 'https://t.me/aurasites';
   var VK_GROUP = 'https://vk.com/aurasites';
@@ -83,7 +83,7 @@
       '<a class="aura-dm-btn sec" href="' + TG_MSG + '" target="_blank" rel="noopener">Написать в Telegram</a>' +
       '</div>' +
       '<div class="aura-dm-contacts">ВКонтакте: <a href="' + VK_GROUP + '" target="_blank" rel="noopener">vk.com/aurasites</a> · Telegram: <a href="' + TG_MSG + '" target="_blank" rel="noopener">@aurasites</a></div>' +
-      '<div class="aura-dm-site">Все готовые сайты и условия — в каталоге<br><a href="' + CATALOG + '" target="_blank" rel="noopener">up.aura-assistant.ru ↗</a></div>' +
+      '<div class="aura-dm-site">Все готовые сайты и условия — в каталоге<br><a href="' + CATALOG + '" target="_blank" rel="noopener">aurasites.ru ↗</a></div>' +
       '</div>';
     document.body.appendChild(ov);
 

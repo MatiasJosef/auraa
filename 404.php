@@ -70,7 +70,7 @@ $tr = static function (string $k) use ($T): string {
 };
 
 $host = (string)parse_url($siteUrl, PHP_URL_HOST);
-if ($host === '') $host = (string)($_SERVER['HTTP_HOST'] ?? 'up.aura-assistant.ru');
+if ($host === '') $host = (string)($_SERVER['HTTP_HOST'] ?? 'aurasites.ru');
 $barAddr   = err_cut($host . $reqPath, 42);
 $pathShown = err_cut($reqPath, 46);
 
