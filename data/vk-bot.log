@@ -1,0 +1,20 @@
+25.12 01:39:26 new peer=736090699 mid=36 text=Привет
+25.12 01:39:27 reply ok peer=736090699 provider=gigachat
+25.12 01:39:39 new peer=736090699 mid=38 text=Да
+25.12 01:39:51 reply ok peer=736090699 provider=gigachat
+25.12 01:40:05 new peer=736090699 mid=40 text=Оператор
+25.12 01:45:49 new peer=736090699 mid=42 text=Бот
+25.12 01:46:02 new peer=736090699 mid=44 text=Что входит в цену 990?
+25.12 01:46:03 reply ok peer=736090699 provider=gigachat
+25.12 01:46:27 new peer=736090699 mid=46 text=Беру
+25.12 01:46:28 reply ok peer=736090699 provider=gigachat LEAD
+25.12 01:51:11 new peer=736090699 mid=48 text=Что входит в цену 990?
+25.12 01:51:13 reply ok peer=736090699 provider=gigachat LEAD
+25.12 01:51:44 new peer=736090699 mid=50 text=Помоги выбрать мне сайт, для моего бизнеса
+25.12 01:51:57 reply ok peer=736090699 provider=gigachat
+25.12 02:04:12 new peer=239620115 mid=17 text=здравствуйте, у меня есть предложение по продвижению
+25.12 02:04:13 reply ok peer=239620115 provider=gigachat LEAD
+25.12 02:04:30 new peer=239620115 mid=19 text=хочу предложить сотрудничество
+25.12 02:04:42 reply ok peer=239620115 provider=gigachat LEAD
+25.12 02:56:21 new peer=239620115 mid=21 text=привет
+25.12 02:56:22 reply ok peer=239620115 provider=gigachat

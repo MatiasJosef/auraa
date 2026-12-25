@@ -1,0 +1,113 @@
+Options -Indexes
+DirectoryIndex index.php index.html
+ErrorDocument 404 /404.php
+AddType application/manifest+json .webmanifest
+AddDefaultCharset UTF-8
+
+# ---------- Сжатие ответов (gzip / brotli) ----------
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml text/javascript \
+        application/xml application/xhtml+xml application/javascript application/x-javascript \
+        application/json application/manifest+json image/svg+xml
+    <FilesMatch "\.php$">
+        SetOutputFilter DEFLATE
+    </FilesMatch>
+</IfModule>
+<IfModule mod_brotli.c>
+    AddOutputFilterByType BROTLI_COMPRESS text/html text/plain text/css text/xml \
+        application/xml application/xhtml+xml application/javascript \
+        application/x-javascript application/json application/manifest+json image/svg+xml
+</IfModule>
+
+# ---------- Service worker: без долгого кэша (push-логика обновляется сразу) ----------
+<Files "sw.js">
+    <IfModule mod_headers.c>
+        Header set Cache-Control "no-cache, must-revalidate"
+    </IfModule>
+    <IfModule mod_expires.c>
+        ExpiresActive Off
+    </IfModule>
+</Files>
+
+# ---------- Кэширование статики ----------
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType application/x-javascript "access plus 1 year"
+    ExpiresByType text/javascript "access plus 1 year"
+    ExpiresByType image/jpeg "access plus 6 months"
+    ExpiresByType image/png "access plus 6 months"
+    ExpiresByType image/webp "access plus 6 months"
+    ExpiresByType image/gif "access plus 6 months"
+    ExpiresByType image/svg+xml "access plus 6 months"
+    ExpiresByType image/x-icon "access plus 6 months"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType font/woff "access plus 1 year"
+    ExpiresByType application/font-woff2 "access plus 1 year"
+    ExpiresByType font/ttf "access plus 1 year"
+    ExpiresByType application/manifest+json "access plus 1 week"
+</IfModule>
+<IfModule mod_headers.c>
+    <FilesMatch "\.(?:css|js|mjs)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+    <FilesMatch "\.(?:jpg|jpeg|png|webp|gif|svg|ico)$">
+        Header set Cache-Control "public, max-age=15552000"
+    </FilesMatch>
+    <FilesMatch "\.(?:woff2?|ttf|eot)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+    Header append Vary "Accept-Encoding"
+    Header unset X-Powered-By
+</IfModule>
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteBase /
+
+# --- Закрытые служебные папки (проверяем до ЧПУ-правил) ---
+RewriteRule ^data/ - [F,L]
+RewriteRule ^lib/ - [F,L]
+RewriteRule ^uploads/.*\.(php|phtml|phar|php[0-9]|cgi|pl|sh)$ - [F,L,NC]
+
+# --- Выдача готовых сайтов: /dist/<slug>-<key> -> download.php ---
+RewriteRule ^dist/([a-z0-9][a-z0-9-]*)-([A-Za-z0-9]{12})/?$ download.php?slug=$1&key=$2 [L,QSA]
+RewriteRule ^dist/?([a-z0-9][a-z0-9-]*)?/?$ download.php?slug=$1 [L,QSA]
+# всё остальное в /dist (исходники, zip) — напрямую недоступно
+RewriteRule ^dist/ - [F,L]
+
+# --- sitemap.xml ---
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$ [NC]
+RewriteCond %{THE_REQUEST} \s/sitemap\.php(?:\?[^\s]*)?\sHTTP [NC]
+RewriteRule ^ https://%{HTTP_HOST}/sitemap.xml [R=301,L]
+
+# --- Карточка шаблона: /shablon-name -> shablon.php?slug=name ---
+RewriteRule ^shablon-([a-zA-Z0-9-]+)/?$ shablon.php?slug=$1 [L,QSA]
+
+# --- Внутренняя подмена: /page -> /page.php (без редиректа) ---
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}\.php -f
+RewriteRule ^(.*)$ $1.php [NC,L]
+
+# --- ЧПУ-редиректы: только GET/HEAD, POST-запросы не трогаем ---
+# /index.php -> /
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$ [NC]
+RewriteCond %{THE_REQUEST} \s/index\.php(?:\?[^\s]*)?\sHTTP [NC]
+RewriteRule ^ https://%{HTTP_HOST}/ [R=301,L]
+
+# /demos/index.php -> /demos/
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$ [NC]
+RewriteCond %{THE_REQUEST} \s/demos/index\.php(?:\?[^\s]*)?\sHTTP [NC]
+RewriteRule ^ https://%{HTTP_HOST}/demos/ [R=301,L]
+
+# Служебные API/файловые эндпоинты оставляем как есть (без лишнего редиректа)
+RewriteCond %{REQUEST_URI} !^/(?:chat-api|guard-api|lead|livechat-api)\.php$ [NC]
+RewriteCond %{REQUEST_URI} !^/admin/(?:guard-file|guard-demo|contract-file|livechat-api)\.php$ [NC]
+
+# /page.php -> /page (query string сохраняется автоматически)
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$ [NC]
+RewriteCond %{THE_REQUEST} \s/([^.?]+)\.php(?:\?[^\s]*)?\sHTTP [NC]
+RewriteRule ^ https://%{HTTP_HOST}/%1 [R=301,L]
+</IfModule>

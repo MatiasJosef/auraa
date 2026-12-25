@@ -1,0 +1,55 @@
+/* AURA ✦ — WOW intro loader */
+html.aura-boot{overflow:hidden}
+html.aura-boot body>*:not(#auraLoader){opacity:0}
+html.aura-done body>*{opacity:1;transition:opacity .8s ease .05s}
+html:not(.aura-boot) #auraLoader{display:none}
+#auraLoader{position:fixed;inset:0;z-index:99999;background:#08080f;overflow:hidden;cursor:pointer;
+  clip-path:circle(141% at 50% 46%);-webkit-clip-path:circle(141% at 50% 46%);
+  font-family:Unbounded,Manrope,system-ui,sans-serif;color:#f2f2f8;user-select:none;-webkit-user-select:none;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%}
+#auraLoader.al-out{clip-path:circle(0% at 50% 46%);-webkit-clip-path:circle(0% at 50% 46%);
+  transition:clip-path .95s cubic-bezier(.76,0,.24,1),-webkit-clip-path .95s cubic-bezier(.76,0,.24,1)}
+#auraLoader .al-aurora{position:absolute;inset:-20%;pointer-events:none;filter:blur(70px);opacity:.55;
+  background:
+    radial-gradient(38% 32% at 24% 30%,rgba(139,92,246,.5),transparent 70%),
+    radial-gradient(34% 30% at 78% 62%,rgba(34,211,238,.42),transparent 70%),
+    radial-gradient(26% 24% at 60% 22%,rgba(251,113,133,.22),transparent 70%);
+  animation:alAurora 9s ease-in-out infinite alternate}
+@keyframes alAurora{
+  0%{transform:rotate(-4deg) scale(1)}
+  50%{transform:rotate(3deg) scale(1.12) translate(2%,-2%)}
+  100%{transform:rotate(-2deg) scale(1.05) translate(-2%,2%)}}
+#auraLoader canvas{position:absolute;inset:0;width:100%;height:100%}
+#auraLoader .al-flash{position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 50% 46%,rgba(224,214,255,.95),rgba(139,92,246,.45) 32%,transparent 68%)}
+#auraLoader.al-out .al-flash{animation:alFlash .8s ease-out forwards}
+@keyframes alFlash{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+#auraLoader .al-tag{position:absolute;top:22px;left:26px;font-size:11px;letter-spacing:.34em;
+  text-transform:uppercase;color:#9a9ab0;font-weight:600;white-space:nowrap}
+#auraLoader .al-tag b{background:linear-gradient(90deg,#8b5cf6,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
+#auraLoader .al-skip{position:absolute;top:22px;right:26px;font-size:11px;letter-spacing:.18em;
+  text-transform:uppercase;color:#6a6a84;white-space:nowrap;animation:alPulse 2.4s ease-in-out infinite}
+/* подстраховка от наложения на узких экранах: короткая подпись / скрытие подсказки */
+#auraLoader.al-skip-short .al-skip-more{display:none}
+#auraLoader.al-skip-off .al-skip{display:none}
+@keyframes alPulse{0%,100%{opacity:.45}50%{opacity:1}}
+#auraLoader .al-bottom{position:absolute;left:26px;right:26px;bottom:24px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+#auraLoader .al-pct{font-size:clamp(64px,12vw,128px);font-weight:700;line-height:.85;
+  background:linear-gradient(100deg,#c4b5fd,#8b5cf6 40%,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent;
+  font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#auraLoader .al-pct i{font-style:normal;font-size:.32em;vertical-align:.9em;opacity:.8}
+#auraLoader .al-status{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#9a9ab0;
+  text-align:right;padding-bottom:10px;min-height:2em;transition:opacity .3s}
+#auraLoader .al-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(139,92,246,.14)}
+#auraLoader .al-bar b{display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(0);
+  background:linear-gradient(90deg,#8b5cf6,#22d3ee);box-shadow:0 0 18px rgba(34,211,238,.8)}
+@media (max-width:640px){
+  #auraLoader .al-tag{left:18px;top:16px;font-size:10px;letter-spacing:.2em}
+  #auraLoader .al-skip{right:18px;top:16px;font-size:10px;letter-spacing:.12em}
+  #auraLoader .al-skip-more{display:none}
+  #auraLoader .al-bottom{left:18px;right:18px;bottom:18px}
+  #auraLoader .al-status{max-width:46vw}}
+@media (max-width:360px){
+  #auraLoader .al-tag{font-size:9px;letter-spacing:.14em}
+  #auraLoader .al-skip{font-size:9px;letter-spacing:.08em}}
+@media (prefers-reduced-motion:reduce){#auraLoader{display:none!important}}
