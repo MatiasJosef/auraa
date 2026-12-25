@@ -379,10 +379,28 @@
 
   /* ---------------- полёт звезды с логотипа ---------------- */
 
+  function catmullRom(points) {
+    var d = 'M ' + points[0].x.toFixed(1) + ' ' + points[0].y.toFixed(1);
+    for (var i = 0; i < points.length - 1; i++) {
+      var p0 = points[i - 1] || points[i];
+      var p1 = points[i];
+      var p2 = points[i + 1];
+      var p3 = points[i + 2] || p2;
+      var c1x = p1.x + (p2.x - p0.x) / 6;
+      var c1y = p1.y + (p2.y - p0.y) / 6;
+      var c2x = p2.x - (p3.x - p1.x) / 6;
+      var c2y = p2.y - (p3.y - p1.y) / 6;
+      d += ' C ' + c1x.toFixed(1) + ' ' + c1y.toFixed(1) + ', ' + c2x.toFixed(1) + ' ' + c2y.toFixed(1) + ', ' + p2.x.toFixed(1) + ' ' + p2.y.toFixed(1);
+    }
+    return d;
+  }
+
   function flyIn() {
     var fly = document.getElementById('lcFly');
     var fab = document.getElementById('lcFab');
     if (!fly || !fab) return;
+
+    window.__lcFabHidden = 0;
 
     var reduce = false;
     try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
@@ -390,9 +408,11 @@
 
     if (reduce || !supportsOffset || !fly.animate) {
       if (fly.parentNode) fly.parentNode.removeChild(fly);
+      fab.classList.remove('is-hidden');
       return;
     }
-    var logo = document.querySelector('.logo .logo-mark') || document.querySelector('.logo');
+
+    var logo = document.querySelector('.logo');
     var sr = logo ? logo.getBoundingClientRect() : { left: 36, top: 36, width: 26, height: 26 };
     var fr = fab.getBoundingClientRect();
     var sx = sr.left + sr.width / 2;
@@ -401,31 +421,47 @@
     var ey = fr.top + fr.height / 2;
     var dx = ex - sx;
     var dy = ey - sy;
-    var path = 'M ' + sx.toFixed(1) + ' ' + sy.toFixed(1)
-      + ' C ' + (sx + dx * 0.62).toFixed(1) + ' ' + (sy + dy * 0.02).toFixed(1)
-      + ', ' + (ex - dx * 0.04).toFixed(1) + ' ' + (ey - dy * 0.52).toFixed(1)
-      + ', ' + ex.toFixed(1) + ' ' + ey.toFixed(1);
+    var H = window.innerHeight;
 
-    fly.style.offsetPath = "path('" + path + "')";
+    var pts = [
+      { x: sx, y: sy },
+      { x: sx + dx * 0.24, y: sy + dy * 0.18 + H * 0.10 },
+      { x: sx + dx * 0.46, y: sy + dy * 0.36 - H * 0.12 },
+      { x: sx + dx * 0.68, y: sy + dy * 0.56 + H * 0.10 },
+      { x: sx + dx * 0.86, y: sy + dy * 0.76 - H * 0.08 },
+      { x: ex, y: ey }
+    ];
+
+    if (logo) {
+      logo.classList.remove('lc-shake');
+      void logo.offsetWidth;
+      logo.classList.add('lc-shake');
+    }
+
+    fly.style.offsetPath = "path('" + catmullRom(pts) + "')";
     fly.style.offsetAnchor = '50% 50%';
     fly.style.opacity = '1';
 
     var anim = fly.animate([
-      { offsetDistance: '0%', opacity: 0, transform: 'scale(.45)' },
-      { offsetDistance: '10%', opacity: 1, transform: 'scale(1)' },
-      { offsetDistance: '82%', opacity: 1, transform: 'scale(1)' },
-      { offsetDistance: '100%', opacity: 0, transform: 'scale(.3)' }
-    ], { duration: 1600, easing: 'cubic-bezier(.45,.05,.2,1)' });
+      { offsetDistance: '0%', opacity: 0, transform: 'scale(.35)' },
+      { offsetDistance: '8%', opacity: 1, transform: 'scale(1.2)', easing: 'cubic-bezier(.3,0,.2,1)' },
+      { offsetDistance: '30%', transform: 'scale(.9)', easing: 'cubic-bezier(.45,0,.55,1)' },
+      { offsetDistance: '55%', transform: 'scale(1.25)', easing: 'cubic-bezier(.45,0,.55,1)' },
+      { offsetDistance: '78%', transform: 'scale(.95)', easing: 'cubic-bezier(.45,0,.55,1)' },
+      { offsetDistance: '92%', transform: 'scale(1.12)', easing: 'cubic-bezier(.45,0,.55,1)' },
+      { offsetDistance: '100%', opacity: 0, transform: 'scale(.25)' }
+    ], { duration: 2100, delay: 1150, easing: 'linear', fill: 'both' });
 
     var done = false;
     function finish() {
       if (done) return;
       done = true;
       if (fly.parentNode) fly.parentNode.removeChild(fly);
+      fab.classList.remove('is-hidden');
       fab.classList.add('is-ready');
     }
     anim.onfinish = finish;
-    setTimeout(finish, 2300);
+    setTimeout(finish, 3600);
   }
 
   /* ---------------- старт ---------------- */
