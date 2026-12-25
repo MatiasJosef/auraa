@@ -262,14 +262,11 @@
     sendBtn.disabled = true;
     input.value = '';
     autoGrow();
-    var pending = addMe(text);
     setTyping(false);
 
     qs('send', { body: text, page: location.href }, true).then(function (r) {
       state.sending = false;
       sendBtn.disabled = false;
-
-      if (pending && pending.parentNode) pending.parentNode.removeChild(pending);
 
       if (!r || !r.ok) {
         addSys((r && r.error) ? r.error : 'Не удалось отправить сообщение.');

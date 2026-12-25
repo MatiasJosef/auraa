@@ -802,7 +802,7 @@ function livechat_widget(): void
         'idle'   => 45000,
     ];
     ?>
-<link rel="stylesheet" href="/assets/css/livechat.css?v=6-<?= (int)$cssV ?>">
+<link rel="stylesheet" href="/assets/css/livechat.css?v=7-<?= (int)$cssV ?>">
 <div class="lc-root" id="auraLc" data-open="0">
     <div class="lc-tip" id="lcTip" hidden>
         <span class="lc-tip-txt"><b>Онлайн-чат</b><i>ИИ ответит сразу</i></span>
@@ -889,7 +889,7 @@ function livechat_widget(): void
 (function(){var f=document.getElementById('lcFab');if(!f)return;f.classList.add('is-hidden');window.__lcFabHidden=1;setTimeout(function(){if(window.__lcFabHidden){f.classList.remove('is-hidden');window.__lcFabHidden=0;}},6500);})();
 </script>
 <script>window.__LC__ = <?= json_encode($cfg, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;</script>
-<script src="/assets/js/livechat.js?v=6-<?= (int)$jsV ?>" defer></script>
+<script src="/assets/js/livechat.js?v=7-<?= (int)$jsV ?>" defer></script>
     <?php
 }
 
