@@ -52,17 +52,16 @@ try {
     $times[] = $now;
     $_SESSION['lead_times'] = $times;
 
-    if (tg_notify_enabled()) {
-        $site = rtrim((string)(cfg()['site_url'] ?? ''), '/');
-        $text = "🔔 <b>Новая заявка с сайта</b> #{$orderId}\n\n"
-              . '👤 <b>' . htmlspecialchars($name, ENT_QUOTES) . "</b>\n"
-              . '📞 ' . htmlspecialchars($contact, ENT_QUOTES) . "\n"
-              . '🧩 ' . htmlspecialchars($item !== '' ? $item : 'Заявка с сайта', ENT_QUOTES) . "\n";
-        if ($message !== '') $text .= '💬 ' . htmlspecialchars($message, ENT_QUOTES) . "\n";
-        if ($site !== '') $text .= "\n<a href=\"" . htmlspecialchars($site . '/admin/order.php?id=' . $orderId, ENT_QUOTES) . '">Открыть в админке</a>';
-        [$ok, $err] = tg_send($text);
-        if (!$ok) add_order_event($orderId, 'note', 'TG-уведомление не доставлено: ' . mb_substr($err, 0, 300));
-    }
+    $site = rtrim((string)(cfg()['site_url'] ?? ''), '/');
+    $text = "🔔 <b>Новая заявка с сайта</b> #{$orderId}\n\n"
+          . '👤 <b>' . htmlspecialchars($name, ENT_QUOTES) . "</b>\n"
+          . '📞 ' . htmlspecialchars($contact, ENT_QUOTES) . "\n"
+          . '🧩 ' . htmlspecialchars($item !== '' ? $item : 'Заявка с сайта', ENT_QUOTES) . "\n";
+    if ($message !== '') $text .= '💬 ' . htmlspecialchars($message, ENT_QUOTES) . "\n";
+    $orderUrl = $site !== '' ? $site . '/admin/order.php?id=' . $orderId : '';
+    if ($orderUrl !== '') $text .= "\n<a href=\"" . htmlspecialchars($orderUrl, ENT_QUOTES) . '">Открыть в админке</a>';
+    $nr = notify_all($text, $orderUrl, 'lead');
+    if (tg_notify_enabled() && !$nr['tg_ok']) add_order_event($orderId, 'note', 'TG-уведомление не доставлено: ' . mb_substr($nr['tg_err'], 0, 300));
 
     lead_json(200, ['ok' => true]);
 } catch (Throwable $ex) {

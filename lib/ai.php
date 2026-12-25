@@ -162,16 +162,16 @@ function ai_take_lead(string $text): array
 function ai_lead_notify(string $scope, string $html, int $cooldown = 21600): void
 {
     require_once __DIR__ . '/notify.php';
-    if (!tg_notify_enabled()) return;
+    if (!tg_notify_enabled() && !push_notify_ready()) return;
     $key  = 'ai_lead_' . mb_substr($scope, 0, 40);
     $last = (int)setting($key, '0');
     if ($last > time() - $cooldown) return;
     try {
-        [$ok, $err] = tg_send($html);
-        if ($ok) set_setting($key, (string)time());
-        else error_log('ai lead tg: ' . $err);
+        $r = notify_all($html, '', 'hot');
+        if ($r['any']) set_setting($key, (string)time());
+        elseif ($r['tg_err'] !== '') error_log('ai lead notify: ' . $r['tg_err']);
     } catch (Throwable $e) {
-        error_log('ai lead tg: ' . $e->getMessage());
+        error_log('ai lead notify: ' . $e->getMessage());
     }
 }
 

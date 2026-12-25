@@ -16,7 +16,7 @@ if (!is_installed()) redirect('/install.php');
 /** Ключи пунктов левого меню админки в порядке вывода. */
 function admin_nav_keys(): array
 {
-    return ['dash', 'products', 'downloads', 'orders', 'chats', 'livechat', 'contracts', 'users', 'reviews', 'works', 'guard', 'stats', 'texts', 'settings'];
+    return ['dash', 'products', 'downloads', 'orders', 'chats', 'livechat', 'contracts', 'users', 'reviews', 'works', 'guard', 'stats', 'texts', 'push', 'settings'];
 }
 
 /** Какие разделы свёрнуты в группу «Свёрнутые разделы» (настройка «Меню админки»). */
@@ -122,6 +122,7 @@ function admin_header(string $title, string $active): void
                 'guard'     => ['href' => '/admin/guard',     'icon' => '⛨', 'label' => 'Защита демо',   'active' => $active === 'guard',                             'badge' => null,                                       'can' => admin_can('guard')],
                 'stats'     => ['href' => '/admin/stats',     'icon' => '◔', 'label' => 'Статистика',    'active' => $active === 'stats',                             'badge' => null,                                       'can' => admin_can('stats')],
                 'texts'     => ['href' => '/admin/texts',     'icon' => '✎', 'label' => 'Тексты сайта',  'active' => $active === 'texts',                             'badge' => null,                                       'can' => admin_can('texts')],
+                'push'      => ['href' => '/admin/push',      'icon' => '✦', 'label' => 'Уведомления',   'active' => $active === 'push',                              'badge' => null,                                       'can' => admin_can('push')],
                 'settings'  => ['href' => '/admin/settings',  'icon' => '⚙', 'label' => 'Настройки',     'active' => $active === 'settings',                          'badge' => null,                                       'can' => admin_can('settings')],
             ];
             $navRegular = '';

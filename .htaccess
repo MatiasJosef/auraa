@@ -19,6 +19,16 @@ AddDefaultCharset UTF-8
         application/x-javascript application/json application/manifest+json image/svg+xml
 </IfModule>
 
+# ---------- Service worker: без долгого кэша (push-логика обновляется сразу) ----------
+<Files "sw.js">
+    <IfModule mod_headers.c>
+        Header set Cache-Control "no-cache, must-revalidate"
+    </IfModule>
+    <IfModule mod_expires.c>
+        ExpiresActive Off
+    </IfModule>
+</Files>
+
 # ---------- Кэширование статики ----------
 <IfModule mod_expires.c>
     ExpiresActive On

@@ -79,6 +79,7 @@ function admin_sections(): array
         'stats'    => ['icon' => '◔', 'label' => 'Статистика',  'hint' => 'Посещаемость и события',               'file' => '/admin/stats.php'],
         'guard'    => ['icon' => '⛨', 'label' => 'Защита демо',  'hint' => 'Ключи и шифрование демо-сайтов',       'file' => '/admin/guard.php'],
         'texts'    => ['icon' => '✎', 'label' => 'Тексты сайта','hint' => 'Редактирование текстов витрины',       'file' => '/admin/texts.php'],
+        'push'     => ['icon' => '✦', 'label' => 'Уведомления', 'hint' => 'Push на телефон: заявки, чат, готовность купить', 'file' => '/admin/push.php'],
         'vkbot'    => ['icon' => '✆', 'label' => 'VK-бот',      'hint' => 'ИИ-бот в сообщениях сообщества ВКонтакте', 'file' => '/admin/vkbot.php'],
         'settings' => ['icon' => '⚙', 'label' => 'Настройки',   'hint' => 'Параметры сайта · пароль админки — только у разработчика', 'file' => '/admin/settings.php'],
     ];
@@ -111,6 +112,8 @@ function admin_section_scripts(): array
         'guard-demo.php' => 'guard',
         'guard-file.php' => 'guard',
         'texts.php'    => 'texts',
+        'push.php'     => 'push',
+        'push-api.php' => 'push',
         'vkbot.php'    => 'vkbot',
         'settings.php' => 'settings',
     ];

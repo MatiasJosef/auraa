@@ -70,3 +70,52 @@ function tg_send(string $html): array
     }
     return [true, ''];
 }
+
+/* =====================================================================
+   WEB PUSH (PWA) + ЕДИНАЯ РАССЫЛКА
+   ===================================================================== */
+
+/** Есть ли подписанные устройства и всё ли готово на сервере для Web Push. */
+function push_notify_ready(): bool
+{
+    try {
+        require_once __DIR__ . '/push.php';
+        return push_sub_count() > 0 && push_available();
+    } catch (Throwable $e) {
+        return false;
+    }
+}
+
+/**
+ * Единая рассылка уведомления мастеру: Telegram (если настроен) + Web Push на телефон.
+ * $html — тот же текст, что уходит в Telegram (первая строка — заголовок).
+ * $url  — куда открыть по тапу на уведомление; $type — тип для значка/эмодзи (см. push_type_meta).
+ * @return array{tg_ok:bool,tg_err:string,push_sent:int,push_failed:int,any:bool}
+ */
+function notify_all(string $html, string $url = '', string $type = 'info'): array
+{
+    $out = ['tg_ok' => false, 'tg_err' => '', 'push_sent' => 0, 'push_failed' => 0, 'any' => false];
+
+    if (tg_notify_enabled()) {
+        try {
+            [$ok, $err] = tg_send($html);
+            $out['tg_ok']  = $ok;
+            $out['tg_err'] = $err;
+        } catch (Throwable $e) {
+            $out['tg_err'] = $e->getMessage();
+        }
+    }
+
+    if (push_notify_ready()) {
+        try {
+            $r = push_send_html($html, $url, $type);
+            $out['push_sent']   = (int)$r['sent'];
+            $out['push_failed'] = (int)$r['failed'];
+        } catch (Throwable $e) {
+            error_log('notify_all push: ' . $e->getMessage());
+        }
+    }
+
+    $out['any'] = $out['tg_ok'] || $out['push_sent'] > 0;
+    return $out;
+}

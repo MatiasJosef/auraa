@@ -455,7 +455,7 @@ function livechat_render_message(array $m, string $viewer = 'client'): string
 function livechat_notify_tg(array $thread, string $body, string $kind = 'msg', bool $force = false): void
 {
     require_once __DIR__ . '/notify.php';
-    if (!tg_notify_enabled()) {
+    if (!tg_notify_enabled() && !push_notify_ready()) {
         return;
     }
     $id = (int)$thread['id'];
@@ -484,14 +484,14 @@ function livechat_notify_tg(array $thread, string $body, string $kind = 'msg', b
     }
 
     try {
-        [$ok, $err] = tg_send($text);
-        if ($ok) {
+        $r = notify_all($text, $site !== '' ? $site . '/admin/livechat?id=' . $id : '', $kind === 'lead' ? 'buy' : 'msg');
+        if ($r['any']) {
             db()->prepare('UPDATE live_threads SET tg_at = ? WHERE id = ?')->execute([date('Y-m-d H:i:s'), $id]);
-        } else {
-            error_log('livechat tg: ' . $err);
+        } elseif ($r['tg_err'] !== '') {
+            error_log('livechat notify: ' . $r['tg_err']);
         }
     } catch (Throwable $e) {
-        error_log('livechat tg: ' . $e->getMessage());
+        error_log('livechat notify: ' . $e->getMessage());
     }
 }
 

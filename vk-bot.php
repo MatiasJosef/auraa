@@ -237,12 +237,14 @@ function vkb_mute(int $peerId, int $muted): void
 
 function vkb_notify_master(string $html): void
 {
-    if (!tg_notify_enabled()) return;
+    if (!tg_notify_enabled() && !push_notify_ready()) return;
     try {
-        [$ok, $err] = tg_send($html);
-        if (!$ok) error_log('vkb tg: не доставлено — ' . $err);
+        $url  = preg_match('#https://vk\.(?:ru|com)/[^\s<"\']+#u', $html, $m) ? $m[0] : '';
+        $type = mb_strpos($html, '⚠️') !== false ? 'warn' : 'vk';
+        $r = notify_all($html, $url, $type);
+        if (!$r['any'] && $r['tg_err'] !== '') error_log('vkb notify: не доставлено — ' . $r['tg_err']);
     } catch (Throwable $e) {
-        error_log('vkb tg: ' . $e->getMessage());
+        error_log('vkb notify: ' . $e->getMessage());
     }
 }
 
