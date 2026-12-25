@@ -291,6 +291,7 @@ html[data-theme="light"] .lc-fab{
   padding:10px 14px 0;flex:none;
 }
 .lc-chips-wrap[hidden]{display:none}
+.lc-msg--me.lc-pending{opacity:.72}
 .lc-chips{
   display:flex;gap:7px;flex:1 1 auto;min-width:0;
   overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;

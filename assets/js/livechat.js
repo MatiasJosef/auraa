@@ -69,6 +69,7 @@
     var nodes = tmp.querySelectorAll('[data-id]');
     var frag = document.createDocumentFragment();
     var added = 0;
+    var hasMe = false;
 
     if (!nodes.length) {
       msgs.insertAdjacentHTML('beforeend', html);
@@ -80,6 +81,7 @@
       var id = parseInt(el.getAttribute('data-id'), 10) || 0;
       if (id && id <= state.lastId) return;
       if (id && msgs.querySelector('[data-id="' + id + '"]')) return;
+      if (el.classList.contains('lc-msg--me')) hasMe = true;
       frag.appendChild(el);
       if (id > state.lastId) state.lastId = id;
       added++;
@@ -87,6 +89,11 @@
 
     if (added) {
       msgs.appendChild(frag);
+      /* Наше сообщение пришло с сервера — убираем «временный» пузырь. */
+      if (hasMe) {
+        var pd = msgs.querySelector('.lc-pending');
+        if (pd && pd.parentNode) pd.parentNode.removeChild(pd);
+      }
       scrollDown(false);
     }
     return added;
@@ -379,21 +386,31 @@
     sendBtn.disabled = true;
     input.value = '';
     autoGrow();
-    setTyping(false);
+
+    /* Показываем сообщение и «Аура печатает…» сразу, не дожидаясь сервера. */
+    var pending = addMe(text);
+    if (CFG.ai !== false) { setTyping(true); }
 
     qs('send', { body: text, page: location.href }, true).then(function (r) {
       state.sending = false;
       sendBtn.disabled = false;
 
       if (!r || !r.ok) {
+        removePending(pending);
+        setTyping(false);
         addSys((r && r.error) ? r.error : 'Не удалось отправить сообщение.');
         return;
       }
 
       appendHtml(r.html || '');
+      removePending(pending);
       if (r.id && r.id > state.lastId) state.lastId = r.id;
-      if (r.ai) { setTyping(true); fastPoll(); }
+      if (r.ai) { setTyping(true); fastPoll(); } else { setTyping(false); }
     });
+  }
+
+  function removePending(el) {
+    if (el && el.parentNode) { el.parentNode.removeChild(el); }
   }
 
   form.addEventListener('submit', function (e) {

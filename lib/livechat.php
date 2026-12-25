@@ -530,7 +530,8 @@ function livechat_client_send(array $thread, string $body): array
     }
 
     $id = livechat_add_message($threadId, 'client', $body, (string)($thread['name'] ?? ''));
-    livechat_notify_tg($thread, $body, 'msg');
+    /* Уведомление в Telegram уходит уже в фоне (livechat_ai_respond /
+       livechat_notify_last_client) — иначе ответ браузеру ждёт Telegram. */
 
     return ['ok' => true, 'error' => '', 'id' => $id];
 }
@@ -551,7 +552,9 @@ TXT;
 /** Пометить «ИИ думает» (клиент видит индикатор набора). */
 function livechat_ai_arm(int $threadId): void
 {
-    db()->prepare('UPDATE live_threads SET ai_pending = 1, updated_at = ? WHERE id = ?')
+    /* ai_pending: 0 — ждём ответа нет, 1 — сообщение ждёт ИИ, 2 — ответ уже
+       генерируется прямо сейчас (замок). Активный замок не сбрасываем. */
+    db()->prepare('UPDATE live_threads SET ai_pending = CASE WHEN ai_pending = 2 THEN 2 ELSE 1 END, updated_at = ? WHERE id = ?')
         ->execute([date('Y-m-d H:i:s'), $threadId]);
 }
 
@@ -561,19 +564,67 @@ function livechat_ai_done(int $threadId): void
 }
 
 /**
+ * Атомарно захватить замок генерации ответа ИИ.
+ * true — замок наш, можно отвечать; false — ответ уже генерирует другой запрос
+ * (защита от двойных ответов ИИ на одно сообщение).
+ * Зависший замок старше $staleAfter секунд можно перехватить.
+ */
+function livechat_ai_claim(int $threadId, int $staleAfter = 240): bool
+{
+    $now   = date('Y-m-d H:i:s');
+    $stale = date('Y-m-d H:i:s', time() - $staleAfter);
+    $st = db()->prepare('UPDATE live_threads SET ai_pending = 2, updated_at = ? WHERE id = ? AND (ai_pending <> 2 OR updated_at < ?)');
+    $st->execute([$now, $threadId, $stale]);
+    return $st->rowCount() > 0;
+}
+
+/**
  * Показывать ли клиенту «Аура печатает…».
  * Индикатор уместен только пока ИИ реально готовит ответ и последнее
  * слово в диалоге — за клиентом (а не за ИИ / мастером).
  */
 function livechat_ai_typing(array $thread): bool
 {
-    if ((int)($thread['ai_pending'] ?? 0) !== 1) {
+    if ((int)($thread['ai_pending'] ?? 0) <= 0) {
         return false;
     }
     $st = db()->prepare('SELECT sender FROM live_messages WHERE thread_id = ? ORDER BY id DESC LIMIT 1');
     $st->execute([(int)$thread['id']]);
     $last = (string)($st->fetchColumn() ?: '');
     return $last === 'client';
+}
+
+/** Максимальный id сообщения клиента в диалоге (0 — сообщений нет). */
+function livechat_last_client_id(int $threadId): int
+{
+    $st = db()->prepare("SELECT COALESCE(MAX(id), 0) FROM live_messages WHERE thread_id = ? AND sender = 'client'");
+    $st->execute([$threadId]);
+    return (int)$st->fetchColumn();
+}
+
+/**
+ * Уведомить мастера в Telegram о последнем сообщении клиента.
+ * Вызывается уже в фоне (после отдачи ответа браузеру) — чтобы отправка
+ * сообщения в чате не ждала медленный Telegram. Антиспам: раз в 90 секунд
+ * на диалог (см. livechat_notify_tg).
+ */
+function livechat_notify_last_client(int $threadId): void
+{
+    $thread = livechat_thread_find($threadId);
+    if (!$thread) {
+        return;
+    }
+    $last = (string)($thread['tg_at'] ?? '');
+    if ($last !== '' && time() - (int)strtotime($last) < 90) {
+        return;
+    }
+    $st = db()->prepare("SELECT body FROM live_messages WHERE thread_id = ? AND sender = 'client' ORDER BY id DESC LIMIT 1");
+    $st->execute([$threadId]);
+    $body = trim((string)($st->fetchColumn() ?: ''));
+    if ($body === '') {
+        return;
+    }
+    livechat_notify_tg($thread, $body, 'msg');
 }
 
 /** Нужен ли ответ ИИ: последнее слово за клиентом и прошло больше 2 секунд. */
@@ -600,56 +651,90 @@ function livechat_ai_respond(int $threadId): void
         return;
     }
     if ((int)$thread['ai_on'] !== 1 || !livechat_ai_on()) {
-        livechat_ai_done($threadId);
-        return;
-    }
-
-    $rows = livechat_messages_recent($threadId, 30);
-    $lastClientBody = '';
-    $lastClientIdx  = -1;
-    foreach ($rows as $i => $m) {
-        if ((string)$m['sender'] === 'client') {
-            $lastClientIdx  = $i;
-            $lastClientBody = (string)$m['body'];
-        }
-    }
-    if ($lastClientIdx < 0) {
-        livechat_ai_done($threadId);
-        return;
-    }
-    // после последнего сообщения клиента уже кто-то ответил — не мешаем
-    for ($i = $lastClientIdx + 1, $n = count($rows); $i < $n; $i++) {
-        if (in_array((string)$rows[$i]['sender'], ['staff', 'ai'], true)) {
+        if ((int)$thread['ai_pending'] !== 2) {
             livechat_ai_done($threadId);
-            return;
         }
-    }
-
-    $messages = [];
-    foreach (array_slice($rows, -16) as $m) {
-        if ((string)$m['sender'] === 'system') {
-            continue;
-        }
-        $role = (string)$m['sender'] === 'client' ? 'user' : 'assistant';
-        $text = (string)$m['body'];
-        $last = count($messages) - 1;
-        if ($last >= 0 && $messages[$last]['role'] === $role) {
-            $messages[$last]['text'] .= "\n" . $text;
-        } else {
-            $messages[] = ['role' => $role, 'text' => $text];
-        }
-    }
-    if (!$messages || $messages[count($messages) - 1]['role'] !== 'user') {
-        livechat_ai_done($threadId);
+        // ИИ выключен — просто уведомляем мастера о сообщении клиента
+        livechat_notify_last_client($threadId);
         return;
     }
 
-    livechat_ai_arm($threadId);
+    /* Замок: одновременно отвечает только один запрос. Иначе на один вопрос
+       клиента прилетает два ответа (дубли) — например, когда фоновый запуск
+       и опрос срабатывают почти одновременно. */
+    if (!livechat_ai_claim($threadId)) {
+        return;
+    }
+
     try {
         require_once __DIR__ . '/ai.php';
-        $res = ai_reply($messages, livechat_ai_system());
-        if (!empty($res['ok']) && trim((string)$res['text']) !== '') {
-            livechat_add_message($threadId, 'ai', (string)$res['text'], 'Аура • ИИ');
+        $skipIds = [];
+        for ($round = 0; $round < 3; $round++) {
+            $thread = livechat_thread_find($threadId) ?: $thread;
+            if ((int)$thread['ai_on'] !== 1 || !livechat_ai_on()) {
+                break;
+            }
+
+            $rows = livechat_messages_recent($threadId, 30);
+            $lastClientBody = '';
+            $lastClientIdx  = -1;
+            $lastClientId   = 0;
+            foreach ($rows as $i => $m) {
+                if ((string)$m['sender'] === 'client') {
+                    $lastClientIdx  = $i;
+                    $lastClientBody = (string)$m['body'];
+                    $lastClientId   = (int)$m['id'];
+                }
+            }
+            if ($lastClientIdx < 0) {
+                break;
+            }
+            // после последнего сообщения клиента уже кто-то ответил — не мешаем
+            $answered = false;
+            for ($i = $lastClientIdx + 1, $n = count($rows); $i < $n; $i++) {
+                if (in_array((int)$rows[$i]['id'], $skipIds, true)) {
+                    continue; // это наши же ответы из прошлого круга — ещё не «ответ»
+                }
+                if (in_array((string)$rows[$i]['sender'], ['staff', 'ai'], true)) {
+                    $answered = true;
+                    break;
+                }
+            }
+            if ($answered) {
+                break;
+            }
+
+            $messages = [];
+            foreach (array_slice($rows, -16) as $m) {
+                if ((string)$m['sender'] === 'system' || in_array((int)$m['id'], $skipIds, true)) {
+                    continue;
+                }
+                $role = (string)$m['sender'] === 'client' ? 'user' : 'assistant';
+                $text = (string)$m['body'];
+                $last = count($messages) - 1;
+                if ($last >= 0 && $messages[$last]['role'] === $role) {
+                    $messages[$last]['text'] .= "\n" . $text;
+                } else {
+                    $messages[] = ['role' => $role, 'text' => $text];
+                }
+            }
+            if (!$messages || $messages[count($messages) - 1]['role'] !== 'user') {
+                break;
+            }
+
+            $res = ai_reply($messages, livechat_ai_system());
+            if (empty($res['ok']) || trim((string)$res['text']) === '') {
+                livechat_add_message(
+                    $threadId,
+                    'system',
+                    'ИИ-помощник сейчас не отвечает. Напишите мастеру — он ответит лично: https://t.me/aurasites',
+                    ''
+                );
+                break;
+            }
+
+            $skipIds[] = livechat_add_message($threadId, 'ai', (string)$res['text'], 'Аура • ИИ');
+
             /* Уведомление «клиент готов заказать» — только если клиент прямо
                написал об этом («я готов», «беру», «согласен», «хочу купить»…).
                Плюс не шлём повторно, если по диалогу уже был такой сигнал. */
@@ -659,13 +744,12 @@ function livechat_ai_respond(int $threadId): void
                     ->execute([date('Y-m-d H:i:s'), $threadId]);
                 livechat_notify_tg($thread, 'Клиент готов к заказу: ' . $leadBody, 'lead', true);
             }
-        } else {
-            livechat_add_message(
-                $threadId,
-                'system',
-                'ИИ-помощник сейчас не отвечает. Напишите мастеру — он ответит лично: https://t.me/aurasites',
-                ''
-            );
+
+            /* Пока ИИ отвечал, клиент мог написать ещё сообщение —
+               отвечаем и на него (без второго потока-дублёра). */
+            if (livechat_last_client_id($threadId) <= $lastClientId) {
+                break;
+            }
         }
     } catch (Throwable $e) {
         error_log('livechat ai: ' . $e->getMessage());
@@ -679,6 +763,9 @@ function livechat_ai_respond(int $threadId): void
         } catch (Throwable $e2) { /* ignore */ }
     } finally {
         livechat_ai_done($threadId);
+        /* Уведомление мастеру в Telegram — после ответа ИИ и вне запроса
+           браузера, чтобы чат не ждал медленный Telegram. */
+        livechat_notify_last_client($threadId);
     }
 }
 
@@ -836,7 +923,7 @@ function livechat_widget(): void
         'idle'   => 45000,
     ];
     ?>
-<link rel="stylesheet" href="/assets/css/livechat.css?v=8-<?= (int)$cssV ?>">
+<link rel="stylesheet" href="/assets/css/livechat.css?v=9-<?= (int)$cssV ?>">
 <div class="lc-root" id="auraLc" data-open="0">
     <div class="lc-tip" id="lcTip" hidden>
         <span class="lc-tip-txt"><b>Онлайн-чат</b><i>ИИ ответит сразу</i></span>
@@ -931,7 +1018,7 @@ function livechat_widget(): void
 (function(){var f=document.getElementById('lcFab');if(!f)return;f.classList.add('is-hidden');window.__lcFabHidden=1;setTimeout(function(){if(window.__lcFabHidden){f.classList.remove('is-hidden');window.__lcFabHidden=0;}},6500);})();
 </script>
 <script>window.__LC__ = <?= json_encode($cfg, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;</script>
-<script src="/assets/js/livechat.js?v=8-<?= (int)$jsV ?>" defer></script>
+<script src="/assets/js/livechat.js?v=9-<?= (int)$jsV ?>" defer></script>
     <?php
 }
 
