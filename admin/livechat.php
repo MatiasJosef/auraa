@@ -199,16 +199,39 @@ admin_header('Онлайн-чат', 'livechat');
   }
   scrollBottom();
 
+  /* Добавить сообщения в ленту без дублей: опрос и ответ на отправку
+     могут принести одно и то же сообщение — второе пропускаем. */
+  function appendAdmin(html) {
+    if (!html || !box) return 0;
+    var tmp = document.createElement('div');
+    tmp.innerHTML = html;
+    var nodes = tmp.querySelectorAll('[data-id]');
+    var frag = document.createDocumentFragment();
+    var added = 0;
+
+    Array.prototype.forEach.call(nodes, function (el) {
+      var id = parseInt(el.getAttribute('data-id'), 10) || 0;
+      if (id && id <= lastId) return;
+      if (id && box.querySelector('[data-id="' + id + '"]')) return;
+      frag.appendChild(el);
+      if (id > lastId) lastId = id;
+      added++;
+    });
+
+    if (added) {
+      box.appendChild(frag);
+      scrollBottom();
+    }
+    return added;
+  }
+
   function poll() {
     if (!threadId || !box) return;
     fetch('/admin/livechat-api.php?a=poll&id=' + threadId + '&since=' + lastId, { credentials: 'same-origin' })
       .then(function (r) { return r.json(); })
       .then(function (r) {
         if (!r || !r.ok) return;
-        if (r.html) {
-          box.insertAdjacentHTML('beforeend', r.html);
-          scrollBottom();
-        }
+        if (r.html) appendAdmin(r.html);
         if (r.last_id > lastId) lastId = r.last_id;
       })
       .catch(function () {});
@@ -227,6 +250,7 @@ admin_header('Онлайн-чат', 'livechat');
       var btn = document.getElementById('lcaSend');
       var text = (ta.value || '').trim();
       if (!text) { ta.focus(); return; }
+      if (btn.disabled) return;
 
       btn.disabled = true;
       var p = new URLSearchParams();
@@ -246,10 +270,7 @@ admin_header('Онлайн-чат', 'livechat');
           alert((r && r.error) ? r.error : 'Не удалось отправить сообщение.');
           return;
         }
-        if (r.html) {
-          box.insertAdjacentHTML('beforeend', r.html);
-          scrollBottom();
-        }
+        if (r.html) appendAdmin(r.html);
         if (r.last_id > lastId) lastId = r.last_id;
         ta.value = '';
         ta.style.height = 'auto';

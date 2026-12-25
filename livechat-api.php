@@ -28,11 +28,12 @@ function lc_json(array $data, int $code = 200): never
     exit;
 }
 
-/** Отдать JSON и, если можно, продолжить работу в фоне (ответ ИИ). */
+/** Отдать JSON и, если можно, продолжить работу в фоне (уведомление в TG + ответ ИИ). */
 function lc_json_then_ai(array $data, array $thread): never
 {
     $fpm = function_exists('fastcgi_finish_request');
-    if ($fpm) {
+    $ai  = !empty($data['ai']);
+    if ($fpm && $ai) {
         livechat_ai_arm((int)$thread['id']); // «Аура печатает…» уже в ответе
     }
 
@@ -45,11 +46,12 @@ function lc_json_then_ai(array $data, array $thread): never
 
     if ($fpm) {
         fastcgi_finish_request();
+        // в фоне: уведомление мастеру в Telegram + ответ ИИ
         livechat_ai_respond((int)$thread['id']);
         exit;
     }
 
-    // Без PHP-FPM: отдельный запрос к самим себе — браузер не ждёт ответа ИИ.
+    // Без PHP-FPM: отдельный запрос к самим себе — браузер не ждёт Telegram и ИИ.
     livechat_ai_kick($thread);
     exit;
 }
@@ -132,11 +134,17 @@ if ($act === 'poll') {
     $since = (int)($_GET['since'] ?? 0);
 
     /* Самовосстановление ответа ИИ: если клиент ждёт, а ответа всё нет
-       (например, фоновый запрос не дошёл) — запускаем генерацию ещё раз. */
-    $typing = livechat_ai_typing($thread);
-    if ($typing && time() - (int)strtotime((string)$thread['updated_at']) > 45) {
-        livechat_ai_done((int)$thread['id']);
-        $typing = false;
+       (например, фоновый запрос не дошёл) — запускаем генерацию ещё раз.
+       Активный замок генерации (ai_pending = 2) не трогаем: идёт ответ. */
+    $typing  = livechat_ai_typing($thread);
+    $pending = (int)$thread['ai_pending'];
+    if ($typing) {
+        $age   = time() - (int)strtotime((string)$thread['updated_at']);
+        $limit = $pending === 2 ? 240 : 45;
+        if ($age > $limit) {
+            livechat_ai_done((int)$thread['id']);
+            $typing = false;
+        }
     }
 
     /* Отвечаем ИИ прямо в этом же запросе: клиент гарантированно получает
@@ -186,10 +194,8 @@ if ($act === 'ai') {
     if ($key === '' || !hash_equals(livechat_ai_key($thread), $key)) {
         lc_json(['ok' => false, 'error' => 'Нет доступа.'], 403);
     }
-    // уже думаем — не дублируем
-    if ((int)$thread['ai_pending'] === 1 && time() - (int)strtotime((string)$thread['updated_at']) < 90) {
-        lc_json(['ok' => true, 'skipped' => true]);
-    }
+    /* Дубли исключены замком внутри livechat_ai_respond():
+       уведомление в TG + ответ ИИ (если он ещё нужен). */
     livechat_ai_respond((int)$thread['id']);
     lc_json(['ok' => true]);
 }
@@ -243,10 +249,9 @@ if ($act === 'send') {
         'ai'      => livechat_ai_on() && (int)$thread['ai_on'] === 1,
     ];
 
-    if ($out['ai']) {
-        lc_json_then_ai($out, $thread);
-    }
-    lc_json($out);
+    /* Браузер получает ответ сразу; уведомление в Telegram и ответ ИИ —
+       уже в фоне (fastcgi_finish_request или отдельный запрос). */
+    lc_json_then_ai($out, $thread);
 }
 
 /* ---------- a=lead: заявка из чата ---------- */
