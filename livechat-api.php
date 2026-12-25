@@ -106,7 +106,7 @@ if ($act === 'init') {
         'ai'       => livechat_ai_on(),
         'history'  => $html,
         'last_id'  => $lastId,
-        'typing'   => $thread ? ((int)$thread['ai_pending'] === 1) : false,
+        'typing'   => $thread ? livechat_ai_typing($thread) : false,
         'has_chat' => (bool)$thread,
     ]);
 }
@@ -133,7 +133,7 @@ if ($act === 'poll') {
 
     /* Самовосстановление ответа ИИ: если клиент ждёт, а ответа всё нет
        (например, фоновый запрос не дошёл) — запускаем генерацию ещё раз. */
-    $typing = (int)$thread['ai_pending'] === 1;
+    $typing = livechat_ai_typing($thread);
     if ($typing && time() - (int)strtotime((string)$thread['updated_at']) > 45) {
         livechat_ai_done((int)$thread['id']);
         $typing = false;
@@ -145,13 +145,18 @@ if ($act === 'poll') {
     if (!$typing && livechat_ai_on() && (int)$thread['ai_on'] === 1 && livechat_needs_ai((int)$thread['id'])) {
         livechat_ai_respond((int)$thread['id']);
         $thread = livechat_thread_find((int)$thread['id']) ?: $thread;
-        $typing = (int)$thread['ai_pending'] === 1;
+        $typing = livechat_ai_typing($thread);
     }
 
     $rows = livechat_messages((int)$thread['id'], $since, 60);
     $html = '';
     foreach ($rows as $m) {
         $html .= livechat_render_message($m, 'client');
+        /* Ответ уже пришёл в этой пачке — «печатает» показывать нельзя,
+           иначе анимация всплывёт после готового ответа. */
+        if ((string)$m['sender'] !== 'client') {
+            $typing = false;
+        }
     }
     if ($rows) {
         livechat_mark_read_client((int)$thread['id']);

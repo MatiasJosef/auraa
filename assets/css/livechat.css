@@ -286,12 +286,36 @@ html[data-theme="light"] .lc-fab{
 .lc-lead-err{color:#fb7185;font-size:12.5px;font-weight:700}
 
 /* ---------- быстрые кнопки ---------- */
+.lc-chips-wrap{
+  position:relative;display:flex;align-items:center;gap:5px;
+  padding:10px 14px 0;flex:none;
+}
+.lc-chips-wrap[hidden]{display:none}
 .lc-chips{
-  display:flex;gap:7px;padding:10px 14px 0;overflow-x:auto;flex:none;
+  display:flex;gap:7px;flex:1 1 auto;min-width:0;
+  overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;
+  padding:1px 0 2px;margin:0;
   scrollbar-width:none;-ms-overflow-style:none;
+  scroll-behavior:smooth;overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;touch-action:pan-x;
+  cursor:grab;
 }
 .lc-chips::-webkit-scrollbar{display:none}
 .lc-chips:empty{display:none}
+.lc-chips.is-drag{cursor:grabbing;scroll-behavior:auto;-webkit-user-select:none;user-select:none}
+.lc-chips:focus-visible{outline:2px solid rgba(139,92,246,.65);outline-offset:2px;border-radius:999px}
+.lc-chips-arrow{
+  display:none;flex:none;width:26px;height:26px;border-radius:50%;place-items:center;
+  color:var(--tx,#f2f2f8);background:rgba(139,92,246,.14);border:1px solid rgba(139,92,246,.35);
+  cursor:pointer;transition:background .2s,border-color .2s,opacity .2s;
+}
+.lc-chips-arrow[hidden]{display:none}
+.lc-chips-arrow:hover{background:rgba(139,92,246,.28);border-color:rgba(139,92,246,.7)}
+.lc-chips-arrow:disabled{opacity:.3;cursor:default}
+@media (hover:hover) and (pointer:fine){
+  .lc-chips-wrap.has-overflow .lc-chips-arrow{display:grid}
+  .lc-chips-wrap.has-overflow .lc-chips-arrow[hidden]{display:none}
+}
 .lc-chip{
   flex:none;padding:8px 13px;border-radius:999px;font-size:12.5px;font-weight:700;white-space:nowrap;
   color:var(--tx,#f2f2f8);background:rgba(139,92,246,.12);

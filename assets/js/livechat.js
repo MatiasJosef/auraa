@@ -15,6 +15,7 @@
   var body = $('lcBody'), msgs = $('lcMsgs'), typing = $('lcTyping');
   var form = $('lcForm'), input = $('lcInput'), sendBtn = $('lcSend');
   var chips = $('lcChips'), tip = $('lcTip'), tipX = $('lcTipX'), badge = $('lcBadge');
+  var chipsWrap = $('lcChipsWrap'), chipsPrev = $('lcChipsPrev'), chipsNext = $('lcChipsNext');
   var lead = $('lcLead'), leadName = $('lcLeadName'), leadContact = $('lcLeadContact');
   var leadNote = $('lcLeadNote'), leadSend = $('lcLeadSend'), leadBack = $('lcLeadBack'), leadErr = $('lcLeadErr');
 
@@ -64,6 +65,7 @@
     if (!html) return 0;
     var tmp = document.createElement('div');
     tmp.innerHTML = html;
+    localizeTimes(tmp);
     var nodes = tmp.querySelectorAll('[data-id]');
     var frag = document.createDocumentFragment();
     var added = 0;
@@ -93,6 +95,30 @@
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* ---------------- время клиента (а не сервера/Москвы) ---------------- */
+
+  /** Unix-время → «ЧЧ:ММ» (или «ДД.ММ ЧЧ:ММ») в часовом поясе браузера. */
+  function localTime(ts) {
+    var d = new Date(ts * 1000);
+    if (isNaN(d.getTime())) return '';
+    var hh = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    var now = new Date();
+    if (d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate()) {
+      return hh;
+    }
+    return ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + ' ' + hh;
+  }
+
+  /** Переписать все <time data-ts="…"> внутри scope в местное время клиента. */
+  function localizeTimes(scope) {
+    var list = (scope || document).querySelectorAll('time[data-ts]');
+    Array.prototype.forEach.call(list, function (el) {
+      var ts = parseInt(el.getAttribute('data-ts'), 10);
+      var t = ts ? localTime(ts) : '';
+      if (t) el.textContent = t;
     });
   }
 
@@ -136,8 +162,10 @@
 
   /* ---------------- быстрые кнопки ---------------- */
 
+  var suppressChipClick = false;
+
   function renderChips() {
-    var list = (CFG.chips || []).slice(0, 4);
+    var list = (CFG.chips || []);
     var html = '';
     list.forEach(function (t) {
       html += '<button type="button" class="lc-chip" data-say="' + esc(t) + '">' + esc(t) + '</button>';
@@ -146,7 +174,91 @@
     if (CFG.tg) html += '<a class="lc-chip" href="' + esc(CFG.tg) + '" target="_blank" rel="noopener">Telegram мастера</a>';
     if (CFG.vk) html += '<a class="lc-chip" href="' + esc(CFG.vk) + '" target="_blank" rel="noopener">ВКонтакте</a>';
     chips.innerHTML = html;
+    chips.scrollLeft = 0;
+    updateChipsArrows();
+    setTimeout(updateChipsArrows, 350);
   }
+
+  /** Показать/спрятать стрелки и погасить их на краях ленты. */
+  function updateChipsArrows() {
+    if (!chips || !chipsWrap) return;
+    var over = chips.scrollWidth - chips.clientWidth > 4;
+    chipsWrap.classList.toggle('has-overflow', over);
+    if (chipsPrev) {
+      chipsPrev.hidden = !over;
+      chipsPrev.disabled = chips.scrollLeft <= 2;
+    }
+    if (chipsNext) {
+      chipsNext.hidden = !over;
+      chipsNext.disabled = chips.scrollLeft >= chips.scrollWidth - chips.clientWidth - 2;
+    }
+  }
+
+  function chipsStep(dir) {
+    if (!chips) return;
+    var step = Math.max(140, Math.round(chips.clientWidth * 0.7));
+    if (chips.scrollTo) {
+      chips.scrollTo({ left: chips.scrollLeft + dir * step, behavior: 'smooth' });
+    } else {
+      chips.scrollLeft += dir * step;
+    }
+  }
+
+  (function initChipsScroller() {
+    if (!chips) return;
+
+    if (chipsPrev) chipsPrev.addEventListener('click', function () { chipsStep(-1); });
+    if (chipsNext) chipsNext.addEventListener('click', function () { chipsStep(1); });
+    chips.addEventListener('scroll', updateChipsArrows, { passive: true });
+    window.addEventListener('resize', updateChipsArrows);
+
+    /* свайп мышью на компьютере (на телефоне работает нативный свайп) */
+    var drag = null;
+    function endDrag() {
+      if (!drag) return;
+      if (drag.moved) {
+        suppressChipClick = true;
+        setTimeout(function () { suppressChipClick = false; }, 80);
+      }
+      drag = null;
+      chips.classList.remove('is-drag');
+      updateChipsArrows();
+    }
+    chips.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'touch') return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      drag = { x: e.clientX, left: chips.scrollLeft, moved: false };
+      chips.classList.add('is-drag');
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      var dx = e.clientX - drag.x;
+      if (!drag.moved && Math.abs(dx) > 5) drag.moved = true;
+      if (drag.moved) {
+        chips.scrollLeft = drag.left - dx;
+        if (e.cancelable) e.preventDefault();
+      }
+    });
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+    chips.addEventListener('dragstart', function (e) { e.preventDefault(); });
+
+    /* колесо мыши / трекпад: вертикальный скролл → горизонтальный */
+    chips.addEventListener('wheel', function (e) {
+      if (chips.scrollWidth - chips.clientWidth <= 4) return;
+      var d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (!d) return;
+      e.preventDefault();
+      chips.scrollLeft += d;
+      updateChipsArrows();
+    }, { passive: false });
+
+    /* стрелки на клавиатуре, когда фокус на ленте или на кнопке */
+    chips.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); chipsStep(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); chipsStep(-1); }
+    });
+  })();
 
   /* ---------------- инициализация ---------------- */
 
@@ -174,6 +286,7 @@
       }
       if (r.history) {
         msgs.innerHTML = r.history;
+        localizeTimes(msgs);
         state.lastId = r.last_id || 0;
         scrollDown(true);
       } else if (r.greet) {
@@ -195,8 +308,11 @@
       var added = appendHtml(r.html);
       if (r.last_id && r.last_id > state.lastId) state.lastId = r.last_id;
       if (added && !state.open) bump(1);
-      setTyping(!!r.typing);
-      if (r.typing) fastPoll();
+      /* если в этой пачке уже пришёл ответ ИИ/мастера — «печатает» не показываем */
+      var answered = !!(added && r.html && (r.html.indexOf('lc-msg--bot') >= 0 || r.html.indexOf('lc-sys') >= 0));
+      var typing = !!r.typing && !answered;
+      setTyping(typing);
+      if (typing) fastPoll();
     });
   }
 
@@ -232,6 +348,7 @@
     badge.hidden = true;
     hideTip();
     init().then(function () { scrollDown(true); poll(); });
+    setTimeout(updateChipsArrows, 80);
     setTimeout(function () { if (input && !state.leads) input.focus(); }, 240);
   }
 
@@ -298,6 +415,7 @@
   input.addEventListener('input', autoGrow);
 
   chips.addEventListener('click', function (e) {
+    if (suppressChipClick) { suppressChipClick = false; return; }
     var c = e.target.closest('.lc-chip');
     if (!c) return;
     if (c.getAttribute('data-lead')) { openLead(); return; }
@@ -311,7 +429,7 @@
     state.leads = true;
     lead.hidden = false;
     body.hidden = true;
-    chips.hidden = true;
+    if (chipsWrap) { chipsWrap.hidden = true; } else { chips.hidden = true; }
     form.hidden = true;
     leadErr.hidden = true;
     setTyping(false);
@@ -322,8 +440,9 @@
     state.leads = false;
     lead.hidden = true;
     body.hidden = false;
-    chips.hidden = false;
+    if (chipsWrap) { chipsWrap.hidden = false; } else { chips.hidden = false; }
     form.hidden = false;
+    if (typeof updateChipsArrows === 'function') updateChipsArrows();
     setTimeout(function () { input.focus(); }, 120);
   }
 
@@ -349,6 +468,7 @@
       closeLead();
       if (r.html) {
         msgs.insertAdjacentHTML('beforeend', r.html);
+        localizeTimes(msgs);
         scrollDown(true);
       }
       if (r.last_id && r.last_id > state.lastId) state.lastId = r.last_id;

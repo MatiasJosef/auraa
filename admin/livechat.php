@@ -59,7 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($action === 'toggle_ai') {
         $on = (int)$t['ai_on'] === 1 ? 0 : 1;
-        livechat_set_ai($tid, $on);
+        livechat_set_ai($tid, (bool)$on);
         flash($on ? 'ИИ снова отвечает в этом диалоге ✦' : 'ИИ отключён в этом диалоге — отвечаете вы ✦');
         redirect('/admin/livechat?id=' . $tid);
     }
