@@ -8,6 +8,7 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/account.php';
+require_once __DIR__ . '/livechat.php';
 
 function acc_icon(string $name, int $size = 18): string
 {
@@ -230,6 +231,7 @@ function acc_page_end(): void
 
 <script src="/assets/js/account.min.js?v=1.4" defer></script>
 <?php if ($ny): ?><script src="/assets/js/ny.min.js?v=<?= @filemtime(dirname(__DIR__) . '/assets/js/ny.min.js') ?: 1 ?>" defer></script><?php endif; ?>
+<?php livechat_widget(); ?>
 </body>
 </html>
 <?php

@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/account.php';
+require_once __DIR__ . '/livechat.php';
 
 /**
  * Шапка и подвал юридических страниц (privacy.php, offer.php).
@@ -192,6 +193,7 @@ function legal_footer(): void
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>window.__AURA__ = <?= json_encode(['products' => [], 'salesOpen' => sales_open(), 'vk' => vk_url(), 'pauseMsg' => pause_message(), 'siteUrl' => rtrim(cfg()['site_url'], '/'), 'ny' => $ny, 'txt' => texts_for_js()], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;</script>
 <script src="/assets/js/main.min.js?v=<?= @filemtime(dirname(__DIR__) . '/assets/js/main.min.js') ?: 1 ?>" defer></script>
+<?php livechat_widget(); ?>
 </body>
 </html>
     <?php

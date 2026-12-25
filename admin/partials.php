@@ -7,6 +7,7 @@ require_once dirname(__DIR__) . '/lib/works.php';
 require_once dirname(__DIR__) . '/lib/account.php';
 require_once dirname(__DIR__) . '/lib/contracts.php';
 require_once dirname(__DIR__) . '/lib/chat.php';
+require_once dirname(__DIR__) . '/lib/livechat.php';
 require_once dirname(__DIR__) . '/lib/guard.php';
 require_once dirname(__DIR__) . '/lib/dist.php';
 
@@ -15,7 +16,7 @@ if (!is_installed()) redirect('/install.php');
 /** Ключи пунктов левого меню админки в порядке вывода. */
 function admin_nav_keys(): array
 {
-    return ['dash', 'products', 'downloads', 'orders', 'chats', 'contracts', 'users', 'reviews', 'works', 'guard', 'stats', 'texts', 'settings'];
+    return ['dash', 'products', 'downloads', 'orders', 'chats', 'livechat', 'contracts', 'users', 'reviews', 'works', 'guard', 'stats', 'texts', 'settings'];
 }
 
 /** Какие разделы свёрнуты в группу «Свёрнутые разделы» (настройка «Меню админки»). */
@@ -58,6 +59,8 @@ function admin_header(string $title, string $active): void
     $ctrCount = ctr_count();
     $chatUnread = 0;
     try { $chatUnread = chat_unread_staff_total(); } catch (Throwable $e) { /* таблицы ещё создаются */ }
+    $liveUnread = 0;
+    try { livechat_schema(); $liveUnread = livechat_unread_messages_total(); } catch (Throwable $e) { /* таблицы ещё создаются */ }
     // AURA GUARD: при первом входе в админку после обновления автоматически
     // защищаем все демо-сайты (если ключей ещё нет и демо не зашифрованы).
     $guardBootOk = 0;
@@ -111,6 +114,7 @@ function admin_header(string $title, string $active): void
                 'downloads' => ['href' => '/admin/downloads', 'icon' => '⤓', 'label' => 'Выдача сайтов', 'active' => $active === 'downloads',                         'badge' => null,                                       'can' => admin_can('downloads')],
                 'orders'    => ['href' => '/admin/orders',    'icon' => '✉', 'label' => 'Заказы',        'active' => $active === 'orders',                            'badge' => $ordersActive ? $ordersActive : null,       'can' => admin_can('orders')],
                 'chats'     => ['href' => '/admin/chats',     'icon' => '◍', 'label' => 'Чаты',          'active' => $active === 'chats',                             'badge' => $chatUnread ? (int)$chatUnread : null,      'can' => admin_can('chats')],
+                'livechat'  => ['href' => '/admin/livechat',  'icon' => '✆', 'label' => 'Онлайн-чат',    'active' => $active === 'livechat',                          'badge' => $liveUnread ? (int)$liveUnread : null,       'can' => admin_can('livechat')],
                 'contracts' => ['href' => '/admin/contracts', 'icon' => '§', 'label' => 'Договора',      'active' => $active === 'contracts',                         'badge' => $ctrCount ? $ctrCount : null,               'can' => admin_can('contracts')],
                 'users'     => ['href' => '/admin/users',     'icon' => '◉', 'label' => 'Аккаунты',      'active' => in_array($active, ['users', 'purchases'], true), 'badge' => $accUsers,                                  'can' => admin_can('users')],
                 'reviews'   => ['href' => '/admin/reviews',   'icon' => '★', 'label' => 'Отзывы',        'active' => $active === 'reviews',                           'badge' => $reviewsCount,                              'can' => admin_can('reviews')],

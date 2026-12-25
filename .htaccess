@@ -93,8 +93,8 @@ RewriteCond %{THE_REQUEST} \s/demos/index\.php(?:\?[^\s]*)?\sHTTP [NC]
 RewriteRule ^ https://%{HTTP_HOST}/demos/ [R=301,L]
 
 # Служебные API/файловые эндпоинты оставляем как есть (без лишнего редиректа)
-RewriteCond %{REQUEST_URI} !^/(?:chat-api|guard-api|lead)\.php$ [NC]
-RewriteCond %{REQUEST_URI} !^/admin/(?:guard-file|guard-demo|contract-file)\.php$ [NC]
+RewriteCond %{REQUEST_URI} !^/(?:chat-api|guard-api|lead|livechat-api)\.php$ [NC]
+RewriteCond %{REQUEST_URI} !^/admin/(?:guard-file|guard-demo|contract-file|livechat-api)\.php$ [NC]
 
 # /page.php -> /page (query string сохраняется автоматически)
 RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$ [NC]

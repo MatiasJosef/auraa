@@ -5,6 +5,7 @@ require_once __DIR__ . '/lib/reviews.php';
 require_once __DIR__ . '/lib/works.php';
 require_once __DIR__ . '/lib/catalog.php';
 require_once __DIR__ . '/lib/account.php';
+require_once __DIR__ . '/lib/livechat.php';
 
 if (!is_installed()) redirect('/install.php');
 
@@ -732,6 +733,7 @@ foreach (home_blocks() as $auraBlockId) {
 
 <script>window.__AURA__ = <?= $dataJson ?>;</script>
 <script src="/assets/js/main.min.js?v=<?= @filemtime(__DIR__ . '/assets/js/main.min.js') ?: 1 ?>" defer></script>
+<?php livechat_widget(); ?>
 <?php cookie_consent_html(); ?>
 </body>
 </html>

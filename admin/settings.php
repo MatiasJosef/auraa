@@ -83,6 +83,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             flash('ИИ и VK-бот сохранены ✦');
             redirect('/admin/settings#ai');
         }
+    } elseif ($action === 'livechat_settings') {
+        $greet = trim((string)($_POST['livechat_greet'] ?? ''));
+        $chips = trim((string)($_POST['livechat_chips'] ?? ''));
+        if (mb_strlen($greet, 'UTF-8') > 600) $errors[] = 'Приветствие онлайн-чата — до 600 символов.';
+        if (mb_strlen($chips, 'UTF-8') > 600) $errors[] = 'Подсказки онлайн-чата — до 600 символов.';
+        if (!$errors) {
+            set_setting('livechat_enabled', isset($_POST['livechat_enabled']) ? '1' : '0');
+            set_setting('livechat_ai', isset($_POST['livechat_ai']) ? '1' : '0');
+            set_setting('livechat_greet', $greet);
+            set_setting('livechat_chips', $chips);
+            flash('Онлайн-чат сохранён ✦');
+            redirect('/admin/settings#livechat');
+        }
     } elseif ($action === 'ai_site_refresh') {
         require_once dirname(__DIR__) . '/lib/ai.php';
         $txt = ai_site_context(true);
@@ -399,6 +412,28 @@ admin_header('Настройки', 'settings');
             <button type="submit" class="btn btn-ghost">Обновить кэш сайта сейчас</button>
         </form>
     </div>
+</div>
+
+<div class="panel" id="livechat">
+    <div class="panel-head"><h3>Онлайн-чат на сайте</h3><span class="muted">кнопка в правом нижнем углу · консультирует ИИ · диалоги в разделе «Онлайн-чат»</span></div>
+    <form method="post">
+        <?= csrf_field() ?>
+        <input type="hidden" name="action" value="livechat_settings">
+        <label class="fld" style="display:flex;align-items:center;gap:8px">
+            <input type="checkbox" name="livechat_enabled" value="1" <?= setting('livechat_enabled', '1') === '1' ? 'checked' : '' ?>>
+            <span>Онлайн-чат включён (аккуратная кнопка видна на всех страницах сайта)</span>
+        </label>
+        <label class="fld" style="display:flex;align-items:center;gap:8px">
+            <input type="checkbox" name="livechat_ai" value="1" <?= setting('livechat_ai', '1') === '1' ? 'checked' : '' ?>>
+            <span>ИИ отвечает клиентам (GigaChat / YandexGPT — ключи из блока «ИИ и VK-бот»)</span>
+        </label>
+        <label class="fld"><span>Приветствие (пусто = стандартное)</span>
+            <input type="text" name="livechat_greet" value="<?= e((string)setting('livechat_greet', '')) ?>" placeholder="Здравствуйте! Я Аура — ИИ-помощник aura•sites…"></label>
+        <label class="fld"><span>Быстрые кнопки — по одной на строке (пусто = стандартные)</span>
+            <textarea name="livechat_chips" rows="4" placeholder="Сколько стоит сайт?&#10;Показать работы&#10;Хочу сайт под свой бизнес"><?= e((string)setting('livechat_chips', '')) ?></textarea></label>
+        <p class="hint">Новые сообщения клиентов приходят вам в <b>Telegram</b> (бот и chat ID настраиваются в блоке «Заявки и аналитика»). Когда клиент готов заказать, ИИ предлагает оставить заявку прямо в чате или написать в Telegram/ВК. Отвечать клиентам — в разделе <a href="/admin/livechat">Онлайн-чат</a>.</p>
+        <button type="submit" class="btn btn-primary">Сохранить онлайн-чат</button>
+    </form>
 </div>
 
 <div class="panel" id="smtp">

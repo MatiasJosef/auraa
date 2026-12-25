@@ -4,6 +4,7 @@ require_once __DIR__ . '/lib/helpers.php';
 require_once __DIR__ . '/lib/account.php';
 require_once __DIR__ . '/lib/works.php';
 require_once __DIR__ . '/lib/reviews.php';
+require_once __DIR__ . '/lib/livechat.php';
 
 http_response_code(404);
 
@@ -312,5 +313,6 @@ $dataJson = json_encode([
 
 <script>window.__AURA__ = <?= $dataJson ?>;</script>
 <script src="/assets/js/main.min.js?v=<?= @filemtime(__DIR__ . '/assets/js/main.min.js') ?: 1 ?>" defer></script>
+<?php livechat_widget(); ?>
 </body>
 </html>

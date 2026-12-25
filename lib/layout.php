@@ -12,6 +12,7 @@ require_once __DIR__ . '/reviews.php';
 require_once __DIR__ . '/works.php';
 require_once __DIR__ . '/account.php';
 require_once __DIR__ . '/catalog.php';
+require_once __DIR__ . '/livechat.php';
 
 function aura_boot(): array
 {
@@ -322,6 +323,7 @@ function aura_bottom(array $v, string $scripts = ''): void
 <script>window.__AURA__ = <?= $dataJson ?>;</script>
 <script src="/assets/js/main.min.js?v=<?= @filemtime(dirname(__DIR__) . '/assets/js/main.min.js') ?: 1 ?>" defer></script>
 <?= $scripts ?>
+<?php livechat_widget(); ?>
 <?php cookie_consent_html(); ?>
 </body>
 </html>
